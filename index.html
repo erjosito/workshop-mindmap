@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop mindmap</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div><span class="eyebrow">CONVERSATIONS, NOT SLIDES</span><h1>Workshop mindmap</h1></div>
+    <div class="file-actions">
+      <a class="button" href="https://github.com/erjosito/workshop-mindmap/blob/main/mindmap.md" target="_blank" rel="noopener noreferrer" title="View the source map on GitHub and propose changes through a pull request">Propose changes</a>
+      <button id="reload">Reload source</button>
+      <label class="button">Open Markdown<input id="file" type="file" accept=".md,.markdown,text/markdown,text/plain"></label>
+    </div>
+  </header>
+  <main>
+    <section class="workspace" aria-label="Interactive mindmap">
+      <nav aria-label="Map controls">
+        <label class="layout-control" for="layout">Layout
+          <select id="layout">
+            <option value="horizontal">Left to right</option>
+            <option value="radial">Radial</option>
+          </select>
+        </label>
+        <button id="home">Whole map</button>
+        <button id="focus" disabled>Focus branch</button>
+        <button id="center-here" aria-haspopup="dialog" aria-controls="relationship-dialog">Center view here</button>
+        <button id="previous-branch" disabled hidden><span aria-hidden="true">&larr;</span> Previous branch</button>
+        <button id="next-branch" disabled hidden>Next branch <span aria-hidden="true">&rarr;</span></button>
+        <button id="expand">Expand branch</button>
+        <button id="collapse">Collapse to overview</button>
+        <span class="divider"></span>
+        <button id="fit" title="Show every visible topic; text may be small">Fit all</button>
+        <button id="readable" title="Center the selected topic with readable labels">Readable</button>
+        <button id="reset-layout" disabled title="Clear manual topic positions in this layout">Reset positions</button>
+        <button id="minus" aria-label="Zoom out">-</button>
+        <button id="plus" aria-label="Zoom in">+</button>
+      </nav>
+      <div id="breadcrumb">Loading map...</div>
+      <svg id="map" aria-label="Mindmap. Drag topics to move them; drag the background or use two-finger trackpad scrolling to pan. Pinch or Ctrl+scroll to zoom. Use a topic's circle to expand or collapse." role="group">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"></path></marker>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+      <footer><span>Drag topics to move · Drag background or two-finger scroll to pan · Pinch or Ctrl+scroll to zoom</span><span id="view-status"></span><span id="count"></span></footer>
+    </section>
+    <div id="panel-divider" role="separator" aria-label="Resize topic panel" aria-orientation="vertical" aria-controls="topic-panel" aria-valuemin="260" aria-valuemax="720" aria-valuenow="340" tabindex="0" title="Drag to resize. Left/Right arrows adjust width; Home/End select limits."></div>
+    <aside id="topic-panel">
+      <span class="eyebrow">SELECTED TOPIC</span>
+      <h2 id="selected-title">No topic selected</h2>
+      <p id="selected-path"></p>
+      <p id="selected-description"></p>
+      <section id="talking-points" aria-labelledby="talking-points-title" hidden>
+        <h3 id="talking-points-title">Talking points</h3>
+        <ul id="selected-talking-points"></ul>
+        <div id="topic-reading" hidden>
+          <h4>Follow-up reading</h4>
+          <div id="selected-sources"></div>
+        </div>
+      </section>
+      <h3>Connections <span id="link-count"></span></h3>
+      <label class="toggle"><input id="all-links" type="checkbox"> Show all visible cross-links</label>
+      <div class="legend"><span></span> Dashed arrows are cross-links, not branches. Read why topics connect below; use a topic button to explore it or a documentation link to learn more.</div>
+      <div id="connections"></div>
+      <div class="source-note"><strong>One map. Many conversations.</strong><p>Hover or keyboard-focus a topic for a quick explanation. Select it for talking points, details, and source links here. Talking points do not appear in tooltips.</p><p>Edit <code>mindmap.md</code>, then reload the source. Open Markdown reads a local file in your browser; it does not upload it.</p><p>Mappings support discovery, not licensing or compliance guarantees. Confirm feature availability in the linked documentation.</p></div>
+    </aside>
+  </main>
+  <div id="topic-menu" role="menu" aria-labelledby="topic-menu-title" hidden>
+    <div id="topic-menu-title"></div>
+    <button role="menuitem" tabindex="-1" data-action="home">Whole map</button>
+    <button role="menuitem" tabindex="-1" data-action="focus">Focus branch</button>
+    <button role="menuitem" tabindex="-1" data-action="center" aria-haspopup="dialog" aria-controls="relationship-dialog">Center view here</button>
+    <button role="menuitem" tabindex="-1" data-action="expand">Expand branch</button>
+  </div>
+  <div id="topic-tooltip" role="tooltip" hidden><strong id="tooltip-title"></strong><p id="tooltip-description"></p><small>Select the topic for details and sources.</small></div>
+  <div id="error" role="alert" hidden></div>
+  <dialog id="relationship-dialog" aria-labelledby="relationship-title" aria-describedby="relationship-hint">
+    <div class="relationship-header">
+      <div><span class="eyebrow">RELATIONSHIP EXPLORER</span><h2 id="relationship-title"></h2></div>
+      <button id="relationship-close" autofocus>Close</button>
+    </div>
+    <p id="relationship-hint">Direct cross-links in both directions, ancestor paths, and only the center's immediate children. Click a topic to explore its connections; Close or Escape returns to your unchanged map.</p>
+    <div class="relationship-body">
+      <section class="relationship-workspace" aria-label="Centered relationship graph">
+        <nav aria-label="Relationship view controls">
+          <button id="relationship-back" disabled>Back</button>
+          <button id="relationship-readable">Readable</button>
+          <button id="relationship-fit">Fit all</button>
+          <button id="relationship-minus" aria-label="Zoom out relationships">-</button>
+          <button id="relationship-plus" aria-label="Zoom in relationships">+</button>
+        </nav>
+        <svg id="relationship-map" role="group" aria-label="Direct cross-links, ancestor paths, and immediate children of the centered topic. Click any topic to center it. Drag to pan; pinch or Ctrl+scroll to zoom.">
+          <defs>
+            <marker id="relationship-branch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3975df"></path></marker>
+            <marker id="relationship-cross-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"></path></marker>
+          </defs>
+          <g id="relationship-scene"></g>
+        </svg>
+        <p class="relationship-legend">Solid arrows: parent to child. Dashed arrows: the center's direct cross-links in their original direction. Lighter lines show ancestor paths. Drag or two-finger scroll to pan; pinch or Ctrl+scroll to zoom.</p>
+        <p id="relationship-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="relationship-details" aria-label="Centered topic and relationship details" tabindex="0">
+        <h3>Centered topic</h3>
+        <p id="relationship-path"></p>
+        <p id="relationship-description"></p>
+        <h3 id="relationship-points-title">Talking points</h3>
+        <ul id="relationship-points"></ul>
+        <div id="relationship-reading" class="connection-sources"></div>
+        <h3>Direct connections</h3>
+        <div id="relationship-connections"></div>
+      </section>
+    </div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

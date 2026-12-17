@@ -1,0 +1,27 @@
+import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { parseMarkdown } from "../model.js";
+
+const assets = ["index.html", "style.css", "app.js", "model.js", "mindmap.md", "staticwebapp.config.json"];
+
+export async function stageSite(source, output) {
+  const contents = await Promise.all(assets.map(name => readFile(path.join(source, name))));
+  parseMarkdown(contents[assets.indexOf("mindmap.md")].toString("utf8"));
+  JSON.parse(contents[assets.indexOf("staticwebapp.config.json")].toString("utf8"));
+  await mkdir(output, { recursive: true });
+  if ((await lstat(output)).isSymbolicLink()) throw new Error("The publish directory must not be a symbolic link.");
+  for (const entry of await readdir(output, { withFileTypes: true })) {
+    if (!assets.includes(entry.name) || !entry.isFile()) {
+      throw new Error(`Unexpected publish entry "${entry.name}". Remove it before staging.`);
+    }
+  }
+  await Promise.all(assets.map((name, index) => writeFile(path.join(output, name), contents[index])));
+  return assets;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const source = fileURLToPath(new URL("../", import.meta.url));
+  const published = await stageSite(source, path.join(source, "dist"));
+  console.log(`Staged ${published.length} public assets in dist.`);
+}

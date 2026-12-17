@@ -1,0 +1,9 @@
+.copilot-azure/
+dist/
+node_modules/
+.env
+.env.*
+!.env.example
+infra/*.json
+!infra/bicepconfig.json
+mindmap_concept.png

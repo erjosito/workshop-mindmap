@@ -1,0 +1,17 @@
+{
+  "globalHeaders": {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cache-Control": "no-store"
+  },
+  "mimeTypes": {
+    ".js": "text/javascript",
+    ".md": "text/plain"
+  },
+  "routes": [
+    { "route": "/.auth/*", "statusCode": 404 }
+  ]
+}

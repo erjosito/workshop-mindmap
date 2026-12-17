@@ -1,0 +1,883 @@
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic } from "./model.js";
+
+const $ = id => document.getElementById(id);
+const svg = $("map");
+const scene = $("scene");
+const colors = ["#3975df", "#8b5cce", "#df5585", "#159a89", "#c58520"];
+let model, selected, focus, positions;
+let viewBounds;
+const readableScale = 12 / 13;
+let folded = new Set();
+let camera = { x: 30, y: 30, scale: 1 };
+let pan;
+let topicDrag;
+let dragFrame;
+let suppressClick = false;
+const touches = new Map();
+let pinching = false;
+let pinch;
+const offsets = { horizontal: new Map(), radial: new Map() };
+let dragged = false;
+let tooltipTimer;
+const tooltip = $("topic-tooltip");
+const topicMenu = $("topic-menu");
+const panelDivider = $("panel-divider");
+const main = document.querySelector("main");
+const wideScreen = matchMedia("(min-width: 801px)");
+let menuTarget;
+let panelWidth = 340;
+let panelDrag;
+const openRelationships = createRelationshipExplorer();
+
+function element(tag, attributes = {}, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function appendReferences(container, sources) {
+  for (const source of sources) {
+    const link = document.createElement("a");
+    link.textContent = source.label;
+    link.href = source.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    container.append(link);
+  }
+}
+function createRelationshipExplorer() {
+  const dialog = $("relationship-dialog"), graph = $("relationship-map"), layer = $("relationship-scene");
+  let map, view, bounds, centerId, restoreFocus;
+  let graphCamera = { x: 0, y: 0, scale: 1 };
+  const history = [], pointers = new Map();
+  let gesture, moved, multiTouch, tap;
+  const caption = (tag, text, className) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  function applyCamera() {
+    layer.setAttribute("transform", `translate(${graphCamera.x},${graphCamera.y}) scale(${graphCamera.scale})`);
+    const outside = graphCamera.x + bounds.x * graphCamera.scale < 0 ||
+      graphCamera.y + bounds.y * graphCamera.scale < 0 ||
+      graphCamera.x + (bounds.x + bounds.width) * graphCamera.scale > graph.clientWidth ||
+      graphCamera.y + (bounds.y + bounds.height) * graphCamera.scale > graph.clientHeight;
+    const steps = Math.max(...view.distances.values());
+    const status = `${view.nodes.size} topic${view.nodes.size === 1 ? "" : "s"} in scope · up to ${steps} step${steps === 1 ? "" : "s"} from center\n${Math.round(graphCamera.scale * 100)}%${
+      outside ? " · Pan to explore or Fit all" : graphCamera.scale < readableScale ? " · Overview" : ""}`;
+    if ($("relationship-status").textContent !== status) $("relationship-status").textContent = status;
+  }
+  function frame(overview = false) {
+    if (!dialog.open || !view) return;
+    const center = view.positions.get(centerId);
+    const cx = center.x + nodeCard(map.nodes.get(centerId).title).width / 2, cy = center.y;
+    const rx = Math.max(cx - bounds.x, bounds.x + bounds.width - cx, 1);
+    const ry = Math.max(cy - bounds.y, bounds.y + bounds.height - cy, 1);
+    const fitted = Math.max(.0001, Math.min(1.25,
+      Math.max(1, graph.clientWidth - 64) / (rx * 2), Math.max(1, graph.clientHeight - 64) / (ry * 2)));
+    const scale = overview ? fitted : Math.max(readableScale, fitted);
+    graphCamera = { x: graph.clientWidth / 2 - cx * scale, y: graph.clientHeight / 2 - cy * scale, scale };
+    applyCamera();
+  }
+  function relation(edge) {
+    if (edge.kind === "hierarchy") return edge.source === centerId ? "Child topic" : "Parent topic";
+    const incoming = edge.links.some(link => link.target === centerId);
+    const outgoing = edge.links.some(link => link.source === centerId);
+    return `Cross-link · ${incoming && outgoing ? "Incoming and outgoing" : incoming ? "Incoming" : "Outgoing"}`;
+  }
+  function setCenter(id, remember = true, focusNode = true) {
+    if (id === centerId) { frame(); return; }
+    if (remember && centerId) history.push(centerId);
+    centerId = id;
+    view = relationshipView(map, id);
+    $("relationship-title").textContent = map.nodes.get(id).title;
+    $("relationship-back").disabled = !history.length;
+    layer.replaceChildren();
+    const contextEdges = element("g"), edges = element("g"), topics = element("g");
+    layer.append(contextEdges, edges, topics);
+    for (const edge of view.edges) {
+      const source = view.positions.get(edge.source), target = view.positions.get(edge.target);
+      const marker = edge.kind === "hierarchy" ? "relationship-branch-arrow" : "relationship-cross-arrow";
+      const direct = edge.source === id || edge.target === id;
+      const path = element("path", {
+        d: curvedConnector(source, target, nodeCard(map.nodes.get(edge.source).title), nodeCard(map.nodes.get(edge.target).title)),
+        class: `relationship-edge ${edge.kind}${direct ? "" : " context"}`,
+        "marker-end": `url(#${marker})`
+      });
+      if (edge.links.some(link => link.source === edge.target)) path.setAttribute("marker-start", `url(#${marker})`);
+      (direct ? edges : contextEdges).append(path);
+    }
+    for (const [topicId, point] of view.positions) {
+      const node = map.nodes.get(topicId), card = nodeCard(node.title);
+      const edge = view.directEdges.find(edge => edge.source === topicId || edge.target === topicId);
+      const steps = view.distances.get(topicId);
+      const label = topicId === id ? "Centered topic" : steps === 1 ? relation(edge) : `${steps} steps from center`;
+      const group = element("g", {
+        class: `node${topicId === id ? " selected root" : ""}`,
+        transform: `translate(${point.x},${point.y})`, role: "button", tabindex: "0",
+        "data-relationship-topic": topicId, "aria-label": `${label}: ${node.title}. Center view here.`,
+        "aria-pressed": String(topicId === id), "aria-describedby": `relationship-description-${topicId}`
+      });
+      group.append(element("title", {}, `${label}: ${node.title}${node.description ? `\n${node.description}` : ""}`));
+      group.append(element("desc", { id: `relationship-description-${topicId}` }, node.description));
+      group.append(element("rect", { x: 0, y: -card.height / 2, width: card.width, height: card.height, rx: 10 }));
+      const branch = map.nodes.get(map.root).children.indexOf(ancestors(map, topicId)[1]);
+      group.append(element("path", {
+        d: `M1,${-card.height / 2 + 11} V${card.height / 2 - 11}`,
+        stroke: colors[(branch + colors.length) % colors.length], "stroke-width": 4
+      }));
+      const text = element("text", { x: 15, y: -(card.lines.length - 1) * 8.5 + 4 });
+      card.lines.forEach((line, index) => text.append(element("tspan", { x: 15, dy: index ? 17 : 0 }, line)));
+      group.append(text);
+      group.addEventListener("click", event => { if (!event.detail) setCenter(topicId); });
+      group.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setCenter(topicId); }
+      });
+      topics.append(group);
+    }
+    const node = map.nodes.get(id);
+    $("relationship-path").textContent = ancestors(map, id).map(topicId => map.nodes.get(topicId).title).join(" / ");
+    $("relationship-description").textContent = node.description;
+    $("relationship-points-title").hidden = !node.talkingPoints.length;
+    $("relationship-points").hidden = !node.talkingPoints.length;
+    $("relationship-points").replaceChildren(...node.talkingPoints.map(point => caption("li", point)));
+    $("relationship-reading").replaceChildren();
+    appendReferences($("relationship-reading"), node.sources);
+    $("relationship-connections").replaceChildren();
+    if (!view.directEdges.length) $("relationship-connections").append(caption("p", "No direct connections.", "empty"));
+    for (const edge of view.directEdges) {
+      const neighbor = edge.source === id ? edge.target : edge.source;
+      const card = caption("article", "", "connection-card");
+      const button = caption("button", map.nodes.get(neighbor).title, "connection");
+      button.setAttribute("aria-label", `Center on ${map.nodes.get(neighbor).title}`);
+      button.append(caption("small", relation(edge)));
+      button.addEventListener("click", () => setCenter(neighbor));
+      card.append(button);
+      for (const link of edge.links) {
+        card.append(caption("p", `${map.nodes.get(link.source).title} → ${map.nodes.get(link.target).title}`, "connection-label"));
+        card.append(caption("p", link.label, "connection-label"));
+        if (link.description) card.append(caption("p", link.description, "connection-explanation"));
+        const reading = caption("div", "", "connection-sources");
+        appendReferences(reading, link.sources);
+        card.append(reading);
+      }
+      $("relationship-connections").append(card);
+    }
+    dialog.querySelector(".relationship-details").scrollTop = 0;
+    bounds = layer.getBBox();
+    frame();
+    if (focusNode) topics.querySelector(`[data-relationship-topic="${id}"]`).focus({ preventScroll: true });
+  }
+  function zoomGraph(factor) {
+    graphCamera = zoomCamera(graphCamera, factor, { x: graph.clientWidth / 2, y: graph.clientHeight / 2 });
+    applyCamera();
+  }
+  function pointerGeometry() {
+    const [a, b = a] = [...pointers.values()];
+    const box = graph.getBoundingClientRect();
+    return { center: { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top },
+      distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), camera: { ...graphCamera } };
+  }
+  function clearPointers() {
+    const ids = [...pointers.keys()];
+    pointers.clear();
+    gesture = tap = undefined;
+    multiTouch = false;
+    for (const id of ids) if (graph.hasPointerCapture(id)) graph.releasePointerCapture(id);
+  }
+  graph.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    if (!pointers.size) {
+      moved = multiTouch = false;
+      tap = { id: event.target.closest("[data-relationship-topic]")?.dataset.relationshipTopic,
+        x: event.clientX, y: event.clientY };
+      event.target.closest("[data-relationship-topic]")?.focus({ preventScroll: true });
+    }
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size > 1) moved = multiTouch = true;
+    gesture = pointerGeometry();
+    graph.setPointerCapture(event.pointerId);
+  });
+  graph.addEventListener("pointermove", event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (multiTouch && pointers.size < 2) return;
+    const current = pointerGeometry();
+    if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 4) moved = true;
+    if (!moved) return;
+    graphCamera = zoomCamera(gesture.camera, pointers.size > 1 ? current.distance / gesture.distance : 1,
+      gesture.center, current.center);
+    applyCamera();
+  });
+  function endPointer(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    const topic = !moved && event.type === "pointerup" &&
+      Math.hypot(event.clientX - tap.x, event.clientY - tap.y) <= 4 ? tap.id : undefined;
+    if (graph.hasPointerCapture(event.pointerId)) graph.releasePointerCapture(event.pointerId);
+    gesture = pointers.size >= 2 ? pointerGeometry() : undefined;
+    if (!pointers.size) tap = undefined;
+    if (topic) setCenter(topic);
+  }
+  graph.addEventListener("pointerup", endPointer);
+  graph.addEventListener("pointercancel", endPointer);
+  graph.addEventListener("lostpointercapture", event => {
+    if (pointers.has(event.pointerId)) clearPointers();
+  });
+  graph.addEventListener("wheel", event => {
+    event.preventDefault();
+    if (pointers.size) return;
+    const box = graph.getBoundingClientRect();
+    graphCamera = wheelCamera(graphCamera, event, { width: graph.clientWidth, height: graph.clientHeight },
+      { x: event.clientX - box.left, y: event.clientY - box.top });
+    applyCamera();
+  }, { passive: false });
+  dialog.addEventListener("wheel", event => {
+    if (!event.target.closest(".relationship-details")) event.preventDefault();
+  }, { passive: false });
+  dialog.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    const controls = [...dialog.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')]
+      .filter(control => control.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus({ preventScroll: true });
+    }
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    clearPointers();
+    centerId = map = view = undefined;
+    history.length = 0;
+    layer.replaceChildren();
+    restoreFocus?.();
+    restoreFocus = undefined;
+  });
+  window.addEventListener("blur", clearPointers);
+  new ResizeObserver(() => frame()).observe(graph);
+  $("relationship-close").addEventListener("click", () => dialog.close());
+  $("relationship-back").addEventListener("click", () => {
+    if (history.length) setCenter(history.pop(), false);
+  });
+  $("relationship-fit").addEventListener("click", () => frame(true));
+  $("relationship-readable").addEventListener("click", () => frame());
+  $("relationship-plus").addEventListener("click", () => zoomGraph(1.25));
+  $("relationship-minus").addEventListener("click", () => zoomGraph(.8));
+  return (source, id, onClose) => {
+    centerId = undefined;
+    history.length = 0;
+    map = source;
+    restoreFocus = onClose;
+    dialog.showModal();
+    setCenter(id, false, false);
+  };
+}
+function centerHere() {
+  if (!model) return;
+  const opener = document.activeElement, topic = selected;
+  closeMenu();
+  hideTooltip();
+  openRelationships(model, topic, () => {
+    const target = opener?.isConnected && !topicMenu.contains(opener) ? opener :
+      scene.querySelector(`[data-topic="${topic}"]`) || $("center-here");
+    target.focus({ preventScroll: true });
+    hideTooltip();
+  });
+}
+function showError(error) {
+  $("error").textContent = error.message;
+  $("error").hidden = false;
+}
+function hideTooltip() {
+  clearTimeout(tooltipTimer);
+  tooltip.hidden = true;
+}
+function scheduleTooltipHide() {
+  clearTimeout(tooltipTimer);
+  tooltipTimer = setTimeout(hideTooltip, 150);
+}
+function showTooltip(node, anchor) {
+  clearTimeout(tooltipTimer);
+  if (!node.description || !topicMenu.hidden || topicDrag || pinching) { hideTooltip(); return; }
+  $("tooltip-title").textContent = node.title;
+  $("tooltip-description").textContent = node.description;
+  tooltip.hidden = false;
+  const bounds = anchor.getBoundingClientRect();
+  const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
+  const left = Math.max(12, Math.min(innerWidth - width - 12, bounds.left));
+  const below = bounds.bottom + 10;
+  const top = below + height < innerHeight - 12 ? below : bounds.top - height - 10;
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${Math.max(12, Math.min(innerHeight - height - 12, top))}px`;
+}
+function transform() {
+  scene.setAttribute("transform", `translate(${camera.x},${camera.y}) scale(${camera.scale})`);
+  if (viewBounds) {
+    const outside = camera.x + viewBounds.x * camera.scale < 0 ||
+      camera.y + viewBounds.y * camera.scale < 0 ||
+      camera.x + (viewBounds.x + viewBounds.width) * camera.scale > svg.clientWidth ||
+      camera.y + (viewBounds.y + viewBounds.height) * camera.scale > svg.clientHeight;
+    $("view-status").textContent = `${Math.round(camera.scale * 100)}%${outside ? " · Pan to explore or Fit all" :
+      camera.scale < readableScale ? " · Overview" : ""}`;
+  }
+}
+function fit(overview = false) {
+  hideTooltip();
+  closeMenu();
+  if (!positions?.size) return;
+  const bounds = scene.getBBox();
+  const box = svg.getBoundingClientRect();
+  const fittedScale = Math.max(.0001, Math.min(1.25,
+    Math.max(1, box.width - 80) / Math.max(1, bounds.width),
+    Math.max(1, box.height - 70) / Math.max(1, bounds.height)));
+  camera.scale = overview ? fittedScale : Math.max(readableScale, fittedScale);
+  const point = positions.get(selected);
+  const center = camera.scale > fittedScale && point
+    ? { x: point.x + nodeCard(model.nodes.get(selected).title).width / 2, y: point.y }
+    : { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+  camera.x = box.width / 2 - center.x * camera.scale;
+  camera.y = box.height / 2 - center.y * camera.scale;
+  if (pinching && touches.size >= 2) pinch = { ...touchGeometry(), camera: { ...camera } };
+  transform();
+}
+function zoom(factor, x = svg.clientWidth / 2, y = svg.clientHeight / 2) {
+  hideTooltip();
+  closeMenu();
+  camera = zoomCamera(camera, factor, { x, y });
+  transform();
+}
+function toggle(id) {
+  if (folded.has(id)) folded.delete(id);
+  else {
+    folded.add(id);
+    if (selected !== id && ancestors(model, selected).includes(id)) selected = id;
+  }
+  render(true);
+}
+function select(id) { selected = id; render(false, false); }
+function moveTopic(id, dx, dy) {
+  const adjustments = offsets[$("layout").value];
+  const previous = adjustments.get(id) || { x: 0, y: 0 };
+  adjustments.set(id, { x: previous.x + dx, y: previous.y + dy });
+  const point = positions.get(id);
+  point.x += dx;
+  point.y += dy;
+}
+function wholeMap() {
+  if (!model) return;
+  focus = selected = model.root;
+  render(true);
+}
+function focusBranch() {
+  if (!model || selected === focus || !model.nodes.get(selected).children.length) return;
+  focus = selected;
+  folded.delete(focus);
+  render(true);
+}
+function stepBranch(direction) {
+  if (!model) return;
+  const target = adjacentBranch(model, focus, direction);
+  if (!target) return;
+  selected = target;
+  focusBranch();
+}
+function expandBranch() {
+  if (!model) return;
+  const visit = id => { folded.delete(id); model.nodes.get(id).children.forEach(visit); };
+  visit(selected);
+  render(true);
+}
+function closeMenu(restoreFocus = false) {
+  if (topicMenu.hidden) return;
+  const id = menuTarget;
+  topicMenu.hidden = true;
+  menuTarget = undefined;
+  scene.querySelector(`[data-menu-topic="${id}"]`)?.setAttribute("aria-expanded", "false");
+  if (restoreFocus) {
+    scene.querySelector(`[data-topic="${id}"]`)?.focus({ preventScroll: true });
+    hideTooltip();
+  }
+}
+function openMenu(id, x, y) {
+  select(id);
+  menuTarget = id;
+  $("topic-menu-title").textContent = model.nodes.get(id).title;
+  topicMenu.querySelector('[data-action="focus"]').disabled =
+    id === focus || !model.nodes.get(id).children.length;
+  topicMenu.querySelector('[data-action="expand"]').disabled = !model.nodes.get(id).children.length;
+  topicMenu.hidden = false;
+  scene.querySelector(`[data-menu-topic="${id}"]`)?.setAttribute("aria-expanded", "true");
+  topicMenu.style.left = `${Math.max(12, Math.min(innerWidth - topicMenu.offsetWidth - 12, x))}px`;
+  topicMenu.style.top = `${Math.max(12, Math.min(innerHeight - topicMenu.offsetHeight - 12, y))}px`;
+  topicMenu.querySelector('button:not(:disabled)').focus({ preventScroll: true });
+}
+function openMenuAtNode(id) {
+  const bounds = scene.querySelector(`[data-topic="${id}"]`).getBoundingClientRect();
+  openMenu(id, bounds.right, bounds.top);
+}
+function reveal(id) {
+  focus = revealTopic(model, id, folded, focus);
+  selected = id;
+  render(true);
+}
+function render(refit = false, relayout = true) {
+  if (!model) return;
+  hideTooltip();
+  closeMenu();
+  const radial = $("layout").value === "radial";
+  if (relayout) positions = layoutTree(model, focus, folded, $("layout").value, offsets[$("layout").value]);
+  scene.replaceChildren();
+  const branches = element("g");
+  const crossLinks = element("g");
+  const topics = element("g");
+  scene.append(branches, crossLinks, topics);
+  for (const [id, point] of positions) {
+    const node = model.nodes.get(id);
+    const color = colors[(point.branch + colors.length) % colors.length];
+    const parent = positions.get(node.parent);
+    const card = nodeCard(node.title);
+    const { lines, width, height } = card;
+    if (parent) {
+      let path = `M${parent.x + width},${parent.y} C${parent.x + width + 30},${parent.y} ${point.x - 30},${point.y} ${point.x},${point.y}`;
+      if (radial || offsets[$("layout").value].size) {
+        path = curvedConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card);
+      }
+      branches.append(element("path", {
+        d: path, class: "branch", stroke: color
+      }));
+    }
+    const group = element("g", {
+      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}`,
+      transform: `translate(${point.x},${point.y})`, tabindex: "0", role: "button",
+      "aria-label": node.title, "aria-pressed": String(id === selected), "data-topic": id,
+      "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
+    });
+    if (node.description) {
+      const descriptionId = `description-${id}`;
+      group.setAttribute("aria-describedby", descriptionId);
+      group.append(element("desc", { id: descriptionId }, node.description));
+      group.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "touch") showTooltip(node, group);
+      });
+      group.addEventListener("pointerleave", scheduleTooltipHide);
+      group.addEventListener("focus", () => showTooltip(node, group));
+      group.addEventListener("blur", scheduleTooltipHide);
+    } else group.append(element("title", {}, node.title));
+    group.append(element("rect", { x: 0, y: -height / 2, width, height, rx: 10 }));
+    group.append(element("path", { d: `M1,${-height / 2 + 11} V${height / 2 - 11}`, stroke: color, "stroke-width": 4 }));
+    const text = element("text", { x: 15, y: -(lines.length - 1) * 8.5 + 4 });
+    lines.forEach((line, index) => text.append(element("tspan", { x: 15, dy: index ? 17 : 0 }, line)));
+    group.append(text);
+    group.addEventListener("click", () => { if (!dragged) select(id); });
+    group.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      openMenu(id, event.clientX, event.clientY);
+    });
+    group.addEventListener("keydown", event => {
+      if (event.altKey && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        const step = (event.shiftKey ? 60 : 20) / camera.scale;
+        selected = id;
+        moveTopic(id, event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0,
+          event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0);
+        render(false, false);
+        scene.querySelector(`[data-topic="${id}"]`)?.focus({ preventScroll: true });
+        hideTooltip();
+      } else if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+        event.preventDefault();
+        openMenuAtNode(id);
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select(id);
+        scene.querySelector(`[data-topic="${id}"]`)?.focus();
+      }
+    });
+    topics.append(group);
+    const menuButton = element("g", {
+      class: "node-menu", transform: `translate(${point.x + width - 16},${point.y - height / 2 + 16})`,
+      tabindex: "0", role: "button", "aria-label": `Actions for ${node.title}`,
+      "aria-haspopup": "menu", "aria-controls": "topic-menu", "aria-expanded": "false",
+      "data-menu-topic": id
+    });
+    menuButton.append(element("rect", { x: -12, y: -12, width: 24, height: 24, rx: 5 }));
+    for (const y of [-4, 0, 4]) menuButton.append(element("circle", { cy: y, r: 1.5 }));
+    menuButton.addEventListener("click", () => openMenuAtNode(id));
+    menuButton.addEventListener("contextmenu", event => {
+      event.preventDefault();
+      openMenu(id, event.clientX, event.clientY);
+    });
+    menuButton.addEventListener("keydown", event => {
+      if (["Enter", " ", "ContextMenu"].includes(event.key) || (event.shiftKey && event.key === "F10")) {
+        event.preventDefault();
+        openMenuAtNode(id);
+      }
+    });
+    topics.append(menuButton);
+    if (node.children.length) {
+      const center = positions.get(focus);
+      const foldPoint = radial
+        ? cardAnchor(point, { x: point.x * 2 - center.x, y: point.y * 2 - center.y }, card)
+        : { x: point.x + width, y: point.y };
+      const control = element("g", {
+        class: "fold", transform: `translate(${foldPoint.x},${foldPoint.y})`,
+        role: "button", tabindex: "0", "aria-label": `${folded.has(id) ? "Expand" : "Collapse"} ${node.title}`,
+        "aria-expanded": String(!folded.has(id))
+      });
+      control.append(element("circle", { r: 10, stroke: color }));
+      control.append(element("text", { y: 5 }, folded.has(id) ? "+" : "-"));
+      control.addEventListener("click", () => { if (!dragged) toggle(id); });
+      control.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggle(id);
+          scene.querySelector(`[data-topic="${id}"]`)?.focus();
+        }
+      });
+      topics.append(control);
+    }
+  }
+  for (const link of visibleLinks(model, positions, selected, $("all-links").checked)) {
+    const a = positions.get(link.source), b = positions.get(link.target);
+    const bend = Math.max(a.x, b.x) + 290;
+    let connection = `M${a.x + 230},${a.y + 14} C${bend},${a.y + 14} ${bend},${b.y - 14} ${b.x + 230},${b.y - 14}`;
+    if (radial || offsets[$("layout").value].size) {
+      connection = curvedConnector(a, b, nodeCard(model.nodes.get(link.source).title), nodeCard(model.nodes.get(link.target).title), 80, .15);
+    }
+    const path = element("path", {
+      d: connection, class: "cross-link", "marker-end": "url(#arrow)"
+    });
+    crossLinks.append(path);
+  }
+  const selectedNode = model.nodes.get(selected);
+  $("selected-title").textContent = selectedNode.title;
+  $("selected-description").textContent = selectedNode.description;
+  $("selected-talking-points").replaceChildren();
+  $("talking-points").hidden = !selectedNode.talkingPoints.length && !selectedNode.sources.length;
+  $("talking-points-title").hidden = !selectedNode.talkingPoints.length;
+  $("selected-talking-points").hidden = !selectedNode.talkingPoints.length;
+  for (const point of selectedNode.talkingPoints) {
+    const item = document.createElement("li");
+    item.textContent = point;
+    $("selected-talking-points").append(item);
+  }
+  $("selected-sources").replaceChildren();
+  $("topic-reading").hidden = !selectedNode.sources.length;
+  appendReferences($("selected-sources"), selectedNode.sources);
+  $("selected-path").textContent = ancestors(model, selected).map(id => model.nodes.get(id).title).join(" / ");
+  $("breadcrumb").textContent = focus === model.root ? "Whole map" : `Focused: ${ancestors(model, focus).map(id => model.nodes.get(id).title).join(" / ")}`;
+  $("focus").disabled = selected === focus || !model.nodes.get(selected).children.length;
+  for (const [id, direction, label] of [
+    ["previous-branch", -1, "Previous branch"],
+    ["next-branch", 1, "Next branch"]
+  ]) {
+    const target = adjacentBranch(model, focus, direction);
+    const button = $(id);
+    button.hidden = focus === model.root;
+    button.disabled = !target;
+    button.title = target ? `${label}: ${model.nodes.get(target).title}` : `${label}: no other sibling branches`;
+    button.setAttribute("aria-label", button.title);
+  }
+  $("count").textContent = `${positions.size} of ${model.nodes.size} topics`;
+  $("reset-layout").disabled = !offsets[$("layout").value].size;
+  const links = model.links.filter(link => link.source === selected || link.target === selected);
+  $("link-count").textContent = `(${links.length})`;
+  $("connections").replaceChildren();
+  if (!links.length) {
+    const note = document.createElement("p");
+    note.className = "empty";
+    note.textContent = "No cross-links for this topic. Expand its branch to explore capabilities and tools.";
+    $("connections").append(note);
+  }
+  for (const link of links) {
+    const target = link.source === selected ? link.target : link.source;
+    const card = document.createElement("article");
+    card.className = "connection-card";
+    const button = document.createElement("button");
+    button.className = "connection";
+    button.append(document.createTextNode(model.nodes.get(target).title));
+    const detail = document.createElement("small");
+    const branch = id => model.nodes.get(ancestors(model, id)[1] || model.root).title;
+    detail.textContent = `${branch(link.source)} → ${branch(link.target)} · ${link.source === selected ? "Outgoing" : "Incoming"} · ${positions.has(target) ? "Go to topic" : "Reveal hidden topic"}`;
+    button.append(detail);
+    button.addEventListener("click", () => reveal(target));
+    const label = document.createElement("p");
+    label.className = "connection-label";
+    label.textContent = link.label;
+    card.append(button, label);
+    if (link.description) {
+      const explanation = document.createElement("p");
+      explanation.className = "connection-explanation";
+      explanation.textContent = link.description;
+      card.append(explanation);
+    }
+    if (link.sources.length) {
+      const reading = document.createElement("div");
+      reading.className = "connection-sources";
+      reading.setAttribute("aria-label", "Microsoft follow-up reading");
+      appendReferences(reading, link.sources);
+      card.append(reading);
+    }
+    $("connections").append(card);
+  }
+  viewBounds = scene.getBBox();
+  transform();
+  if (refit) fit();
+}
+function load(source) {
+  const parsed = parseMarkdown(source);
+  if ($("relationship-dialog").open) $("relationship-dialog").close();
+  model = parsed;
+  for (const adjustments of Object.values(offsets)) adjustments.clear();
+  selected = focus = model.root;
+  folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+  $("error").hidden = true;
+  render(true);
+}
+async function reload() {
+  try {
+    const response = await fetch("mindmap.md", { cache: "no-store" });
+    if (!response.ok) throw new Error(`Cannot load mindmap.md (${response.status}).`);
+    load(await response.text());
+  } catch (error) { showError(error); }
+}
+$("reload").addEventListener("click", reload);
+$("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try { load(await file.text()); } catch (error) { showError(error); }
+  event.target.value = "";
+});
+$("home").addEventListener("click", wholeMap);
+$("focus").addEventListener("click", focusBranch);
+$("center-here").addEventListener("click", centerHere);
+$("previous-branch").addEventListener("click", () => stepBranch(-1));
+$("next-branch").addEventListener("click", () => stepBranch(1));
+$("expand").addEventListener("click", expandBranch);
+$("collapse").addEventListener("click", () => {
+  if (!model) return;
+  selected = focus;
+  folded = new Set([...model.nodes.values()].filter(node => node.id !== focus && node.children.length).map(node => node.id));
+  render(true);
+});
+$("fit").addEventListener("click", () => fit(true));
+$("readable").addEventListener("click", () => fit());
+$("reset-layout").addEventListener("click", () => {
+  offsets[$("layout").value].clear();
+  render(true);
+});
+$("plus").addEventListener("click", () => zoom(1.25));
+$("minus").addEventListener("click", () => zoom(.8));
+$("all-links").addEventListener("change", () => render(false, false));
+$("layout").addEventListener("change", () => render(true));
+svg.addEventListener("wheel", event => {
+  event.preventDefault();
+  if (topicDrag || pan || pinching) return;
+  hideTooltip();
+  closeMenu();
+  const box = svg.getBoundingClientRect();
+  camera = wheelCamera(camera, event, { width: svg.clientWidth, height: svg.clientHeight },
+    { x: event.clientX - box.left, y: event.clientY - box.top });
+  transform();
+}, { passive: false });
+function touchGeometry() {
+  const [a, b] = [...touches.values()];
+  const box = svg.getBoundingClientRect();
+  return {
+    center: { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top },
+    distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
+  };
+}
+svg.addEventListener("pointerdown", event => {
+  if (!touches.size) suppressClick = false;
+  if (event.pointerType !== "touch") return;
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (touches.size < 2 && !pinching) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (!pinching) {
+    // A second finger changes the gesture, not the position of the first touched topic.
+    endInteraction(undefined, true);
+    pinching = true;
+    hideTooltip();
+    closeMenu();
+  }
+  suppressClick = true;
+  if (!pinch && touches.size >= 2) pinch = { ...touchGeometry(), camera: { ...camera } };
+  for (const id of touches.keys()) svg.setPointerCapture(id);
+}, true);
+svg.addEventListener("pointermove", event => {
+  if (!touches.has(event.pointerId)) return;
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (!pinching) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (!pinch || touches.size < 2) return;
+  const current = touchGeometry();
+  camera = zoomCamera(pinch.camera, current.distance / pinch.distance, pinch.center, current.center);
+  transform();
+}, true);
+function endTouch(event) {
+  if (!touches.delete(event.pointerId) || !pinching) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  pinch = touches.size >= 2 ? { ...touchGeometry(), camera: { ...camera } } : undefined;
+  // Wait for all fingers to lift before permitting another topic drag or tap.
+  pinching = touches.size > 0;
+}
+svg.addEventListener("pointerup", endTouch, true);
+svg.addEventListener("pointercancel", endTouch, true);
+function clearTouches() {
+  const ids = [...touches.keys()];
+  touches.clear();
+  pinch = undefined;
+  pinching = false;
+  for (const id of ids) if (svg.hasPointerCapture(id)) svg.releasePointerCapture(id);
+}
+svg.addEventListener("pointerdown", event => {
+  hideTooltip();
+  if (event.button !== 0 || topicDrag || pan || pinching || event.target.closest(".fold, .node-menu")) return;
+  suppressClick = false;
+  dragged = false;
+  const topic = event.target.closest(".node");
+  if (topic) {
+    event.preventDefault();
+    const id = topic.dataset.topic;
+    topicDrag = { id, pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      point: { ...positions.get(id) }, offset: offsets[$("layout").value].get(id) };
+    topic.focus({ preventScroll: true });
+  } else pan = { pointer: event.pointerId, x: event.clientX, y: event.clientY, cx: camera.x, cy: camera.y };
+  svg.setPointerCapture(event.pointerId);
+});
+svg.addEventListener("pointermove", event => {
+  if (topicDrag?.pointer === event.pointerId) {
+    const dx = event.clientX - topicDrag.x, dy = event.clientY - topicDrag.y;
+    if (!dragged && Math.hypot(dx, dy) <= 4) return;
+    dragged = true;
+    selected = topicDrag.id;
+    const point = positions.get(topicDrag.id);
+    moveTopic(topicDrag.id, topicDrag.point.x + dx / camera.scale - point.x,
+      topicDrag.point.y + dy / camera.scale - point.y);
+    svg.classList.add("moving-topic");
+    if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = undefined; render(false, false); });
+    return;
+  }
+  if (pan?.pointer !== event.pointerId) return;
+  const dx = event.clientX - pan.x, dy = event.clientY - pan.y;
+  if (Math.hypot(dx, dy) > 3) dragged = true;
+  camera.x = pan.cx + dx;
+  camera.y = pan.cy + dy;
+  transform();
+});
+function endInteraction(event, cancel = false) {
+  const active = topicDrag || pan;
+  if (!active || (event && active.pointer !== event.pointerId)) return;
+  const drag = topicDrag;
+  const moved = dragged;
+  topicDrag = pan = undefined;
+  dragged = false;
+  if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = undefined; }
+  svg.classList.remove("moving-topic");
+  if (drag) {
+    if (cancel) {
+      positions.set(drag.id, drag.point);
+      if (drag.offset) offsets[$("layout").value].set(drag.id, drag.offset);
+      else offsets[$("layout").value].delete(drag.id);
+    } else {
+      selected = drag.id;
+      suppressClick = moved;
+    }
+    render(false, false);
+    if (!cancel) scene.querySelector(`[data-topic="${drag.id}"]`)?.focus({ preventScroll: true });
+    hideTooltip();
+  }
+  if (svg.hasPointerCapture(active.pointer)) svg.releasePointerCapture(active.pointer);
+}
+svg.addEventListener("pointerup", event => endInteraction(event));
+svg.addEventListener("pointercancel", event => endInteraction(event, true));
+svg.addEventListener("lostpointercapture", event => endInteraction(event, true));
+svg.addEventListener("click", event => {
+  if (!suppressClick && !pinching) return;
+  suppressClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+tooltip.addEventListener("pointerenter", () => clearTimeout(tooltipTimer));
+tooltip.addEventListener("pointerleave", scheduleTooltipHide);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    if (topicDrag || pan) { event.preventDefault(); endInteraction(undefined, true); }
+    if (!topicMenu.hidden) { event.preventDefault(); closeMenu(true); }
+    hideTooltip();
+  }
+});
+document.addEventListener("pointerdown", event => {
+  if (!topicMenu.contains(event.target)) closeMenu();
+});
+topicMenu.addEventListener("keydown", event => {
+  const buttons = [...topicMenu.querySelectorAll('button:not(:disabled)')];
+  const index = buttons.indexOf(document.activeElement);
+  if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
+      (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next].focus({ preventScroll: true });
+  } else if (event.key === "Tab") closeMenu(true);
+});
+topicMenu.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button || button.disabled) return;
+  const actions = { home: wholeMap, focus: focusBranch, expand: expandBranch, center: centerHere };
+  const action = actions[button.dataset.action];
+  closeMenu();
+  action();
+  if (!$("relationship-dialog").open) scene.querySelector(`[data-topic="${selected}"]`)?.focus({ preventScroll: true });
+  hideTooltip();
+});
+function syncPanelWidth(width = panelWidth) {
+  const max = Math.max(260, Math.min(720, main.clientWidth - 328));
+  if (wideScreen.matches) {
+    panelWidth = Math.round(Math.max(260, Math.min(max, width)));
+    main.style.setProperty("--panel-width", `${panelWidth}px`);
+  } else stopPanelResize();
+  panelDivider.tabIndex = wideScreen.matches ? 0 : -1;
+  panelDivider.setAttribute("aria-valuemax", String(max));
+  panelDivider.setAttribute("aria-valuenow", String(panelWidth));
+}
+function stopPanelResize() {
+  const drag = panelDrag;
+  panelDrag = undefined;
+  document.body.classList.remove("resizing-panel");
+  if (drag && panelDivider.hasPointerCapture(drag.id)) panelDivider.releasePointerCapture(drag.id);
+}
+panelDivider.addEventListener("pointerdown", event => {
+  if (!wideScreen.matches || event.button !== 0 || panelDrag) return;
+  event.preventDefault();
+  closeMenu();
+  hideTooltip();
+  panelDrag = { id: event.pointerId, x: event.clientX, width: panelWidth };
+  panelDivider.setPointerCapture(event.pointerId);
+  document.body.classList.add("resizing-panel");
+});
+panelDivider.addEventListener("pointermove", event => {
+  if (panelDrag?.id === event.pointerId) syncPanelWidth(panelDrag.width + panelDrag.x - event.clientX);
+});
+panelDivider.addEventListener("pointerup", stopPanelResize);
+panelDivider.addEventListener("pointercancel", stopPanelResize);
+panelDivider.addEventListener("lostpointercapture", stopPanelResize);
+panelDivider.addEventListener("keydown", event => {
+  if (!wideScreen.matches || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  syncPanelWidth(event.key === "Home" ? 260 : event.key === "End" ? 720 :
+    panelWidth + (event.key === "ArrowLeft" ? 20 : -20));
+});
+window.addEventListener("scroll", event => {
+  if (!(event.target instanceof Node && tooltip.contains(event.target))) hideTooltip();
+  if (!(event.target instanceof Node && topicMenu.contains(event.target))) closeMenu();
+}, true);
+window.addEventListener("blur", () => { closeMenu(); stopPanelResize(); endInteraction(undefined, true); clearTouches(); });
+wideScreen.addEventListener("change", () => syncPanelWidth());
+new ResizeObserver(() => syncPanelWidth()).observe(main);
+new ResizeObserver(() => { hideTooltip(); fit(); }).observe(svg);
+reload();
