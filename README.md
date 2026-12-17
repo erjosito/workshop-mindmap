@@ -88,7 +88,8 @@ original concept image are not published as website assets. The public GitHub
 repository itself contains the application source, tests and infrastructure;
 the original concept image remains local.
 
-The planned host is Azure Static Web Apps **Free**, in **West Europe**, with
+The [public site](https://calm-island-080c9d703.8.azurestaticapps.net/) is hosted
+on Azure Static Web Apps **Free**, in **West Europe**, with
 managed HTTPS. The Free plan includes 100 GB/month bandwidth, has no SLA and no
 paid bandwidth overage. No analytics, backend, database or custom domain is
 required. Hosting configuration preserves the local server's content security
