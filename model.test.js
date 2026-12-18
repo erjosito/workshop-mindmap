@@ -471,6 +471,29 @@ test("relationship traversal excludes disconnected components", () => {
   assert.deepEqual(view.edges, [{ source: "island", target: "island-child", kind: "hierarchy", links: [] }]);
 });
 
+test("sparse relationship paths spread in two dimensions instead of collapsing onto a line", async () => {
+  const chain = parseMarkdown("# Root {#root}\n- Parent {#parent}\n  - Leaf {#leaf}");
+  const pair = parseMarkdown("# Root {#root}\n- First {#first}\n- Second {#second}");
+  const authored = parseMarkdown(await readFile(new URL("./mindmap.md", import.meta.url), "utf8"));
+  for (const [model, id] of [
+    [chain, "parent"], [chain, "leaf"],
+    [pair, "root"], [authored, "defender-identity"]
+  ]) {
+    const view = relationshipView(model, id);
+    const points = [...view.positions.values()];
+    const width = Math.max(...points.map(point => point.x)) - Math.min(...points.map(point => point.x));
+    const height = Math.max(...points.map(point => point.y)) - Math.min(...points.map(point => point.y));
+    assert.ok(Math.min(width, height) >= Math.max(width, height) * .3, `${id}: paths should use both axes`);
+    const area = Math.max(...points.flatMap(a => points.map(b => Math.abs(a.x * b.y - a.y * b.x))));
+    assert.ok(area > nodeCard(model.nodes.get(id).title).width * 58, `${id}: a diagonal line is still linear`);
+    assert.equal(view.positions.get(id).x, 0);
+    assert.equal(view.positions.get(id).y, 0);
+    assert.deepEqual(relationshipView(model, id).positions, view.positions);
+    assertNoCardOverlaps(model, view.positions);
+    assertRelationshipCurves(model, view);
+  }
+});
+
 test("dense relationship hubs lay out deterministically around a fixed center without card overlaps", async () => {
   const peers = Array.from({ length: 50 }, (_, i) => `peer-${i}`);
   const dense = parseMarkdown("# Dense relationships {#root}\n- Center topic {#hub}\n  - Owned child {#owned}\n- Remote branch {#remote}\n" +
