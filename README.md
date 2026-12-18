@@ -1,4 +1,4 @@
-# Workshop mindmap
+# Security and Resiliency Mindmap
 
 A local-first, dependency-free browser viewer. The workshop map expands the
 original `mindmap_concept.png` into customer challenges, capabilities, products,
@@ -59,7 +59,8 @@ With Node.js installed, run `npm start` in this folder, then open
 
 No installation, account, cloud service, or external library is required.
 The server is read-only, binds only to this computer, and serves only the viewer's
-five assets and Markdown source, not other files in the folder.
+browser assets (including the SVG favicon) and Markdown source, not other files
+in the folder.
 
 ## Public hosting and contributions
 
@@ -81,8 +82,8 @@ deploy production after validation; PRs do not get the deployment secret or
 create public preview sites. The app always loads the map bundled with its
 deployed revision, rather than a mutable raw GitHub URL.
 
-`npm run stage` prepares `dist` with an explicit allowlist: the five browser
-assets and `staticwebapp.config.json`. It rejects unexpected files in that
+`npm run stage` prepares `dist` with an explicit allowlist: the six browser
+assets (including `favicon.svg`) and `staticwebapp.config.json`. It rejects unexpected files in that
 directory. Development files, deployment records, infrastructure, tests and the
 original concept image are not published as website assets. The public GitHub
 repository itself contains the application source, tests and infrastructure;

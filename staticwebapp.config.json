@@ -9,7 +9,8 @@
   },
   "mimeTypes": {
     ".js": "text/javascript",
-    ".md": "text/plain"
+    ".md": "text/plain",
+    ".svg": "image/svg+xml"
   },
   "routes": [
     { "route": "/.auth/login/aad", "statusCode": 404 },
