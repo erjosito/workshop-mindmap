@@ -256,7 +256,10 @@ export function layoutTree(model, rootId, folded, layout = "horizontal", offsets
   if (layout === "radial") {
     for (const point of positions.values()) {
       if (!point.depth) { point.x = point.y = 0; continue; }
-      const angle = leaf === 1 ? 0 : (point.y / rowGap + .5) / leaf * 2 * Math.PI - Math.PI / 2;
+      // One or two leaf paths otherwise collapse onto a single diameter.
+      const angle = leaf <= 2
+        ? point.y / rowGap * Math.PI * 2 / 3 - Math.PI / 6 + (point.depth - 1) * Math.PI / 3
+        : (point.y / rowGap + .5) / leaf * 2 * Math.PI - Math.PI / 2;
       const radius = point.depth * 230;
       point.x = radius * Math.cos(angle);
       point.y = radius * Math.sin(angle);

@@ -219,8 +219,10 @@ previous map intact.
   are not expanded.
   Recentering recomputes these rules for the new center.
   Placement uses a temporary shortest-path tree, never changing the authored
-  hierarchy. Accessible labels identify each topic's shortest relationship
-  distance; the status reports the maximum distance from the center.
+  hierarchy. Sparse paths spread and bend around the center in two dimensions
+  rather than collapsing onto a straight line. Accessible labels identify each
+  topic's shortest relationship distance; the status reports the maximum
+  distance from the center.
   Only the center's direct cross-links and the hierarchy paths remain visible;
   cross-links between surrounding topics are omitted even when both topics are
   included. Solid arrows run from parent to child;
