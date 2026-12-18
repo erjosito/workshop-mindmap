@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { parseMarkdown } from "../model.js";
 
-const assets = ["index.html", "style.css", "app.js", "model.js", "mindmap.md", "staticwebapp.config.json"];
+const assets = ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "mindmap.md", "staticwebapp.config.json"];
 
 export async function stageSite(source, output) {
   const contents = await Promise.all(assets.map(name => readFile(path.join(source, name))));

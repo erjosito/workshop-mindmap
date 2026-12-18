@@ -13,7 +13,13 @@ test("publishing stages only the browser assets and host configuration", async t
   t.after(() => rm(output, { recursive: true, force: true }));
   await stageSite(source, output);
   assert.deepEqual((await readdir(output)).sort(),
-    ["app.js", "index.html", "mindmap.md", "model.js", "staticwebapp.config.json", "style.css"]);
+    ["app.js", "favicon.svg", "index.html", "mindmap.md", "model.js", "staticwebapp.config.json", "style.css"]);
+  const html = await readFile(path.join(output, "index.html"), "utf8");
+  assert.match(html, /<title>Security and Resiliency Mindmap<\/title>/);
+  assert.match(html, /<h1>Security and Resiliency Mindmap<\/h1>/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" sizes="any" href="favicon\.svg">/);
+  assert.equal(await readFile(path.join(output, "favicon.svg"), "utf8"),
+    await readFile(path.join(source, "favicon.svg"), "utf8"));
   assert.equal(await readFile(path.join(output, "mindmap.md"), "utf8"),
     await readFile(path.join(source, "mindmap.md"), "utf8"));
   await stageSite(source, output);
@@ -35,7 +41,7 @@ test("publishing validates the map before writing output", async t => {
   t.after(() => rm(root, { recursive: true, force: true }));
   const input = path.join(root, "input"), output = path.join(root, "output");
   await mkdir(input);
-  for (const name of ["index.html", "style.css", "app.js", "model.js", "staticwebapp.config.json"]) {
+  for (const name of ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "staticwebapp.config.json"]) {
     await writeFile(path.join(input, name), await readFile(path.join(source, name)));
   }
   await writeFile(path.join(input, "mindmap.md"), "# Invalid without ID");
