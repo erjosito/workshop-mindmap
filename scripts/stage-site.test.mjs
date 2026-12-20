@@ -13,7 +13,7 @@ test("publishing stages only the browser assets and host configuration", async t
   t.after(() => rm(output, { recursive: true, force: true }));
   await stageSite(source, output);
   assert.deepEqual((await readdir(output)).sort(),
-    ["app.js", "favicon.svg", "index.html", "mindmap.md", "model.js", "staticwebapp.config.json", "style.css"]);
+    ["app.js", "favicon.svg", "i18n.js", "index.html", "interactions.js", "mindmap.ja.md", "mindmap.md", "model.js", "staticwebapp.config.json", "style.css"]);
   const html = await readFile(path.join(output, "index.html"), "utf8");
   assert.match(html, /<title>Security and Resiliency Mindmap<\/title>/);
   assert.match(html, /<h1>Security and Resiliency Mindmap<\/h1>/);
@@ -22,6 +22,8 @@ test("publishing stages only the browser assets and host configuration", async t
     await readFile(path.join(source, "favicon.svg"), "utf8"));
   assert.equal(await readFile(path.join(output, "mindmap.md"), "utf8"),
     await readFile(path.join(source, "mindmap.md"), "utf8"));
+  assert.equal(await readFile(path.join(output, "mindmap.ja.md"), "utf8"),
+    await readFile(path.join(source, "mindmap.ja.md"), "utf8"));
   await stageSite(source, output);
 });
 
@@ -41,10 +43,25 @@ test("publishing validates the map before writing output", async t => {
   t.after(() => rm(root, { recursive: true, force: true }));
   const input = path.join(root, "input"), output = path.join(root, "output");
   await mkdir(input);
-  for (const name of ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "staticwebapp.config.json"]) {
+  for (const name of ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "i18n.js", "interactions.js", "mindmap.ja.md", "staticwebapp.config.json"]) {
     await writeFile(path.join(input, name), await readFile(path.join(source, name)));
   }
   await writeFile(path.join(input, "mindmap.md"), "# Invalid without ID");
   await assert.rejects(stageSite(input, output), /id|root/i);
+  await assert.rejects(readdir(output), { code: "ENOENT" });
+});
+
+test("publishing rejects a Japanese map translated from an older English source", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "mindmap-stale-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const input = path.join(root, "input"), output = path.join(root, "output");
+  await mkdir(input);
+  for (const name of ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "i18n.js",
+    "interactions.js", "mindmap.md", "mindmap.ja.md", "staticwebapp.config.json"]) {
+    await writeFile(path.join(input, name), await readFile(path.join(source, name)));
+  }
+  await writeFile(path.join(input, "mindmap.md"),
+    `${await readFile(path.join(input, "mindmap.md"), "utf8")}\n<!-- Source changed -->\n`);
+  await assert.rejects(stageSite(input, output), /Japanese map must be updated/);
   await assert.rejects(readdir(output), { code: "ENOENT" });
 });

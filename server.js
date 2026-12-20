@@ -8,6 +8,9 @@ const files = new Map([
   ["/style.css", ["style.css", "text/css"]],
   ["/app.js", ["app.js", "text/javascript"]],
   ["/model.js", ["model.js", "text/javascript"]],
+  ["/i18n.js", ["i18n.js", "text/javascript"]],
+  ["/interactions.js", ["interactions.js", "text/javascript"]],
+  ["/mindmap.ja.md", ["mindmap.ja.md", "text/plain"]],
   ["/mindmap.md", ["mindmap.md", "text/plain"]]
 ]);
 const port = Number(process.env.PORT || 4173);

@@ -51,6 +51,34 @@ its preview workload identities are not connected to Entra Agent ID. Microsoft
 Agent 365 provides a separate registry and governance view. These distinctions
 were checked against public Microsoft documentation on 2026-12-16.
 
+## Language and navigation
+
+Use **Language** to switch between English and Japanese. The interface, topic
+titles, descriptions, talking points, connection explanations and reference
+labels are translated; Microsoft product names and reference URLs are retained.
+The first visit follows the browser language, and an explicitly selected language
+is saved locally when browser storage is available. Switching preserves the
+selected topic, focused branch, expansion state and manual positions.
+
+The trusted bundled Japanese graph is `mindmap.ja.md`; `mindmap.md` remains the
+canonical English source. Both maps use identical IDs, hierarchy and reference
+URLs. Update the Japanese file when editing the English graph, then refresh its
+`English source SHA256` comment using SHA256 over the English UTF-8 text with
+line endings normalized to LF. Staging rejects an outdated translation, and
+tests verify structural parity. UI translations are maintained in `i18n.js`.
+No translation service, resource or per-view model call is required.
+
+**Open Markdown** always displays the chosen file's original content. Switching
+language only translates the interface for an imported map; it never uploads or
+automatically translates private content. **Reload source** returns to the bundled
+map in the selected language.
+
+Double-click a topic card with the mouse to expand or collapse that branch.
+Single-click still selects it; dragging still moves it. Leaf topics stay selected
+without a fold action. The existing round expand/collapse buttons, including
+Enter/Space keyboard activation, remain available. The relationship explorer
+retains its click-to-center behavior rather than adding tree folding.
+
 ## Run
 
 With Node.js installed, run `npm start` in this folder, then open
@@ -82,8 +110,9 @@ deploy production after validation; PRs do not get the deployment secret or
 create public preview sites. The app always loads the map bundled with its
 deployed revision, rather than a mutable raw GitHub URL.
 
-`npm run stage` prepares `dist` with an explicit allowlist: the six browser
-assets (including `favicon.svg`) and `staticwebapp.config.json`. It rejects unexpected files in that
+`npm run stage` prepares `dist` with an explicit allowlist: the nine browser
+assets (including the Japanese map, localization/interaction modules and SVG favicon)
+and `staticwebapp.config.json`. It rejects unexpected files in that
 directory. Development files, deployment records, infrastructure, tests and the
 original concept image are not published as website assets. The public GitHub
 repository itself contains the application source, tests and infrastructure;
