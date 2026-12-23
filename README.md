@@ -236,6 +236,10 @@ paragraphs for explanatory notes. Use factual topic information rather than
 instructions to the presenter. A slide requires one nonempty message and at
 least one nonempty fact; the bundled content uses three or four facts.
 
+Follow [the slide-and-notes editorial guidelines](EDITORIAL_GUIDELINES.md) for
+value-first explanations, recognizable terminology, curated child synthesis,
+meaningful notes and bidirectional knowledge-base alignment.
+
 Legacy imported maps can use one `Talk: ...` blockquote line per talking point, at the same indentation as
 the explanation. These lines populate the topic details panels and are not
 part of the explanation. Empty talking points are rejected. Imported maps can omit
