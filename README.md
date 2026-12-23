@@ -205,6 +205,18 @@ previous map intact.
 
 ## Navigate
 
+- **Presentation flow** offers a 60-minute security overview and a 120-minute
+  AI governance session. Choose a flow and select **Start**. The next topic is
+  revealed, centered and marked with an amber dashed outline; select it or use
+  **Next** to advance. The topic panel provides its existing talking points.
+  Suggested minutes are discussion guidance, not a timer or guarantee.
+  **Previous** revisits a step, **Find next** reveals the cue again after
+  exploring, and **Exit** ends the flow without resetting the map. A flow
+  completes after its last topic. Selection of unrelated topics does not advance
+  it. Flows are available only for the bundled map, work in both languages,
+  and restart when the source is reloaded or a different map is opened.
+  Flow definitions refer to stable topic IDs in `model.js`; publishing validates
+  the IDs and total suggested duration against both bundled maps.
 - Use **Layout** to switch between the original **Left to right** tree and a
   **Radial** arrangement around the current focus. Cards stay upright. Radial
   placement relaxes into an organic arrangement with varied distances, curved

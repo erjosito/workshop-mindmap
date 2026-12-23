@@ -2,7 +2,7 @@ import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { parseMarkdown } from "../model.js";
+import { parseMarkdown, validatePresentationFlows } from "../model.js";
 
 const rootAssets = ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "i18n.js", "interactions.js", "mindmap.md", "mindmap.ja.md", "staticwebapp.config.json"];
 const docsAssets = ["index.html", "guide.css", "mindmap-overview.png", "relationship-explorer.png"];
@@ -10,10 +10,10 @@ const assets = [...rootAssets, ...docsAssets.map(name => `docs/${name}`)];
 
 export async function stageSite(source, output) {
   const contents = await Promise.all(rootAssets.map(name => readFile(path.join(source, name))));
-  parseMarkdown(contents[rootAssets.indexOf("mindmap.md")].toString("utf8"));
+  validatePresentationFlows(parseMarkdown(contents[rootAssets.indexOf("mindmap.md")].toString("utf8")));
   const english = contents[rootAssets.indexOf("mindmap.md")].toString("utf8").replace(/\r\n?/g, "\n");
   const japanese = contents[rootAssets.indexOf("mindmap.ja.md")].toString("utf8");
-  parseMarkdown(japanese);
+  validatePresentationFlows(parseMarkdown(japanese));
   const fingerprint = createHash("sha256").update(english).digest("hex");
   if (!japanese.includes(`<!-- English source SHA256: ${fingerprint} -->`)) {
     throw new Error("The Japanese map must be updated for the current English source before publishing.");

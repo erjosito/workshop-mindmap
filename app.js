@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic } from "./model.js";
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap } from "./interactions.js";
 
@@ -15,6 +15,7 @@ const svg = $("map");
 const scene = $("scene");
 const colors = ["#3975df", "#8b5cce", "#df5585", "#159a89", "#c58520"];
 let model, selected, focus, positions;
+let presentation;
 let viewBounds;
 const readableScale = 12 / 13;
 let folded = new Set();
@@ -375,7 +376,51 @@ function toggle(id) {
   }
   render(true);
 }
-function select(id) { selected = id; render(false, false); }
+function select(id, advance = false) {
+  selected = id;
+  if (advance && presentation) {
+    const next = advancePresentation(presentation.flow, presentation.index, id);
+    if (next !== presentation.index) {
+      presentation.index = next;
+      showPresentationTarget();
+      return;
+    }
+  }
+  render(false, false);
+}
+function presentationTarget() {
+  return presentation?.flow.steps[presentation.index + 1];
+}
+function showPresentationTarget() {
+  const target = presentationTarget();
+  if (target) focus = revealTopic(model, target[0], folded, focus);
+  render(true);
+  if (target) {
+    const point = positions.get(target[0]);
+    camera.x = svg.clientWidth / 2 - (point.x + nodeCard(model.nodes.get(target[0]).title).width / 2) * camera.scale;
+    camera.y = svg.clientHeight / 2 - point.y * camera.scale;
+    transform();
+  }
+}
+function renderPresentation() {
+  const target = presentationTarget();
+  const current = presentation?.flow.steps[presentation.index];
+  $("presentation-flow").disabled = !bundled || Boolean(presentation);
+  $("presentation-start").disabled = !bundled || Boolean(presentation) || !$("presentation-flow").value;
+  $("presentation-active").hidden = !presentation;
+  $("presentation-previous").disabled = !presentation || presentation.index <= 0;
+  $("presentation-next").disabled = !target;
+  $("presentation-find").disabled = !target;
+  const nextStatus = !presentation ? "" : target
+    ? t("Next: {title} · {minutes} min · step {step}/{total}", {
+      title: model.nodes.get(target[0]).title, minutes: target[1],
+      step: presentation.index + 2, total: presentation.flow.steps.length
+    })
+    : t("Presentation complete.");
+  $("presentation-status").textContent = current
+    ? `${t("Current: {title} · {minutes} min", { title: model.nodes.get(current[0]).title, minutes: current[1] })} · ${nextStatus}`
+    : nextStatus;
+}
 function moveTopic(id, dx, dy) {
   const adjustments = offsets[$("layout").value];
   const previous = adjustments.get(id) || { x: 0, y: 0 };
@@ -469,9 +514,10 @@ function render(refit = false, relayout = true) {
       }));
     }
     const group = element("g", {
-      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}`,
+      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}${id === presentationTarget()?.[0] ? " presentation-next" : ""}`,
       transform: `translate(${point.x},${point.y})`, tabindex: "0", role: "button",
-      "aria-label": node.title, "aria-pressed": String(id === selected), "data-topic": id,
+      "aria-label": id === presentationTarget()?.[0] ? t("Next presentation topic: {title}", { title: node.title }) : node.title,
+      "aria-pressed": String(id === selected), "data-topic": id,
       "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
     });
     if (node.children.length) group.setAttribute("aria-expanded", String(!folded.has(id)));
@@ -491,7 +537,7 @@ function render(refit = false, relayout = true) {
     const text = element("text", { x: 15, y: -(lines.length - 1) * 8.5 + 4 });
     lines.forEach((line, index) => text.append(element("tspan", { x: 15, dy: index ? 17 : 0 }, line)));
     group.append(text);
-    group.addEventListener("click", () => { if (!dragged) select(id); });
+    group.addEventListener("click", () => { if (!dragged) select(id, true); });
     group.addEventListener("contextmenu", event => {
       event.preventDefault();
       openMenu(id, event.clientX, event.clientY);
@@ -511,7 +557,7 @@ function render(refit = false, relayout = true) {
         openMenuAtNode(id);
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        select(id);
+        select(id, true);
         scene.querySelector(`[data-topic="${id}"]`)?.focus();
       }
     });
@@ -572,6 +618,7 @@ function render(refit = false, relayout = true) {
     crossLinks.append(path);
   }
   const selectedNode = model.nodes.get(selected);
+  renderPresentation();
   $("selected-title").textContent = selectedNode.title;
   $("selected-description").textContent = selectedNode.description;
   $("selected-talking-points").replaceChildren();
@@ -646,10 +693,13 @@ function render(refit = false, relayout = true) {
   transform();
   if (refit) fit();
 }
-function load(source) {
+function load(source, isBundled) {
   const parsed = parseMarkdown(source);
+  if (isBundled) validatePresentationFlows(parsed);
   if ($("relationship-dialog").open) $("relationship-dialog").close();
   model = parsed;
+  bundled = isBundled;
+  presentation = undefined;
   previousTap = undefined;
   for (const adjustments of Object.values(offsets)) adjustments.clear();
   selected = focus = model.root;
@@ -663,8 +713,7 @@ async function reload() {
   try {
     const parsed = await fetchMap(locale);
     if (request !== loadRequest) return;
-    load(parsed);
-    bundled = true;
+    load(parsed, true);
   } catch (error) { if (request === loadRequest) showError(error); }
 }
 async function fetchMap(locale) {
@@ -678,6 +727,7 @@ $("language").addEventListener("change", async event => {
   const request = ++loadRequest;
   try {
     const parsed = bundled ? parseMarkdown(await fetchMap(next)) : model;
+    if (bundled) validatePresentationFlows(parsed);
     if (request !== loadRequest) return;
     language = next;
     applyInterface(language);
@@ -705,11 +755,30 @@ $("file").addEventListener("change", async event => {
   const request = ++loadRequest;
   try {
     const source = await file.text();
-    if (request === loadRequest) { load(source); bundled = false; }
+    if (request === loadRequest) load(source, false);
   } catch (error) { if (request === loadRequest) showError(error); }
   event.target.value = "";
 });
 $("home").addEventListener("click", wholeMap);
+$("presentation-flow").addEventListener("change", renderPresentation);
+$("presentation-start").addEventListener("click", () => {
+  const flow = presentationFlows.find(item => item.id === $("presentation-flow").value);
+  if (!model || !bundled || !flow) return;
+  presentation = { flow, index: -1 };
+  showPresentationTarget();
+});
+$("presentation-next").addEventListener("click", () => {
+  const target = presentationTarget();
+  if (target) select(target[0], true);
+});
+$("presentation-previous").addEventListener("click", () => {
+  if (!presentation || presentation.index <= 0) return;
+  presentation.index--;
+  selected = presentation.flow.steps[presentation.index][0];
+  showPresentationTarget();
+});
+$("presentation-find").addEventListener("click", () => { if (presentationTarget()) showPresentationTarget(); });
+$("presentation-exit").addEventListener("click", () => { presentation = undefined; render(false, false); });
 $("focus").addEventListener("click", focusBranch);
 $("center-here").addEventListener("click", centerHere);
 $("previous-branch").addEventListener("click", () => stepBranch(-1));
@@ -851,11 +920,9 @@ function endInteraction(event, cancel = false) {
       positions.set(drag.id, drag.point);
       if (drag.offset) offsets[$("layout").value].set(drag.id, drag.offset);
       else offsets[$("layout").value].delete(drag.id);
-    } else {
-      selected = drag.id;
-      suppressClick = moved;
-    }
-    if (tap.toggle) toggle(drag.id);
+    } else suppressClick = moved;
+    if (tap.toggle) { selected = drag.id; toggle(drag.id); }
+    else if (!cancel) select(drag.id, !moved);
     else render(false, false);
     if (!cancel) scene.querySelector(`[data-topic="${drag.id}"]`)?.focus({ preventScroll: true });
     hideTooltip();
