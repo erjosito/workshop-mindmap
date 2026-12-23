@@ -2,19 +2,31 @@ export const presentationFlows = [
   {
     id: "security", title: "Security concepts · 60 minutes", minutes: 60,
     steps: [
-      ["security-resiliency", 6], ["identity-access", 6], ["strong-authentication", 6],
-      ["least-privilege", 6], ["data-protection", 6], ["classification", 6],
-      ["threat-protection", 6], ["cloud-posture", 6], ["security-operations", 6],
-      ["business-continuity", 6]
+      ["security-resiliency", 3], ["identity-access", 3], ["strong-authentication", 3],
+      ["conditional-access", 3], ["least-privilege", 3], ["data-protection", 3],
+      ["classification", 3], ["sensitivity-labels", 3], ["data-leakage", 3],
+      ["threat-protection", 3], ["endpoints", 3], ["cloud-app-security", 3],
+      ["cloud-posture", 3], ["mdc", 3], ["security-operations", 3],
+      ["correlate-attacks", 3], ["siem-hunting", 3], ["governance-compliance", 3],
+      ["business-continuity", 3], ["cyber-recovery", 3]
     ]
   },
   {
     id: "ai-governance", title: "AI governance · 120 minutes", minutes: 120,
     steps: [
-      ["ai-governance", 10], ["governance-lifecycle", 10], ["regulations", 10],
-      ["shadow-ai", 10], ["govern-ai-access", 10], ["agent-inventory-governance", 10],
-      ["copilot-readiness", 10], ["ai-apps", 10], ["agent-evaluations", 10],
-      ["guardrails", 10], ["agent-identity", 10], ["ai-observability", 10]
+      ["ai-governance", 3], ["governance-lifecycle", 3], ["policy-enforcement", 3],
+      ["regulations", 3], ["gdpr", 3], ["eu-ai-act", 3], ["compliance-manager", 3],
+      ["data-governance", 3], ["unified-catalog", 3], ["shadow-ai", 3],
+      ["discover-ai-use", 3], ["ai-traffic-inspection", 3], ["govern-ai-access", 3],
+      ["shadow-agent-discovery", 3], ["agent-inventory-governance", 3], ["agent-365", 3],
+      ["copilot-readiness", 3], ["ai-data-exposure", 3], ["access", 3],
+      ["classification", 3], ["sensitivity-labels", 3], ["data-leakage", 3],
+      ["ai-content-lifecycle", 3], ["ai-apps", 3], ["llm-selection", 3],
+      ["foundry", 3], ["copilot-studio", 3], ["agent-evaluations", 3],
+      ["foundry-evaluations", 3], ["guardrails", 3], ["prompt-injection", 3],
+      ["harmful-content", 3], ["tool-approvals", 3], ["agent-identity", 3],
+      ["agent-id", 3], ["ai-gateway", 3], ["api-management", 3],
+      ["selective-throttling", 3], ["ai-observability", 3], ["ai-threat-detection", 3]
     ]
   }
 ];

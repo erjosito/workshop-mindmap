@@ -267,8 +267,9 @@ previous map intact.
 
 ## Navigate
 
-- **Presentation flow** offers a 60-minute security overview and a 120-minute
-  AI governance session. Choose a flow and select **Start**. Starting resets to
+- **Presentation flow** offers a 60-minute security overview (20 stops) and a
+  120-minute AI governance session (40 stops), with three suggested minutes per
+  stop. Choose a flow and select **Start**. Starting resets to
   the whole-map overview, clears manual positions in every layout,
   collapses branches, and turns off all-visible cross-links before revealing and
   selecting the first stop. The chosen layout and language are preserved. The next topic is
