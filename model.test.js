@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -616,6 +616,69 @@ test("radial layouts avoid card overlap for dense, unbalanced and single-branch 
     assert.equal(positions.get(model.root).y, 0);
     assertNoCardOverlaps(model, positions);
   }
+});
+
+function assertClearHierarchyEdges(model, positions) {
+  const cards = [...positions].map(([id, point]) => ({ id, point, ...nodeCard(model.nodes.get(id).title) }));
+  for (const [id, point] of positions) {
+    const node = model.nodes.get(id), parent = positions.get(node.parent);
+    if (!parent) continue;
+    const sourceCard = nodeCard(model.nodes.get(node.parent).title), targetCard = nodeCard(node.title);
+    const obstacles = cards.filter(card => card.id !== id && card.id !== node.parent);
+    const path = hierarchyConnector(parent, point, sourceCard, targetCard, obstacles);
+    const numbers = path.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/gi).map(Number);
+    const coordinates = [];
+    for (let i = 0; i < numbers.length; i += 2) coordinates.push({ x: numbers[i], y: numbers[i + 1] });
+    assert.deepEqual(coordinates[0], cardAnchor(parent, point, sourceCard));
+    assert.deepEqual(coordinates.at(-1), cardAnchor(point, parent, targetCard));
+    for (const card of obstacles) {
+      for (let i = 0; i <= 500; i++) {
+        const t = i / 500;
+        let x, y;
+        if (path.includes(" Q")) {
+          const [a, b, c] = coordinates, u = 1 - t;
+          x = u * u * a.x + 2 * u * t * b.x + t * t * c.x;
+          y = u * u * a.y + 2 * u * t * b.y + t * t * c.y;
+        } else {
+          const step = Math.min(coordinates.length - 2, Math.floor(t * (coordinates.length - 1)));
+          const fraction = t * (coordinates.length - 1) - step;
+          const a = coordinates[step], b = coordinates[step + 1];
+          x = a.x + (b.x - a.x) * fraction;
+          y = a.y + (b.y - a.y) * fraction;
+        }
+        assert.ok(x <= card.point.x || x >= card.point.x + card.width ||
+          y <= card.point.y - card.height / 2 || y >= card.point.y + card.height / 2,
+        `${node.parent} -> ${id} is obscured by ${card.id}`);
+      }
+    }
+  }
+}
+
+test("radial hierarchy connectors remain visible around sibling cards", async () => {
+  for (const filename of ["mindmap.md", "mindmap.ja.md"]) {
+    const model = parseMarkdown(await readFile(new URL(`./${filename}`, import.meta.url), "utf8"));
+    const folded = new Set([...model.nodes.values()].filter(node =>
+      node.parent && node.children.length && node.id !== "identity-access").map(node => node.id));
+    const positions = layoutTree(model, model.root, folded, "radial");
+    assert.equal(model.nodes.get("strong-authentication").parent, "identity-access");
+    assert.equal(model.nodes.get("conditional-access").parent, "identity-access");
+    assertNoCardOverlaps(model, positions);
+    assertClearHierarchyEdges(model, positions);
+  }
+});
+
+test("radial hierarchy routing avoids several manually positioned cards", () => {
+  const model = parseMarkdown("# Root {#root}\n- First {#first}\n- Second {#second}\n- Third {#third}\n- Fourth {#fourth}");
+  const card = nodeCard("Root");
+  const positions = new Map([
+    ["root", { x: 0, y: 0 }], ["first", { x: 900, y: 0 }],
+    ["second", { x: 300, y: 0 }], ["third", { x: 600, y: 40 }], ["fourth", { x: 600, y: -70 }]
+  ]);
+  const obstacles = [...positions].filter(([id]) => id !== "root" && id !== "first")
+    .map(([id, point]) => ({ id, point, ...nodeCard(model.nodes.get(id).title) }));
+  const path = hierarchyConnector(positions.get("root"), positions.get("first"), card, card, obstacles);
+  assert.ok(path.includes(" L"), "The obstructed connector must be rerouted");
+  assertClearHierarchyEdges(model, positions);
 });
 
 test("radial layout surrounds the center and preserves branch colors and navigation state", () => {
