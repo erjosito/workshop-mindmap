@@ -17,6 +17,14 @@ header h1 { overflow-wrap: anywhere; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 8px var(--panel-width, 340px); height: calc(100dvh - 100px); }
 .workspace { min-width: 0; position: relative; display: flex; flex-direction: column; }
 nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 16px 20px 10px; }
+.topic-search { position: relative; display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 12px; color: #62758b; }
+.topic-search label { flex-shrink: 0; }
+#topic-search { width: 210px; min-width: 0; padding: 8px 11px; border: 1px solid #d6dfe8; border-radius: 7px; font: inherit; font-size: 14px; color: #233346; background: white; }
+#search-results { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; width: min(440px, calc(100vw - 40px)); max-height: min(360px, 45dvh); overflow: auto; padding: 8px; border: 1px solid #cad6e5; border-radius: 8px; background: white; box-shadow: 0 8px 32px #23334624; }
+#search-status { margin: 4px 6px 8px; }
+#search-matches { list-style: none; padding: 0; margin: 0; }
+#search-matches button { display: block; width: 100%; text-align: left; border: 0; overflow-wrap: anywhere; }
+#search-matches small { display: block; margin-top: 3px; font-size: 11px; color: #62758b; }
 .layout-control { display: flex; align-items: center; gap: 6px; color: #62758b; font-size: 12px; }
 .divider { border-left: 1px solid #d6dfe8; margin: 0 4px; }
 .presentation-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 0 20px 10px; font-size: 12px; }

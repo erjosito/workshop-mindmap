@@ -1,4 +1,8 @@
 export const japanese = {
+  "Search topics": "トピックを検索",
+  "Matching topics": "一致するトピック",
+  "{count} matching topics": "{count} 件のトピックが一致",
+  "No matching topics.": "一致するトピックはありません。",
   "Topic summary": "トピックの要点",
   "Explanation": "解説",
   "Security and Resiliency Mindmap": "セキュリティとレジリエンシーのマインドマップ",
