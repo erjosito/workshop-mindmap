@@ -134,3 +134,25 @@ test("every bundled topic provides a factual slide and explanatory notes instead
     }
   }
 });
+
+test("cyber recovery joins continuity to existing response, identity, backup and exercise topics in both languages", async () => {
+  const expected = [
+    ["security-operations", "cyber-recovery"],
+    ["identity-recovery", "cyber-recovery"],
+    ["backups", "cyber-recovery"],
+    ["cyber-recovery", "recovery-exercises"]
+  ].sort();
+  for (const file of ["./mindmap.md", "./mindmap.ja.md"]) {
+    const map = parseMarkdown(await readFile(new URL(file, import.meta.url), "utf8"));
+    const node = map.nodes.get("cyber-recovery");
+    assert.equal(node.parent, "business-continuity");
+    assert.deepEqual(node.children, [], "Reuse existing product topics instead of duplicating a product branch");
+    const links = map.links.filter(link => link.source === node.id || link.target === node.id);
+    assert.deepEqual(links.map(link => [link.source, link.target]).sort(), expected);
+    for (const link of links) {
+      assert.ok(link.description.trim(), `${link.source} -> ${link.target}`);
+      assert.ok(link.sources.length, `${link.source} -> ${link.target} evidence`);
+    }
+    assert.ok(node.sources.some(source => source.url.endsWith("/defender-xdr/playbook-responding-ransomware-m365-defender")));
+  }
+});

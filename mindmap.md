@@ -1528,6 +1528,20 @@
       > Standard and Premium capabilities differ; Premium's previously documented preview status is not a current availability guarantee, and its constraints affect the intended recovery process. Recovery access, permissions, dependent applications, and emergency procedures still need consideration. An exercise establishes whether the supported directory operation results in the intended safe administrative and service access.
       > Source: [Entra Backup and Recovery](https://learn.microsoft.com/en-us/entra/backup/overview)
 
+  - Cyber recovery {#cyber-recovery}
+    > Message: Recovery after a cyberattack is a trust decision, not just a restore.
+    > Fact: Containment evidence informs a human decision to begin recovery.
+    > Fact: Trusted administration and a suitably isolated recovery path are prerequisites.
+    > Fact: Recovery points, data, and service behavior need validation.
+    > Fact: Reconnection needs rehearsed security and business approval against RTO.
+    > Cyber recovery coordinates investigation, identity recovery, protected backups, and service validation after malicious compromise. A technically successful restore can reintroduce a compromised identity, unsafe configuration, or attacker persistence. Trusted administrative access and a suitably isolated recovery environment reduce that risk; isolation does not itself establish that a backup or restored service is clean.
+    >
+    > Defender XDR and Microsoft Sentinel provide available investigation context, not recovery approval. Entra Backup and Recovery restores supported directory objects, not the entire environment. Azure Backup and Microsoft 365 Backup protect different supported workloads; restore destinations and isolation options depend on the workload. Authorized security and business owners decide when to reconnect, using integrity checks, remaining-risk evidence, and measured end-to-end recovery time against the service's RTO (recovery time objective).
+    > Source: [Microsoft ransomware response and recovery guidance](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+    > Source: [Entra directory recovery scope](https://learn.microsoft.com/en-us/entra/backup/overview)
+    > Source: [Azure Backup workload scope](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
+    > Source: [Microsoft 365 Backup workload scope](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
+
   - Disaster recovery {#disaster-recovery}
     > Message: Disaster recovery restores the service through an owned, ordered recovery path.
     > Fact: Failover and failback require separate preparation.
@@ -2173,6 +2187,22 @@
 - [Identity recovery](#identity-recovery) -> [Identity & access](#identity-access) : Preserve emergency access and recover identity dependencies
   > Why: Recovery tools often require the same identity system affected by an incident. Plan emergency access and restoration of supported identity objects, testing which permissions and dependencies remain usable when normal authentication is impaired.
   > Source: [Entra Backup and Recovery scope](https://learn.microsoft.com/en-us/entra/backup/overview)
+- [Security operations](#security-operations) -> [Cyber recovery](#cyber-recovery) : Containment evidence informs the decision to begin recovery
+  > Why: Restoring service while an attack continues can recreate compromise. Defender XDR incident evidence and supported Microsoft Sentinel telemetry can inform scope, containment, and recovery readiness, provided relevant workloads are onboarded and records are available. Authorized incident responders and service owners decide when recovery may begin; the products do not grant business approval. A successful restore alone does not establish attacker eviction or safe reconnection.
+  > Source: [Ransomware investigation, containment, and recovery](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+- [Identity recovery](#identity-recovery) -> [Cyber recovery](#cyber-recovery) : Trusted administrative access precedes reconnection
+  > Why: Restoring data without trusted administrators can return control to the attacker. Recovery requires safe administrative identities, credentials, and the identity configuration needed by dependent services. Entra Backup and Recovery restores supported directory objects and properties, not the whole tenant or environment; access, prerequisites, and support limits must already be understood. A restored directory object does not establish trusted access or safe reconnection by itself.
+  > Source: [Entra Backup and Recovery scope and prerequisites](https://learn.microsoft.com/en-us/entra/backup/overview)
+  > Source: [Trusted access during ransomware recovery](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+- [Backups & restore](#backups) -> [Cyber recovery](#cyber-recovery) : Recovery points need isolation and integrity validation
+  > Why: A recovery point may predate observed encryption yet still contain earlier compromise. Azure Backup covers supported Azure and on-premises workloads; Microsoft 365 Backup covers supported Microsoft 365 data, with workload-specific restore destinations and prerequisites. Recovery-point selection, a suitably isolated recovery environment, and data/service integrity validation are separate from a backup job's success. Neither offering proves attacker eviction or supplies a universal clean-room environment.
+  > Source: [Azure Backup supported workloads](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
+  > Source: [Microsoft 365 Backup supported workloads and restore options](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
+  > Source: [Ransomware recovery validation](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+- [Cyber recovery](#cyber-recovery) -> [Recovery exercises](#recovery-exercises) : Rehearse approved reconnection against the service RTO
+  > Why: An untested reconnection decision can undo a technically successful restore. A cyber-recovery exercise rehearses trusted administration, recovery-point selection, restoration, validation, reconnection, and security/business sign-off with named owners. Elapsed time runs from the agreed service-disruption start to approved usable service, including investigation, containment, and decision delays during that period, and is compared with the service's RTO. Backup or failover test completion alone does not prove safe, timely service recovery.
+  > Source: [Recovery exercises and measurable service outcomes](https://learn.microsoft.com/en-us/azure/well-architected/reliability/testing-strategy)
+  > Source: [Ransomware recovery responsibilities](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
 - [Disaster recovery](#disaster-recovery) -> [Recovery objectives](#recovery-objectives) : Select recovery patterns against agreed RTO and RPO
   > Why: A failover diagram is not a recovery commitment. Compare detection time, decision time, restoration steps, and achievable data recovery with the business's RTO and RPO, including dependencies outside the primary application.
   > Source: [Design disaster recovery around business objectives](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery)
