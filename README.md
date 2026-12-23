@@ -266,7 +266,8 @@ previous map intact.
   **Next** to advance. The topic panel provides its factual summary and explanatory notes.
   Suggested minutes are discussion guidance, not a timer or guarantee.
   During a flow, gray cards with lighter text are outside the itinerary, pale
-  green cards have been reached, and white cards are still to come. A solid
+  green cards have been reached, and white cards are still to come. Past stops
+  have gray borders, except when keyboard-focused. A solid
   blue outline and dot mark the current stop, even while exploring another
   topic; the dashed amber outline marks the next stop. Before the first stop is
   reached, only the next-stop cue is shown. Scope is

@@ -80,6 +80,7 @@ h3 { font-size: 14px; margin-top: 30px; }
 .node.selected rect { fill: #edf4ff; stroke: #2563eb; stroke-width: 2.5; }
 .node.presentation-outside rect { fill: #e9edf1; }
 .node.presentation-covered rect { fill: #e9f5ec; }
+.node.presentation-covered:not(.presentation-current) rect { stroke: #9aa8b5; stroke-width: 1.5; }
 .node.presentation-pending rect { fill: white; }
 .node.presentation-current rect { stroke: #1d4ed8; stroke-width: 4; }
 .node .presentation-current-marker { fill: #1d4ed8; stroke: white; stroke-width: 1.5; pointer-events: none; }
@@ -87,6 +88,7 @@ h3 { font-size: 14px; margin-top: 30px; }
 .node.presentation-next:focus-visible rect { stroke: #9a5700; stroke-width: 3; }
 .node:focus { outline: none; }
 .node:focus-visible rect { stroke: #2563eb; stroke-width: 3; }
+.node.presentation-covered:not(.presentation-current):focus-visible rect { stroke: #2563eb; stroke-width: 3; }
 .node.presentation-current:focus-visible rect { stroke: #1d4ed8; stroke-width: 4; }
 .node text { fill: #233346; font-size: 13px; pointer-events: none; }
 .node.presentation-outside text { fill: #697887; }
