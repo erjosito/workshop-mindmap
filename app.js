@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap, presentationShortcut } from "./interactions.js";
 
@@ -27,7 +27,7 @@ let suppressClick = false;
 const touches = new Map();
 let pinching = false;
 let pinch;
-const offsets = { horizontal: new Map(), radial: new Map() };
+const offsets = { horizontal: new Map(), radial: new Map(), balanced: new Map() };
 let dragged = false;
 let tooltipTimer;
 const tooltip = $("topic-tooltip");
@@ -525,6 +525,7 @@ function render(refit = false, relayout = true) {
   hideTooltip();
   closeMenu();
   const radial = $("layout").value === "radial";
+  const balanced = $("layout").value === "balanced";
   const selectedPath = ancestors(model, selected);
   const selectedPathIds = new Set(selectedPath);
   const activeBranch = focus === model.root && selectedPath[1]
@@ -544,7 +545,9 @@ function render(refit = false, relayout = true) {
     const { lines, width, height } = card;
     if (parent) {
       let path = `M${parent.x + width},${parent.y} C${parent.x + width + 30},${parent.y} ${point.x - 30},${point.y} ${point.x},${point.y}`;
-      if (radial) {
+      if (balanced && !offsets.balanced.size) {
+        path = balancedConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card, point.side);
+      } else if (radial) {
         path = hierarchyConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card,
           cards.filter(other => other.id !== id && other.id !== node.parent));
       } else if (offsets[$("layout").value].size) {
@@ -633,7 +636,7 @@ function render(refit = false, relayout = true) {
       const center = positions.get(focus);
       const foldPoint = radial
         ? cardAnchor(point, { x: point.x * 2 - center.x, y: point.y * 2 - center.y }, card)
-        : { x: point.x + width, y: point.y };
+        : { x: point.x + (balanced && point.side < 0 ? 0 : width), y: point.y };
       const control = element("g", {
         class: `fold${muted ? " branch-muted" : ""}`, transform: `translate(${foldPoint.x},${foldPoint.y})`,
         role: "button", tabindex: "0", "aria-label": t(folded.has(id) ? "Expand {title}" : "Collapse {title}", { title: node.title }),
@@ -656,7 +659,7 @@ function render(refit = false, relayout = true) {
     const a = positions.get(link.source), b = positions.get(link.target);
     const bend = Math.max(a.x, b.x) + 290;
     let connection = `M${a.x + 230},${a.y + 14} C${bend},${a.y + 14} ${bend},${b.y - 14} ${b.x + 230},${b.y - 14}`;
-    if (radial || offsets[$("layout").value].size) {
+    if (radial || balanced || offsets[$("layout").value].size) {
       connection = curvedConnector(a, b, nodeCard(model.nodes.get(link.source).title), nodeCard(model.nodes.get(link.target).title), 80, .15);
     }
     const path = element("path", {

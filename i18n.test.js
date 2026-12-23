@@ -106,9 +106,9 @@ test("bundled Japanese map preserves every ID, relationship and reference URL", 
 
 });
 
-test("all Japanese topic cards remain separate in both fully expanded layouts", async () => {
+test("all Japanese topic cards remain separate in fully expanded layouts", async () => {
   const map = parseMarkdown(await readFile(new URL("./mindmap.ja.md", import.meta.url), "utf8"));
-  for (const layout of ["horizontal", "radial"]) {
+  for (const layout of ["horizontal", "radial", "balanced"]) {
     const cards = [...layoutTree(map, map.root, new Set(), layout)]
       .map(([id, point]) => ({ id, ...point, ...nodeCard(map.nodes.get(id).title) }));
     for (let i = 0; i < cards.length; i++) {

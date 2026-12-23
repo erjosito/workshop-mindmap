@@ -212,6 +212,13 @@ export function curvedConnector(source, target, sourceCard, targetCard, maximumB
   return `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`;
 }
 
+export function balancedConnector(source, target, sourceCard, targetCard, side) {
+  const start = source.x + (side > 0 ? sourceCard.width : 0);
+  const end = target.x + (side < 0 ? targetCard.width : 0);
+  const middle = (start + end) / 2;
+  return `M${start},${source.y} C${middle},${source.y} ${middle},${target.y} ${end},${target.y}`;
+}
+
 function segmentIntersectsCard(start, end, body, padding = 0) {
   const left = body.point.x - padding, right = body.point.x + body.width + padding;
   const top = body.point.y - body.height / 2 - padding, bottom = body.point.y + body.height / 2 + padding;
@@ -470,8 +477,60 @@ function clearRadialConnectors(model, bodies, byId) {
 }
 
 export function layoutTree(model, rootId, folded, layout = "horizontal", offsets = new Map()) {
-  if (layout !== "horizontal" && layout !== "radial") throw new Error(`Unknown layout "${layout}".`);
+  if (!["horizontal", "radial", "balanced"].includes(layout)) throw new Error(`Unknown layout "${layout}".`);
   const positions = new Map();
+  if (layout === "balanced") {
+    const root = model.nodes.get(rootId);
+    const children = folded.has(rootId) ? [] : root.children;
+    const heights = new Map();
+    function measure(id) {
+      const node = model.nodes.get(id);
+      const visible = folded.has(id) ? [] : node.children;
+      const height = Math.max(nodeCard(node.title).height + 36, visible.reduce((sum, child) => sum + measure(child), 0));
+      heights.set(id, height);
+      return height;
+    }
+    children.forEach(measure);
+    function weight(id) {
+      const node = model.nodes.get(id);
+      return node.children.length ? node.children.reduce((sum, child) => sum + weight(child), 0) : 1;
+    }
+    const weights = children.map(weight);
+    const total = weights.reduce((sum, value) => sum + value, 0);
+    let split = children.length ? 1 : 0;
+    let sum = 0, best = Infinity;
+    for (let i = 1; i < children.length; i++) {
+      sum += weights[i - 1];
+      const imbalance = Math.abs(total - 2 * sum);
+      if (imbalance < best) { best = imbalance; split = i; }
+    }
+    positions.set(rootId, { x: 0, y: 0, branch: -1, depth: 0, side: 0 });
+    function place(id, depth, branch, side, top) {
+      const node = model.nodes.get(id);
+      const visible = folded.has(id) ? [] : node.children;
+      const childrenHeight = visible.reduce((sum, child) => sum + heights.get(child), 0);
+      let next = top + (heights.get(id) - childrenHeight) / 2;
+      for (const child of visible) {
+        place(child, depth + 1, branch, side, next);
+        next += heights.get(child);
+      }
+      const y = top + heights.get(id) / 2;
+      positions.set(id, { x: side * depth * 350, y, branch, depth, side });
+    }
+    for (const [side, start, end] of [[-1, 0, split], [1, split, children.length]]) {
+      let top = -children.slice(start, end).reduce((sum, id) => sum + heights.get(id), 0) / 2;
+      for (let index = start; index < end; index++) {
+        const id = children[index];
+        place(id, 1, index, side, top);
+        top += heights.get(id);
+      }
+    }
+    for (const [id, point] of positions) {
+      const offset = offsets.get(id);
+      if (offset) { point.x += offset.x; point.y += offset.y; }
+    }
+    return positions;
+  }
   const rowGap = 94;
   let leaf = 0;
   function visit(id, depth, branch) {

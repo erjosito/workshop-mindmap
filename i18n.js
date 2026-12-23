@@ -30,6 +30,7 @@ export const japanese = {
   "Left / Right arrows: Previous / Next": "左／右矢印キー: 前へ／次へ",
   "Left to right": "左から右",
   "Radial": "放射状",
+  "Balanced tree": "左右に広がるツリー",
   "Whole map": "マップ全体",
   "Focus branch": "ブランチに絞る",
   "Center view here": "このトピックを中心に表示",
