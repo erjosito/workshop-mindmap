@@ -77,6 +77,8 @@
       <span class="eyebrow">SELECTED TOPIC</span>
       <h2 id="selected-title">No topic selected</h2>
       <p id="selected-path"></p>
+      <section id="selected-summary" class="topic-slide" aria-label="Topic summary" hidden></section>
+      <h3 id="selected-notes-title" hidden>Explanation</h3>
       <p id="selected-description"></p>
       <section id="talking-points" aria-labelledby="talking-points-title" hidden>
         <h3 id="talking-points-title">Talking points</h3>
@@ -90,7 +92,7 @@
       <label class="toggle"><input id="all-links" type="checkbox"> Show all visible cross-links</label>
       <div class="legend"><span></span> Dashed arrows are cross-links, not branches. Read why topics connect below; use a topic button to explore it or a documentation link to learn more.</div>
       <div id="connections"></div>
-      <div class="source-note"><strong>One map. Many conversations.</strong><p>Hover or keyboard-focus a topic for a quick explanation. Select it for talking points, details, and source links here. Talking points do not appear in tooltips.</p><p>Edit <code>mindmap.md</code>, then reload the source. Open Markdown reads a local file in your browser; it does not upload it.</p><p>Mappings support discovery, not licensing or compliance guarantees. Confirm feature availability in the linked documentation.</p></div>
+      <div class="source-note"><strong>One map. Many conversations.</strong><p>Hover or keyboard-focus a topic for its key message. Select it for a factual summary, explanation, and source links here. Explanations appear below the bordered summary.</p><p>Edit <code>mindmap.md</code>, then reload the source. Open Markdown reads a local file in your browser; it does not upload it.</p><p>Mappings support discovery, not licensing or compliance guarantees. Confirm feature availability in the linked documentation.</p></div>
     </aside>
   </main>
   <div id="topic-menu" role="menu" aria-labelledby="topic-menu-title" hidden>
@@ -130,6 +132,8 @@
       <section class="relationship-details" aria-label="Centered topic and relationship details" tabindex="0">
         <h3>Centered topic</h3>
         <p id="relationship-path"></p>
+        <section id="relationship-summary" class="topic-slide" aria-label="Topic summary" hidden></section>
+        <h3 id="relationship-notes-title" hidden>Explanation</h3>
         <p id="relationship-description"></p>
         <h3 id="relationship-points-title">Talking points</h3>
         <ul id="relationship-points"></ul>

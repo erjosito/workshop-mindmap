@@ -6,10 +6,12 @@ and practices across eight areas: identity and access, data protection, threat
 protection, cloud and app security, AI security, governance and compliance,
 business continuity, and security operations.
 
-Every topic has an explanation and two facilitator talking points. Product topics
-include public reference links. Talking points stay in the selected-topic panel
-and relationship explorer, not the hover tooltip or SVG accessibility description.
-Every topic also has Microsoft follow-up reading alongside those points. Every
+Every topic has a reader-facing slide summary: one key message and three or four
+factual bullets, followed by explanatory notes. The bordered summary uses larger
+type in the selected-topic panel and relationship explorer; hover tooltips and
+SVG accessibility descriptions use the concise key message. Legacy imported
+Markdown with `Talk:` entries remains supported. Every topic also has Microsoft
+follow-up reading. Every
 cross-link has a longer learning note and Microsoft references in the sidebar,
 including relationships within a branch. Notes explain the mechanism, why the
 relationship matters, and its boundaries; a conceptual relationship is not a
@@ -34,7 +36,7 @@ exit from outage recovery and selective portability from lowest-common-denominat
 design, with cross-links to Governance lifecycle and DevSecOps.
 
 Cloud posture (CSPM) leads to Microsoft Defender for Cloud; foundational versus
-paid Defender CSPM is explained in its talking points, not a parallel product node.
+paid Defender CSPM is explained in its notes, not a parallel product node.
 The DevSecOps branch connects developer-facing security tools with Defender for
 Cloud's DevOps posture and code-to-cloud context.
 Governance lifecycle distinguishes the ongoing ownership, review, exception,
@@ -57,7 +59,7 @@ Open **Guide** for a quick walkthrough with screenshots. The overview PNG at
 `/docs/mindmap-overview.png` is also a 1280 × 720 video thumbnail.
 
 Use **Language** to switch between English and Japanese. The interface, topic
-titles, descriptions, talking points, connection explanations and reference
+titles, summaries, explanations, legacy talking points, connection notes and reference
 labels are translated; Microsoft product names and reference URLs are retained.
 The first visit follows the browser language, and an explicitly selected language
 is saved locally when browser storage is available. Switching preserves the
@@ -136,6 +138,31 @@ uses that token only in its main-branch publishing job.
 
 ## Author
 
+### Slide + notes content
+
+Each bundled topic provides a reader-facing summary: one key message and
+factual bullets in a rectangular bordered panel with larger type. Explanatory
+prose appears below under **Explanation**, followed by references. The same
+content appears in the relationship explorer, in English and Japanese.
+
+Use optional `Message:` and `Fact:` blockquotes at the normal topic-detail
+indentation:
+
+```markdown
+> Message: Protect the business and keep it operating through disruption.
+> Fact: Protect: reduce opportunities for compromise.
+> Fact: Detect and respond: identify threats and limit their impact.
+> Explanatory prose belongs below the slide, not inside it.
+```
+
+A slide requires exactly one nonempty `Message:` and at least one nonempty
+`Fact:`. Ordinary blockquotes remain explanatory prose; a bare `>` separates
+paragraphs. Existing `Talk:` and `Source:` entries remain supported. All content
+is rendered as plain text, not executable HTML. Explanations are visible to
+everyone viewing the app; they are not private speaker notes.
+
+### Mindmap source
+
 Edit `mindmap.md` in a text editor and click **Reload source**. Alternatively,
 **Open Markdown** reads a chosen file in browser memory without uploading or
 modifying it. Reload source returns to `mindmap.md`. There is no in-browser editor
@@ -144,19 +171,21 @@ or automatic saving.
 This viewer supports a deliberately small Markdown subset, not arbitrary Markdown:
 
 ```markdown
-# Workshop title {#root}
-> Explain the workshop's purpose.
-> Talk: Agree the desired workshop outcome.
+# Security and Resiliency {#root}
+> Message: Security and resilience depend on coordinated controls.
+> Fact: Identity limits who can act.
+> Fact: Data protection governs information use.
+> Fact: Recovery preserves business operations.
+> Preventive, detective, and recovery controls address different failure modes.
+>
+> Product capabilities implement parts of this design, not the entire outcome.
 
 - Challenge {#challenge}
-  > Describe the concern.
-  > Talk: Ask a discovery question about this concern.
+  > A business concern establishes the outcome that controls need to protect.
   - Capability {#capability}
-    > Explain the capability.
+    > A capability addresses a specific part of that concern.
     - Product {#product}
-      > Explain what it does and any important caveat.
-      > Talk: Relate the product to a concrete customer scenario.
-      > Talk: Confirm the deployment scope and a measurable next step.
+      > A product implements supported capabilities within its configured scope.
       > Source: [Documentation](https://example.com/product)
 - Another topic {#another}
 
@@ -179,7 +208,12 @@ provide clickable references in the selected-topic panel; use one per reference.
 Only HTTPS references without embedded credentials are accepted. This small
 format does not render arbitrary Markdown inside titles or explanations.
 
-Use one `Talk: ...` blockquote line per talking point, at the same indentation as
+Bundled nodes use `Message:` and `Fact:` for the slide, with ordinary blockquote
+paragraphs for explanatory notes. Use factual topic information rather than
+instructions to the presenter. A slide requires one nonempty message and at
+least one nonempty fact; the bundled content uses three or four facts.
+
+Legacy imported maps can use one `Talk: ...` blockquote line per talking point, at the same indentation as
 the explanation. These lines populate the topic details panels and are not
 part of the explanation. Empty talking points are rejected. Imported maps can omit
 them; their talking-point heading and list are hidden when absent. Follow-up
@@ -195,11 +229,12 @@ maps, so older connection-only files still work. Empty explanations, unsupported
 metadata, misplaced details, and unsafe or malformed source URLs are rejected.
 The same HTTPS-only validation applies to topic and connection references.
 
-Hover or keyboard-focus a topic to see its explanation in a tooltip. The tooltip
+Hover or keyboard-focus a topic to see its key message in a tooltip, falling back
+to its explanation for imported topics without a slide. The tooltip
 can be hovered and scrolled, and Escape dismisses it. Select the topic to keep its
-explanation, talking points, and follow-up reading in the sidebar, including on
-touch devices. Topics without talking points can still show their references.
-All authored titles, explanations, talking points, and reference labels are
+slide, explanatory notes, and follow-up reading in the sidebar, including on
+touch devices. Legacy talking points appear only when supplied.
+All authored titles, messages, facts, explanations, talking points, and reference labels are
 rendered as text, never HTML. Invalid files display an error and leave the
 previous map intact.
 
@@ -208,7 +243,7 @@ previous map intact.
 - **Presentation flow** offers a 60-minute security overview and a 120-minute
   AI governance session. Choose a flow and select **Start**. The next topic is
   revealed, centered and marked with an amber dashed outline; select it or use
-  **Next** to advance. The topic panel provides its existing talking points.
+  **Next** to advance. The topic panel provides its factual summary and explanatory notes.
   Suggested minutes are discussion guidance, not a timer or guarantee.
   During a flow, gray cards with lighter text are outside the itinerary, pale
   green cards have been reached, and white cards are still to come. Scope is
@@ -286,7 +321,7 @@ previous map intact.
   with both arrowheads when needed; hierarchy never gets an extra dashed line.
   Click any topic, press Enter/Space on it, or use a direct-connection details button to
   recenter inside the explorer. **Back** retraces those exploration steps.
-  Explanations, talking points, relationship notes, and documentation stay available
+  Summaries, explanations, relationship notes, and documentation stay available
   in its own details panel for the centered topic and its direct connections.
   References open a new tab.
   Drag anywhere in the graph or use two-finger scrolling to pan; pinch,
