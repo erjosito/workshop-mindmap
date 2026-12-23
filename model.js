@@ -2,31 +2,26 @@ export const presentationFlows = [
   {
     id: "security", title: "Security concepts · 60 minutes", minutes: 60,
     steps: [
-      ["security-resiliency", 3], ["identity-access", 3], ["strong-authentication", 3],
-      ["conditional-access", 3], ["least-privilege", 3], ["data-protection", 3],
-      ["classification", 3], ["sensitivity-labels", 3], ["data-leakage", 3],
-      ["threat-protection", 3], ["endpoints", 3], ["cloud-app-security", 3],
-      ["cloud-posture", 3], ["mdc", 3], ["security-operations", 3],
-      ["correlate-attacks", 3], ["siem-hunting", 3], ["governance-compliance", 3],
-      ["business-continuity", 3], ["cyber-recovery", 3]
+      ["security-resiliency", 4], ["identity-access", 4], ["strong-authentication", 4],
+      ["conditional-access", 4], ["least-privilege", 4], ["data-protection", 4],
+      ["classification", 4], ["data-leakage", 4], ["threat-protection", 4],
+      ["cloud-app-security", 4], ["cloud-posture", 4], ["security-operations", 4],
+      ["siem-hunting", 4], ["business-continuity", 4], ["cyber-recovery", 4]
     ]
   },
   {
     id: "ai-governance", title: "AI governance · 120 minutes", minutes: 120,
     steps: [
-      ["ai-governance", 3], ["governance-lifecycle", 3], ["policy-enforcement", 3],
-      ["regulations", 3], ["gdpr", 3], ["eu-ai-act", 3], ["compliance-manager", 3],
-      ["data-governance", 3], ["unified-catalog", 3], ["shadow-ai", 3],
-      ["discover-ai-use", 3], ["ai-traffic-inspection", 3], ["govern-ai-access", 3],
-      ["shadow-agent-discovery", 3], ["agent-inventory-governance", 3], ["agent-365", 3],
-      ["copilot-readiness", 3], ["ai-data-exposure", 3], ["access", 3],
-      ["classification", 3], ["sensitivity-labels", 3], ["data-leakage", 3],
-      ["ai-content-lifecycle", 3], ["ai-apps", 3], ["llm-selection", 3],
-      ["foundry", 3], ["copilot-studio", 3], ["agent-evaluations", 3],
-      ["foundry-evaluations", 3], ["guardrails", 3], ["prompt-injection", 3],
-      ["harmful-content", 3], ["tool-approvals", 3], ["agent-identity", 3],
-      ["agent-id", 3], ["ai-gateway", 3], ["api-management", 3],
-      ["selective-throttling", 3], ["ai-observability", 3], ["ai-threat-detection", 3]
+      ["ai-governance", 4], ["governance-lifecycle", 4], ["policy-enforcement", 4],
+      ["regulations", 4], ["gdpr", 4], ["eu-ai-act", 4], ["data-governance", 4],
+      ["unified-catalog", 4], ["shadow-ai", 4], ["discover-ai-use", 4],
+      ["govern-ai-access", 4], ["agent-inventory-governance", 4], ["agent-365", 4],
+      ["copilot-readiness", 4], ["ai-data-exposure", 4], ["access", 4],
+      ["classification", 4], ["data-leakage", 4], ["ai-content-lifecycle", 4],
+      ["ai-apps", 4], ["llm-selection", 4], ["agent-evaluations", 4],
+      ["guardrails", 4], ["prompt-injection", 4], ["tool-approvals", 4],
+      ["agent-identity", 4], ["agent-id", 4], ["ai-gateway", 4],
+      ["ai-observability", 4], ["ai-threat-detection", 4]
     ]
   }
 ];

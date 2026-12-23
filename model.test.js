@@ -80,13 +80,13 @@ test("presentation flows resolve against both bundled maps and match their adver
   assert.throws(() => validatePresentationFlows(parseMarkdown(example)), /unknown topic/);
 });
 
-test("presentation agendas provide three minutes per stop for their full duration", () => {
-  for (const [id, count, duration] of [["security", 20, 60], ["ai-governance", 40, 120]]) {
+test("presentation agendas provide four minutes per stop for their full duration", () => {
+  for (const [id, count, duration] of [["security", 15, 60], ["ai-governance", 30, 120]]) {
     const flow = presentationFlows.find(item => item.id === id);
     assert.ok(flow);
     assert.equal(flow.minutes, duration);
     assert.equal(flow.steps.length, count);
-    assert.ok(flow.steps.every(([, minutes]) => minutes === 3));
+    assert.ok(flow.steps.every(([, minutes]) => minutes === 4));
     assert.equal(new Set(flow.steps.map(([topic]) => topic)).size, count);
   }
 });
