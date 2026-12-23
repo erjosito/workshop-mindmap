@@ -41,6 +41,11 @@ body.resizing-panel, body.resizing-panel * { cursor: col-resize !important; user
 h2 { font-size: 22px; line-height: 1.3; margin: 10px 0; overflow-wrap: anywhere; }
 #selected-path { color: #62758b; font-size: 12px; line-height: 1.7; }
 #selected-description { white-space: pre-line; font-size: 13px; line-height: 1.8; }
+.topic-slide { border: 2px solid #3975df; border-radius: 2px; padding: 22px 18px; margin: 20px 0; background: #f7faff; overflow-wrap: anywhere; }
+.topic-slide .slide-message { margin: 0 0 18px; font-size: 22px; font-weight: 650; line-height: 1.4; }
+.topic-slide ul { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.6; }
+.topic-slide li + li { margin-top: 12px; }
+#selected-notes-title, #relationship-notes-title { margin-top: 24px; }
 #selected-talking-points { padding-left: 19px; font-size: 13px; line-height: 1.8; }
 #selected-talking-points li { margin-bottom: 10px; white-space: pre-line; overflow-wrap: anywhere; }
 #topic-reading h4 { font-size: 12px; margin: 16px 0 6px; color: #62758b; }

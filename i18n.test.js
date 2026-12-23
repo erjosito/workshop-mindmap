@@ -73,6 +73,15 @@ test("bundled Japanese map preserves every ID, relationship and reference URL", 
     assert.equal(translated.parent, node.parent);
     assert.deepEqual(translated.children, node.children);
     assert.equal(translated.talkingPoints.length, node.talkingPoints.length);
+    if (node.summary) {
+      assert.ok(translated.summary?.message.trim(), id);
+      assert.notEqual(translated.summary.message, node.summary.message, id);
+      assert.equal(translated.summary.points.length, node.summary.points.length, id);
+      node.summary.points.forEach((point, index) => {
+        assert.ok(translated.summary.points[index].trim(), id);
+        assert.notEqual(translated.summary.points[index], point, id);
+      });
+    } else assert.equal(translated.summary, undefined, id);
     assert.deepEqual(translated.sources.map(source => source.url), node.sources.map(source => source.url));
     assert.ok(translated.title.trim());
     if (node.description) assert.ok(translated.description.trim());
@@ -109,6 +118,19 @@ test("all Japanese topic cards remain separate in both fully expanded layouts", 
         const overlapY = Math.min(a.y + a.height / 2, b.y + b.height / 2) - Math.max(a.y - a.height / 2, b.y - b.height / 2);
         assert.ok(overlapX <= .01 || overlapY <= .01, `${layout}: ${a.id} overlaps ${b.id}`);
       }
+    }
+  }
+});
+
+test("every bundled topic provides a factual slide and explanatory notes instead of presenter prompts", async () => {
+  for (const locale of ["en", "ja"]) {
+    const file = locale === "en" ? "./mindmap.md" : "./mindmap.ja.md";
+    const model = parseMarkdown(await readFile(new URL(file, import.meta.url), "utf8"));
+    for (const node of model.nodes.values()) {
+      assert.ok(node.summary?.message.trim(), `${locale}: ${node.id} message`);
+      assert.ok(node.summary.points.length >= 3 && node.summary.points.length <= 4, `${locale}: ${node.id} facts`);
+      assert.ok(node.description.split(/\n\s*\n/).length >= 2, `${locale}: ${node.id} explanatory paragraphs`);
+      assert.deepEqual(node.talkingPoints, [], `${locale}: ${node.id} presenter prompts`);
     }
   }
 });
