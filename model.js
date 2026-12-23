@@ -1,3 +1,42 @@
+export const presentationFlows = [
+  {
+    id: "security", title: "Security concepts · 60 minutes", minutes: 60,
+    steps: [
+      ["security-resiliency", 6], ["identity-access", 6], ["strong-authentication", 6],
+      ["least-privilege", 6], ["data-protection", 6], ["classification", 6],
+      ["threat-protection", 6], ["cloud-posture", 6], ["security-operations", 6],
+      ["business-continuity", 6]
+    ]
+  },
+  {
+    id: "ai-governance", title: "AI governance · 120 minutes", minutes: 120,
+    steps: [
+      ["ai-governance", 10], ["governance-lifecycle", 10], ["regulations", 10],
+      ["shadow-ai", 10], ["govern-ai-access", 10], ["agent-inventory-governance", 10],
+      ["copilot-readiness", 10], ["ai-apps", 10], ["agent-evaluations", 10],
+      ["guardrails", 10], ["agent-identity", 10], ["ai-observability", 10]
+    ]
+  }
+];
+
+export function validatePresentationFlows(model) {
+  for (const flow of presentationFlows) {
+    const ids = new Set();
+    let total = 0;
+    for (const [id, minutes] of flow.steps) {
+      if (!model.nodes.has(id)) throw new Error(`Presentation flow "${flow.id}" references unknown topic "${id}".`);
+      if (ids.has(id) || !Number.isInteger(minutes) || minutes <= 0) throw new Error(`Invalid presentation step "${id}" in "${flow.id}".`);
+      ids.add(id);
+      total += minutes;
+    }
+    if (!ids.size || total !== flow.minutes) throw new Error(`Presentation flow "${flow.id}" has an invalid duration.`);
+  }
+}
+
+export function advancePresentation(flow, index, topic) {
+  return flow.steps[index + 1]?.[0] === topic ? index + 1 : index;
+}
+
 export function parseMarkdown(source) {
   const nodes = new Map();
   const links = [];
@@ -57,7 +96,16 @@ export function parseMarkdown(source) {
       if (!lastNode || note[1].length !== noteIndent) {
         throw new Error(`Line ${line}: indent topic details two spaces beyond their list marker (no indent for the root).`);
       }
-      if (note[2].startsWith("Talk:")) {
+      if (note[2].startsWith("Message:") || note[2].startsWith("Fact:")) {
+        const message = note[2].startsWith("Message:");
+        const text = note[2].slice(message ? 8 : 5).trim();
+        if (!text) throw new Error(`Line ${line}: slide messages and facts must not be empty.`);
+        lastNode.summary ||= { message: "", points: [] };
+        if (message) {
+          if (lastNode.summary.message) throw new Error(`Line ${line}: only one slide message is supported per topic.`);
+          lastNode.summary.message = text;
+        } else lastNode.summary.points.push(text);
+      } else if (note[2].startsWith("Talk:")) {
         const point = note[2].slice(5).trim();
         if (!point) throw new Error(`Line ${line}: talking points must not be empty.`);
         lastNode.talkingPoints.push(point);
@@ -89,6 +137,11 @@ export function parseMarkdown(source) {
     stack.push(node.id);
   }
   if (!root) throw new Error("The map needs a '# Title {#root-id}' heading.");
+  for (const node of nodes.values()) {
+    if (node.summary && (!node.summary.message || !node.summary.points.length)) {
+      throw new Error(`Topic "${node.id}": a slide needs a Message and at least one Fact.`);
+    }
+  }
   for (const link of links) {
     if (!nodes.has(link.source) || !nodes.has(link.target)) {
       throw new Error(`Cross-link references an unknown topic: ${link.source} -> ${link.target}.`);

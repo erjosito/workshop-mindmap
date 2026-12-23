@@ -12,6 +12,7 @@
     <div><span class="eyebrow">CONVERSATIONS, NOT SLIDES</span><h1>Security and Resiliency Mindmap</h1></div>
     <div class="file-actions">
       <label class="layout-control"><span>Language</span><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select></label>
+      <a class="button" href="docs/">Guide</a>
       <a class="button" href="https://github.com/erjosito/workshop-mindmap/blob/main/mindmap.md" target="_blank" rel="noopener noreferrer" title="View the source map on GitHub and propose changes through a pull request">Propose changes</a>
       <button id="reload">Reload source</button>
       <label class="button">Open Markdown<input id="file" type="file" accept=".md,.markdown,text/markdown,text/plain"></label>
@@ -40,7 +41,23 @@
         <button id="minus" aria-label="Zoom out">-</button>
         <button id="plus" aria-label="Zoom in">+</button>
       </nav>
-      <div id="breadcrumb">Loading map...</div>
+      <div class="presentation-controls" aria-label="Presentation flow">
+        <label for="presentation-flow">Presentation flow</label>
+        <select id="presentation-flow" disabled>
+          <option value="">Choose a flow</option>
+          <option value="security">Security concepts · 60 minutes</option>
+          <option value="ai-governance">AI governance · 120 minutes</option>
+        </select>
+        <button id="presentation-start" disabled>Start</button>
+        <div id="presentation-active" hidden>
+          <button id="presentation-previous">Previous</button>
+          <button id="presentation-next">Next</button>
+          <button id="presentation-find">Find next</button>
+          <button id="presentation-exit">Exit</button>
+        </div>
+        <span id="presentation-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="breadcrumb" role="status" aria-live="polite">Loading map...</div>
       <svg id="map" aria-label="Mindmap. Double-click a topic to expand or collapse its branch. Drag topics to move them; drag the background or use two-finger trackpad scrolling to pan. Pinch or Ctrl+scroll to zoom. Use a topic's circle to expand or collapse." role="group">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"></path></marker>
@@ -54,6 +71,8 @@
       <span class="eyebrow">SELECTED TOPIC</span>
       <h2 id="selected-title">No topic selected</h2>
       <p id="selected-path"></p>
+      <section id="selected-summary" class="topic-slide" aria-label="Topic summary" hidden></section>
+      <h3 id="selected-notes-title" hidden>Explanation</h3>
       <p id="selected-description"></p>
       <section id="talking-points" aria-labelledby="talking-points-title" hidden>
         <h3 id="talking-points-title">Talking points</h3>
@@ -67,7 +86,7 @@
       <label class="toggle"><input id="all-links" type="checkbox"> Show all visible cross-links</label>
       <div class="legend"><span></span> Dashed arrows are cross-links, not branches. Read why topics connect below; use a topic button to explore it or a documentation link to learn more.</div>
       <div id="connections"></div>
-      <div class="source-note"><strong>One map. Many conversations.</strong><p>Hover or keyboard-focus a topic for a quick explanation. Select it for talking points, details, and source links here. Talking points do not appear in tooltips.</p><p>Edit <code>mindmap.md</code>, then reload the source. Open Markdown reads a local file in your browser; it does not upload it.</p><p>Mappings support discovery, not licensing or compliance guarantees. Confirm feature availability in the linked documentation.</p></div>
+      <div class="source-note"><strong>One map. Many conversations.</strong><p>Hover or keyboard-focus a topic for its key message. Select it for a factual summary, explanation, and source links here. Explanations appear below the bordered summary.</p><p>Edit <code>mindmap.md</code>, then reload the source. Open Markdown reads a local file in your browser; it does not upload it.</p><p>Mappings support discovery, not licensing or compliance guarantees. Confirm feature availability in the linked documentation.</p></div>
     </aside>
   </main>
   <div id="topic-menu" role="menu" aria-labelledby="topic-menu-title" hidden>
@@ -107,6 +126,8 @@
       <section class="relationship-details" aria-label="Centered topic and relationship details" tabindex="0">
         <h3>Centered topic</h3>
         <p id="relationship-path"></p>
+        <section id="relationship-summary" class="topic-slide" aria-label="Topic summary" hidden></section>
+        <h3 id="relationship-notes-title" hidden>Explanation</h3>
         <p id="relationship-description"></p>
         <h3 id="relationship-points-title">Talking points</h3>
         <ul id="relationship-points"></ul>

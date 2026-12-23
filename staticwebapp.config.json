@@ -10,9 +10,11 @@
   "mimeTypes": {
     ".js": "text/javascript",
     ".md": "text/plain",
+    ".png": "image/png",
     ".svg": "image/svg+xml"
   },
   "routes": [
+    { "route": "/docs", "redirect": "/docs/index.html", "statusCode": 302 },
     { "route": "/.auth/login/aad", "statusCode": 404 },
     { "route": "/.auth/login/github", "statusCode": 404 },
     { "route": "/.auth/*", "statusCode": 404 }

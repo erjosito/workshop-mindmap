@@ -11,7 +11,13 @@ const files = new Map([
   ["/i18n.js", ["i18n.js", "text/javascript"]],
   ["/interactions.js", ["interactions.js", "text/javascript"]],
   ["/mindmap.ja.md", ["mindmap.ja.md", "text/plain"]],
-  ["/mindmap.md", ["mindmap.md", "text/plain"]]
+  ["/mindmap.md", ["mindmap.md", "text/plain"]],
+  ["/docs/", ["docs/index.html", "text/html"]],
+  ["/docs/index.html", ["docs/index.html", "text/html"]],
+  ["/docs/guide.css", ["docs/guide.css", "text/css"]],
+  ["/docs/mindmap-overview.png", ["docs/mindmap-overview.png", "image/png"]],
+  ["/docs/presentation-flow.png", ["docs/presentation-flow.png", "image/png"]],
+  ["/docs/relationship-explorer.png", ["docs/relationship-explorer.png", "image/png"]]
 ]);
 const port = Number(process.env.PORT || 4173);
 const server = http.createServer(async (request, response) => {
@@ -24,12 +30,17 @@ const server = http.createServer(async (request, response) => {
     response.writeHead(405, { Allow: "GET, HEAD" }).end("Read-only server.");
     return;
   }
-  const file = files.get(request.url.split("?")[0]);
+  const pathname = request.url.split("?")[0];
+  if (pathname === "/docs") {
+    response.writeHead(308, { Location: "/docs/" }).end();
+    return;
+  }
+  const file = files.get(pathname);
   if (!file) { response.writeHead(404).end("Not found."); return; }
   try {
     const content = await readFile(new URL(file[0], import.meta.url));
     response.writeHead(200, {
-      "Content-Type": `${file[1]}; charset=utf-8`,
+      "Content-Type": file[1].startsWith("text/") ? `${file[1]}; charset=utf-8` : file[1],
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"

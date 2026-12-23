@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic } from "./model.js";
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap } from "./interactions.js";
 
@@ -15,6 +15,7 @@ const svg = $("map");
 const scene = $("scene");
 const colors = ["#3975df", "#8b5cce", "#df5585", "#159a89", "#c58520"];
 let model, selected, focus, positions;
+let presentation;
 let viewBounds;
 const readableScale = 12 / 13;
 let folded = new Set();
@@ -54,6 +55,26 @@ function appendReferences(container, sources) {
     link.rel = "noopener noreferrer";
     container.append(link);
   }
+}
+function renderSummary(prefix, node) {
+  const container = $(`${prefix}-summary`);
+  container.replaceChildren();
+  container.hidden = !node.summary;
+  $(`${prefix}-notes-title`).hidden = !node.summary;
+  if (!node.summary) return;
+  const message = document.createElement("p");
+  message.className = "slide-message";
+  message.textContent = node.summary.message;
+  const list = document.createElement("ul");
+  for (const point of node.summary.points) {
+    const item = document.createElement("li");
+    item.textContent = point;
+    list.append(item);
+  }
+  container.append(message, list);
+}
+function topicPreview(node) {
+  return node.summary?.message || node.description;
 }
 function createRelationshipExplorer() {
   const dialog = $("relationship-dialog"), graph = $("relationship-map"), layer = $("relationship-scene");
@@ -129,8 +150,8 @@ function createRelationshipExplorer() {
         "data-relationship-topic": topicId, "aria-label": t("{label}: {title}. Center view here.", { label, title: node.title }),
         "aria-pressed": String(topicId === id), "aria-describedby": `relationship-description-${topicId}`
       });
-      group.append(element("title", {}, `${label}: ${node.title}${node.description ? `\n${node.description}` : ""}`));
-      group.append(element("desc", { id: `relationship-description-${topicId}` }, node.description));
+      group.append(element("title", {}, `${label}: ${node.title}${topicPreview(node) ? `\n${topicPreview(node)}` : ""}`));
+      group.append(element("desc", { id: `relationship-description-${topicId}` }, topicPreview(node)));
       group.append(element("rect", { x: 0, y: -card.height / 2, width: card.width, height: card.height, rx: 10 }));
       const branch = map.nodes.get(map.root).children.indexOf(ancestors(map, topicId)[1]);
       group.append(element("path", {
@@ -149,6 +170,7 @@ function createRelationshipExplorer() {
     const node = map.nodes.get(id);
     $("relationship-path").textContent = ancestors(map, id).map(topicId => map.nodes.get(topicId).title).join(" / ");
     $("relationship-description").textContent = node.description;
+    renderSummary("relationship", node);
     $("relationship-points-title").hidden = !node.talkingPoints.length;
     $("relationship-points").hidden = !node.talkingPoints.length;
     $("relationship-points").replaceChildren(...node.talkingPoints.map(point => caption("li", point)));
@@ -318,9 +340,9 @@ function scheduleTooltipHide() {
 }
 function showTooltip(node, anchor) {
   clearTimeout(tooltipTimer);
-  if (!node.description || !topicMenu.hidden || topicDrag || pinching) { hideTooltip(); return; }
+  if (!topicPreview(node) || !topicMenu.hidden || topicDrag || pinching) { hideTooltip(); return; }
   $("tooltip-title").textContent = node.title;
-  $("tooltip-description").textContent = node.description;
+  $("tooltip-description").textContent = topicPreview(node);
   tooltip.hidden = false;
   const bounds = anchor.getBoundingClientRect();
   const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
@@ -375,7 +397,51 @@ function toggle(id) {
   }
   render(true);
 }
-function select(id) { selected = id; render(false, false); }
+function select(id, advance = false) {
+  selected = id;
+  if (advance && presentation) {
+    const next = advancePresentation(presentation.flow, presentation.index, id);
+    if (next !== presentation.index) {
+      presentation.index = next;
+      showPresentationTarget();
+      return;
+    }
+  }
+  render(false, false);
+}
+function presentationTarget() {
+  return presentation?.flow.steps[presentation.index + 1];
+}
+function showPresentationTarget() {
+  const target = presentationTarget();
+  if (target) focus = revealTopic(model, target[0], folded, focus);
+  render(true);
+  if (target) {
+    const point = positions.get(target[0]);
+    camera.x = svg.clientWidth / 2 - (point.x + nodeCard(model.nodes.get(target[0]).title).width / 2) * camera.scale;
+    camera.y = svg.clientHeight / 2 - point.y * camera.scale;
+    transform();
+  }
+}
+function renderPresentation() {
+  const target = presentationTarget();
+  const current = presentation?.flow.steps[presentation.index];
+  $("presentation-flow").disabled = !bundled || Boolean(presentation);
+  $("presentation-start").disabled = !bundled || Boolean(presentation) || !$("presentation-flow").value;
+  $("presentation-active").hidden = !presentation;
+  $("presentation-previous").disabled = !presentation || presentation.index <= 0;
+  $("presentation-next").disabled = !target;
+  $("presentation-find").disabled = !target;
+  const nextStatus = !presentation ? "" : target
+    ? t("Next: {title} · {minutes} min · step {step}/{total}", {
+      title: model.nodes.get(target[0]).title, minutes: target[1],
+      step: presentation.index + 2, total: presentation.flow.steps.length
+    })
+    : t("Presentation complete.");
+  $("presentation-status").textContent = current
+    ? `${t("Current: {title} · {minutes} min", { title: model.nodes.get(current[0]).title, minutes: current[1] })} · ${nextStatus}`
+    : nextStatus;
+}
 function moveTopic(id, dx, dy) {
   const adjustments = offsets[$("layout").value];
   const previous = adjustments.get(id) || { x: 0, y: 0 };
@@ -447,6 +513,10 @@ function render(refit = false, relayout = true) {
   hideTooltip();
   closeMenu();
   const radial = $("layout").value === "radial";
+  const selectedPath = ancestors(model, selected);
+  const selectedPathIds = new Set(selectedPath);
+  const activeBranch = focus === model.root && selectedPath[1]
+    ? model.nodes.get(model.root).children.indexOf(selectedPath[1]) : -1;
   if (relayout) positions = layoutTree(model, focus, folded, $("layout").value, offsets[$("layout").value]);
   scene.replaceChildren();
   const branches = element("g");
@@ -464,21 +534,25 @@ function render(refit = false, relayout = true) {
       if (radial || offsets[$("layout").value].size) {
         path = curvedConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card);
       }
+      const onSelectedPath = selectedPathIds.has(id) && selectedPathIds.has(node.parent);
+      const muted = radial && activeBranch >= 0 && point.branch !== activeBranch;
       branches.append(element("path", {
-        d: path, class: "branch", stroke: color
+        d: path, class: `branch${onSelectedPath ? " branch-active" : ""}${muted ? " branch-muted" : ""}`, stroke: color
       }));
     }
+    const muted = radial && id !== model.root && activeBranch >= 0 && point.branch !== activeBranch;
     const group = element("g", {
-      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}`,
+      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}${selectedPathIds.has(id) && id !== selected ? " branch-ancestor" : ""}${muted ? " branch-muted" : ""}${id === presentationTarget()?.[0] ? " presentation-next" : ""}`,
       transform: `translate(${point.x},${point.y})`, tabindex: "0", role: "button",
-      "aria-label": node.title, "aria-pressed": String(id === selected), "data-topic": id,
+      "aria-label": id === presentationTarget()?.[0] ? t("Next presentation topic: {title}", { title: node.title }) : node.title,
+      "aria-pressed": String(id === selected), "data-topic": id,
       "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
     });
     if (node.children.length) group.setAttribute("aria-expanded", String(!folded.has(id)));
-    if (node.description) {
+    if (topicPreview(node)) {
       const descriptionId = `description-${id}`;
       group.setAttribute("aria-describedby", descriptionId);
-      group.append(element("desc", { id: descriptionId }, node.description));
+      group.append(element("desc", { id: descriptionId }, topicPreview(node)));
       group.addEventListener("pointerenter", event => {
         if (event.pointerType !== "touch") showTooltip(node, group);
       });
@@ -491,7 +565,7 @@ function render(refit = false, relayout = true) {
     const text = element("text", { x: 15, y: -(lines.length - 1) * 8.5 + 4 });
     lines.forEach((line, index) => text.append(element("tspan", { x: 15, dy: index ? 17 : 0 }, line)));
     group.append(text);
-    group.addEventListener("click", () => { if (!dragged) select(id); });
+    group.addEventListener("click", () => { if (!dragged) select(id, true); });
     group.addEventListener("contextmenu", event => {
       event.preventDefault();
       openMenu(id, event.clientX, event.clientY);
@@ -511,13 +585,13 @@ function render(refit = false, relayout = true) {
         openMenuAtNode(id);
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        select(id);
+        select(id, true);
         scene.querySelector(`[data-topic="${id}"]`)?.focus();
       }
     });
     topics.append(group);
     const menuButton = element("g", {
-      class: "node-menu", transform: `translate(${point.x + width - 16},${point.y - height / 2 + 16})`,
+      class: `node-menu${muted ? " branch-muted" : ""}`, transform: `translate(${point.x + width - 16},${point.y - height / 2 + 16})`,
       tabindex: "0", role: "button", "aria-label": t("Actions for {title}", { title: node.title }),
       "aria-haspopup": "menu", "aria-controls": "topic-menu", "aria-expanded": "false",
       "data-menu-topic": id
@@ -542,7 +616,7 @@ function render(refit = false, relayout = true) {
         ? cardAnchor(point, { x: point.x * 2 - center.x, y: point.y * 2 - center.y }, card)
         : { x: point.x + width, y: point.y };
       const control = element("g", {
-        class: "fold", transform: `translate(${foldPoint.x},${foldPoint.y})`,
+        class: `fold${muted ? " branch-muted" : ""}`, transform: `translate(${foldPoint.x},${foldPoint.y})`,
         role: "button", tabindex: "0", "aria-label": t(folded.has(id) ? "Expand {title}" : "Collapse {title}", { title: node.title }),
         "aria-expanded": String(!folded.has(id))
       });
@@ -572,8 +646,10 @@ function render(refit = false, relayout = true) {
     crossLinks.append(path);
   }
   const selectedNode = model.nodes.get(selected);
+  renderPresentation();
   $("selected-title").textContent = selectedNode.title;
   $("selected-description").textContent = selectedNode.description;
+  renderSummary("selected", selectedNode);
   $("selected-talking-points").replaceChildren();
   $("talking-points").hidden = !selectedNode.talkingPoints.length && !selectedNode.sources.length;
   $("talking-points-title").hidden = !selectedNode.talkingPoints.length;
@@ -587,7 +663,11 @@ function render(refit = false, relayout = true) {
   $("topic-reading").hidden = !selectedNode.sources.length;
   appendReferences($("selected-sources"), selectedNode.sources);
   $("selected-path").textContent = ancestors(model, selected).map(id => model.nodes.get(id).title).join(" / ");
-  $("breadcrumb").textContent = focus === model.root ? t("Whole map") : t("Focused: {path}", { path: ancestors(model, focus).map(id => model.nodes.get(id).title).join(" / ") });
+  const focusedPath = focus === model.root ? "" :
+    `${t("Focused: {path}", { path: ancestors(model, focus).map(id => model.nodes.get(id).title).join(" / ") })} · `;
+  $("breadcrumb").textContent = `${focusedPath}${t("Current branch: {path}", {
+    path: selectedPath.map(id => model.nodes.get(id).title).join(" / ")
+  })}`;
   $("focus").disabled = selected === focus || !model.nodes.get(selected).children.length;
   for (const [id, direction, label] of [
     ["previous-branch", -1, "Previous branch"],
@@ -646,10 +726,13 @@ function render(refit = false, relayout = true) {
   transform();
   if (refit) fit();
 }
-function load(source) {
+function load(source, isBundled) {
   const parsed = parseMarkdown(source);
+  if (isBundled) validatePresentationFlows(parsed);
   if ($("relationship-dialog").open) $("relationship-dialog").close();
   model = parsed;
+  bundled = isBundled;
+  presentation = undefined;
   previousTap = undefined;
   for (const adjustments of Object.values(offsets)) adjustments.clear();
   selected = focus = model.root;
@@ -663,8 +746,7 @@ async function reload() {
   try {
     const parsed = await fetchMap(locale);
     if (request !== loadRequest) return;
-    load(parsed);
-    bundled = true;
+    load(parsed, true);
   } catch (error) { if (request === loadRequest) showError(error); }
 }
 async function fetchMap(locale) {
@@ -678,6 +760,7 @@ $("language").addEventListener("change", async event => {
   const request = ++loadRequest;
   try {
     const parsed = bundled ? parseMarkdown(await fetchMap(next)) : model;
+    if (bundled) validatePresentationFlows(parsed);
     if (request !== loadRequest) return;
     language = next;
     applyInterface(language);
@@ -705,11 +788,30 @@ $("file").addEventListener("change", async event => {
   const request = ++loadRequest;
   try {
     const source = await file.text();
-    if (request === loadRequest) { load(source); bundled = false; }
+    if (request === loadRequest) load(source, false);
   } catch (error) { if (request === loadRequest) showError(error); }
   event.target.value = "";
 });
 $("home").addEventListener("click", wholeMap);
+$("presentation-flow").addEventListener("change", renderPresentation);
+$("presentation-start").addEventListener("click", () => {
+  const flow = presentationFlows.find(item => item.id === $("presentation-flow").value);
+  if (!model || !bundled || !flow) return;
+  presentation = { flow, index: -1 };
+  showPresentationTarget();
+});
+$("presentation-next").addEventListener("click", () => {
+  const target = presentationTarget();
+  if (target) select(target[0], true);
+});
+$("presentation-previous").addEventListener("click", () => {
+  if (!presentation || presentation.index <= 0) return;
+  presentation.index--;
+  selected = presentation.flow.steps[presentation.index][0];
+  showPresentationTarget();
+});
+$("presentation-find").addEventListener("click", () => { if (presentationTarget()) showPresentationTarget(); });
+$("presentation-exit").addEventListener("click", () => { presentation = undefined; render(false, false); });
 $("focus").addEventListener("click", focusBranch);
 $("center-here").addEventListener("click", centerHere);
 $("previous-branch").addEventListener("click", () => stepBranch(-1));
@@ -851,11 +953,9 @@ function endInteraction(event, cancel = false) {
       positions.set(drag.id, drag.point);
       if (drag.offset) offsets[$("layout").value].set(drag.id, drag.offset);
       else offsets[$("layout").value].delete(drag.id);
-    } else {
-      selected = drag.id;
-      suppressClick = moved;
-    }
-    if (tap.toggle) toggle(drag.id);
+    } else suppressClick = moved;
+    if (tap.toggle) { selected = drag.id; toggle(drag.id); }
+    else if (!cancel) select(drag.id, !moved);
     else render(false, false);
     if (!cancel) scene.querySelector(`[data-topic="${drag.id}"]`)?.focus({ preventScroll: true });
     hideTooltip();

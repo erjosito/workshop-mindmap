@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic } from "./model.js";
+import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -10,6 +10,57 @@ const example = `# Root {#root}
   - Other {#other}
 ## Connections
 - [Child](#child) -> [Other](#other) : Shared concern`;
+
+test("slide messages and factual bullets stay separate from explanations and presenter prompts", () => {
+  const map = parseMarkdown(`# Root {#root}
+> Message: Keep services operating.
+> Fact: Prevent compromise.
+> Fact: Recover safely.
+> Explanatory paragraph.
+>
+> Second paragraph.
+> Source: [Reference](https://example.com/reference)
+- Child {#child}
+  > Message: Literal <b>message</b>.
+  > Fact: Literal <script>fact</script>.
+  > Talk: A legacy presenter prompt.
+- Unchanged {#unchanged}`);
+  assert.deepEqual(map.nodes.get("root").summary, {
+    message: "Keep services operating.", points: ["Prevent compromise.", "Recover safely."]
+  });
+  assert.equal(map.nodes.get("root").description, "Explanatory paragraph.\n\nSecond paragraph.");
+  assert.deepEqual(map.nodes.get("root").talkingPoints, []);
+  assert.equal(map.nodes.get("root").sources.length, 1);
+  assert.equal(map.nodes.get("child").summary.message, "Literal <b>message</b>.");
+  assert.equal(map.nodes.get("child").summary.points[0], "Literal <script>fact</script>.");
+  assert.deepEqual(map.nodes.get("child").talkingPoints, ["A legacy presenter prompt."]);
+  assert.equal(map.nodes.get("unchanged").summary, undefined);
+  for (const details of [
+    "> Message:", "> Fact: ", "> Message: Only a message.", "> Fact: Only a fact.",
+    "> Message: First\n> Message: Second\n> Fact: A fact."
+  ]) assert.throws(() => parseMarkdown(`# Root {#root}\n${details}`), /slide/);
+});
+
+test("presentation flows resolve against both bundled maps and match their advertised duration", async () => {
+  for (const file of ["mindmap.md", "mindmap.ja.md"]) {
+    const map = parseMarkdown(await readFile(new URL(`./${file}`, import.meta.url), "utf8"));
+    validatePresentationFlows(map);
+    for (const flow of presentationFlows) {
+      assert.equal(flow.steps.reduce((sum, [, minutes]) => sum + minutes, 0), flow.minutes);
+      for (const [id] of flow.steps) assert.ok(map.nodes.get(id).summary?.points.length, `${file}: ${id}`);
+    }
+  }
+  assert.throws(() => validatePresentationFlows(parseMarkdown(example)), /unknown topic/);
+});
+
+test("presentation advances only when the expected topic is selected", () => {
+  const flow = presentationFlows[0];
+  assert.equal(advancePresentation(flow, -1, "other"), -1);
+  assert.equal(advancePresentation(flow, -1, flow.steps[0][0]), 0);
+  assert.equal(advancePresentation(flow, 0, flow.steps[0][0]), 0);
+  assert.equal(advancePresentation(flow, 0, flow.steps[1][0]), 1);
+  assert.equal(advancePresentation(flow, flow.steps.length - 1, flow.steps[0][0]), flow.steps.length - 1);
+});
 
 test("pinch zoom scales around the fingers and follows their moving midpoint", () => {
   const camera = { x: -140, y: 30, scale: .4 };
@@ -654,7 +705,10 @@ test("the workshop map provides explanations and lays out all linked topics", as
     assert.ok(node.description.trim(), `Missing explanation: ${node.id}`);
     assert.ok(node.sources.some(source => new URL(source.url).hostname.endsWith(".microsoft.com")),
       `Missing Microsoft follow-up reading: ${node.id}`);
-    assert.ok(node.talkingPoints.length >= 2, `Missing main talking points: ${node.id}`);
+    if (node.summary) {
+      assert.ok(node.summary.message.trim(), `Missing slide message: ${node.id}`);
+      assert.ok(node.summary.points.length >= 2, `Missing factual points: ${node.id}`);
+    } else assert.ok(node.talkingPoints.length >= 2, `Missing main talking points: ${node.id}`);
     for (const point of node.talkingPoints) {
       assert.ok(point.trim(), `Empty talking point: ${node.id}`);
       assert.ok(!node.description.includes(point), `Talking point leaked into explanation: ${node.id}`);
