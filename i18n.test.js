@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { japanese, translate, initialLanguage } from "./i18n.js";
-import { branchDoubleTap } from "./interactions.js";
+import { branchDoubleTap, presentationShortcut } from "./interactions.js";
 import { nodeCard, parseMarkdown, layoutTree } from "./model.js";
 
 test("Japanese messages preserve all English interpolation parameters", () => {
@@ -37,6 +37,17 @@ test("double-click timing is scoped to the same stationary mouse topic", () => {
     { cancelled: true }, { pointerType: "touch" }, { pointerType: "pen" }
   ]) assert.equal(branchDoubleTap(first, { ...second, ...changed }).toggle, false);
   assert.equal(branchDoubleTap(first, undefined).previous, undefined);
+});
+
+test("presentation arrow shortcuts ignore modifiers, repeats and interactive contexts", () => {
+  assert.equal(presentationShortcut({ key: "ArrowRight" }), 1);
+  assert.equal(presentationShortcut({ key: "ArrowLeft" }), -1);
+  assert.equal(presentationShortcut({ key: "ArrowUp" }), 0);
+  for (const flag of ["defaultPrevented", "repeat", "isComposing", "altKey", "ctrlKey", "metaKey", "shiftKey"]) {
+    assert.equal(presentationShortcut({ key: "ArrowRight", [flag]: true }), 0, flag);
+  }
+  assert.equal(presentationShortcut({ key: "ArrowRight", target: { closest: () => ({}) } }), 0);
+  assert.equal(presentationShortcut({ key: "ArrowRight", target: { closest: () => null } }), 1);
 });
 
 test("Japanese and mixed-script topic cards wrap within the card width", () => {

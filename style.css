@@ -23,6 +23,11 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 16px 20px 10px; }
 .presentation-controls label { color: #62758b; }
 #presentation-active:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; }
 #presentation-status { color: #364d67; line-height: 1.5; }
+#presentation-legend:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; color: #62758b; }
+#presentation-legend span:not(:last-child)::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; border: 1px solid #c2ccd6; border-radius: 3px; vertical-align: middle; }
+.presentation-outside-key::before { background: #e9edf1; }
+.presentation-covered-key::before { background: #e9f5ec; }
+.presentation-pending-key::before { background: white; }
 #breadcrumb { padding: 0 22px 10px; color: #62758b; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 #map { width: 100%; flex: 1; min-height: 160px; touch-action: none; cursor: grab; background-image: radial-gradient(#cfd8e4 .7px, transparent .7px); background-size: 20px 20px; }
 #map:active { cursor: grabbing; }
@@ -67,11 +72,15 @@ h3 { font-size: 14px; margin-top: 30px; }
 #map.moving-topic, #map.moving-topic * { cursor: grabbing; }
 .node rect { fill: white; stroke: #d6dfe8; stroke-width: 1.5; filter: drop-shadow(0 2px 3px #23334609); }
 .node.selected rect { fill: #edf4ff; stroke: #2563eb; stroke-width: 2.5; }
-.node.presentation-next rect { fill: #fffbf0; stroke: #a76b18; stroke-width: 2; stroke-dasharray: 4 3; }
+.node.presentation-outside rect { fill: #e9edf1; }
+.node.presentation-covered rect { fill: #e9f5ec; }
+.node.presentation-pending rect { fill: white; }
+.node.presentation-next rect { stroke: #a76b18; stroke-width: 2; stroke-dasharray: 4 3; }
 .node.presentation-next:focus-visible rect { stroke: #9a5700; stroke-width: 3; }
 .node:focus { outline: none; }
 .node:focus-visible rect { stroke: #2563eb; stroke-width: 3; }
 .node text { fill: #233346; font-size: 13px; pointer-events: none; }
+.node.presentation-outside text { fill: #697887; }
 .node.root text { font-weight: 700; }
 .fold { cursor: pointer; }
 .fold circle { fill: white; stroke-width: 2; }
