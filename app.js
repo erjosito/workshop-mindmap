@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap, presentationShortcut } from "./interactions.js";
 
@@ -514,6 +514,7 @@ function render(refit = false, relayout = true) {
   const crossLinks = element("g");
   const topics = element("g");
   scene.append(branches, crossLinks, topics);
+  const cards = radial ? [...positions].map(([id, point]) => ({ id, point, ...nodeCard(model.nodes.get(id).title) })) : [];
   for (const [id, point] of positions) {
     const node = model.nodes.get(id);
     const color = colors[(point.branch + colors.length) % colors.length];
@@ -522,7 +523,10 @@ function render(refit = false, relayout = true) {
     const { lines, width, height } = card;
     if (parent) {
       let path = `M${parent.x + width},${parent.y} C${parent.x + width + 30},${parent.y} ${point.x - 30},${point.y} ${point.x},${point.y}`;
-      if (radial || offsets[$("layout").value].size) {
+      if (radial) {
+        path = hierarchyConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card,
+          cards.filter(other => other.id !== id && other.id !== node.parent));
+      } else if (offsets[$("layout").value].size) {
         path = curvedConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card);
       }
       const onSelectedPath = selectedPathIds.has(id) && selectedPathIds.has(node.parent);
