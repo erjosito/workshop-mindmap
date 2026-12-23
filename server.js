@@ -16,6 +16,7 @@ const files = new Map([
   ["/docs/index.html", ["docs/index.html", "text/html"]],
   ["/docs/guide.css", ["docs/guide.css", "text/css"]],
   ["/docs/mindmap-overview.png", ["docs/mindmap-overview.png", "image/png"]],
+  ["/docs/presentation-flow.png", ["docs/presentation-flow.png", "image/png"]],
   ["/docs/relationship-explorer.png", ["docs/relationship-explorer.png", "image/png"]]
 ]);
 const port = Number(process.env.PORT || 4173);

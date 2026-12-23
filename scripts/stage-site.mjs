@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { parseMarkdown, validatePresentationFlows } from "../model.js";
 
 const rootAssets = ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "i18n.js", "interactions.js", "mindmap.md", "mindmap.ja.md", "staticwebapp.config.json"];
-const docsAssets = ["index.html", "guide.css", "mindmap-overview.png", "relationship-explorer.png"];
+const docsAssets = ["index.html", "guide.css", "mindmap-overview.png", "presentation-flow.png", "relationship-explorer.png"];
 const assets = [...rootAssets, ...docsAssets.map(name => `docs/${name}`)];
 
 export async function stageSite(source, output) {
