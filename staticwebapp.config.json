@@ -14,8 +14,7 @@
     ".svg": "image/svg+xml"
   },
   "routes": [
-    { "route": "/docs", "redirect": "/docs/", "statusCode": 301 },
-    { "route": "/docs/", "rewrite": "/docs/index.html" },
+    { "route": "/docs", "redirect": "/docs/index.html", "statusCode": 302 },
     { "route": "/.auth/login/aad", "statusCode": 404 },
     { "route": "/.auth/login/github", "statusCode": 404 },
     { "route": "/.auth/*", "statusCode": 404 }
