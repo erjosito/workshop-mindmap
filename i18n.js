@@ -2,6 +2,7 @@ export const japanese = {
   "Security and Resiliency Mindmap": "セキュリティとレジリエンシーのマインドマップ",
   "CONVERSATIONS, NOT SLIDES": "スライドではなく、対話を",
   "Propose changes": "変更を提案",
+  "Guide": "使い方（英語）",
   "Reload source": "ソースを再読み込み",
   "Open Markdown": "Markdown を開く",
   "Language": "言語",

@@ -53,6 +53,9 @@ were checked against public Microsoft documentation on 2026-12-16.
 
 ## Language and navigation
 
+Open **Guide** for a quick walkthrough with screenshots. The overview PNG at
+`/docs/mindmap-overview.png` is also a 1280 × 720 video thumbnail.
+
 Use **Language** to switch between English and Japanese. The interface, topic
 titles, descriptions, talking points, connection explanations and reference
 labels are translated; Microsoft product names and reference URLs are retained.
@@ -87,7 +90,7 @@ With Node.js installed, run `npm start` in this folder, then open
 
 No installation, account, cloud service, or external library is required.
 The server is read-only, binds only to this computer, and serves only the viewer's
-browser assets (including the SVG favicon) and Markdown source, not other files
+browser assets (including the SVG favicon), guide, and Markdown source, not other files
 in the folder.
 
 ## Public hosting and contributions
@@ -110,9 +113,9 @@ deploy production after validation; PRs do not get the deployment secret or
 create public preview sites. The app always loads the map bundled with its
 deployed revision, rather than a mutable raw GitHub URL.
 
-`npm run stage` prepares `dist` with an explicit allowlist: the nine browser
-assets (including the Japanese map, localization/interaction modules and SVG favicon)
-and `staticwebapp.config.json`. It rejects unexpected files in that
+`npm run stage` prepares `dist` with an explicit allowlist: the browser
+assets, the guide and its screenshots under `docs`, and `staticwebapp.config.json`.
+It rejects unexpected files in that
 directory. Development files, deployment records, infrastructure, tests and the
 original concept image are not published as website assets. The public GitHub
 repository itself contains the application source, tests and infrastructure;
