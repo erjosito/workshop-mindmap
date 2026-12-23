@@ -62,6 +62,7 @@ export const japanese = {
   "Expand {title}": "{title} を展開",
   "Collapse {title}": "{title} を折りたたむ",
   "Focused: {path}": "表示対象: {path}",
+  "Current branch: {path}": "現在のブランチ: {path}",
   "{label}: {title}": "{label}: {title}",
   "{label}: no other sibling branches": "{label}: 他の同階層ブランチはありません",
   "{visible} of {total} topics": "{total} トピック中 {visible} を表示",

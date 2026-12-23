@@ -23,7 +23,7 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 16px 20px 10px; }
 .presentation-controls label { color: #62758b; }
 #presentation-active:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; }
 #presentation-status { color: #364d67; line-height: 1.5; }
-#breadcrumb { padding: 0 22px 10px; color: #62758b; font-size: 12px; }
+#breadcrumb { padding: 0 22px 10px; color: #62758b; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 #map { width: 100%; flex: 1; min-height: 160px; touch-action: none; cursor: grab; background-image: radial-gradient(#cfd8e4 .7px, transparent .7px); background-size: 20px 20px; }
 #map:active { cursor: grabbing; }
 footer { display: flex; justify-content: space-between; gap: 10px; padding: 12px 20px; color: #62758b; font-size: 11px; background: #ffffffa8; }
@@ -57,8 +57,13 @@ h3 { font-size: 14px; margin-top: 30px; }
 .source-note { border-top: 1px solid #e6ebf0; margin-top: 30px; padding-top: 20px; font-size: 12px; line-height: 1.8; color: #62758b; }
 .source-note strong { color: #233346; }
 .branch { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .5; }
+.branch.branch-active { stroke: #1d4ed8; stroke-width: 4; opacity: 1; }
+.branch.branch-muted { opacity: .1; }
 .cross-link { fill: none; stroke: #b45309; stroke-width: 2; stroke-dasharray: 6 5; opacity: .8; pointer-events: none; }
 .node { cursor: grab; user-select: none; }
+.node.branch-ancestor rect { fill: #f5f8ff; stroke: #7aa2e8; stroke-width: 2.5; }
+.node.branch-muted { opacity: .34; }
+.node-menu.branch-muted, .fold.branch-muted { opacity: .34; }
 #map.moving-topic, #map.moving-topic * { cursor: grabbing; }
 .node rect { fill: white; stroke: #d6dfe8; stroke-width: 1.5; filter: drop-shadow(0 2px 3px #23334609); }
 .node.selected rect { fill: #edf4ff; stroke: #2563eb; stroke-width: 2.5; }

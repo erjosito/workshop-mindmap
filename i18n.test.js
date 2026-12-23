@@ -13,6 +13,7 @@ test("Japanese messages preserve all English interpolation parameters", () => {
   }
   assert.equal(translate("ja", "{visible} of {total} topics", { visible: 9, total: 182 }), "182 トピック中 9 を表示");
   assert.equal(translate("en", "{visible} of {total} topics", { visible: 9, total: 182 }), "9 of 182 topics");
+  assert.equal(translate("ja", "Current branch: {path}", { path: "Root / Branch" }), "現在のブランチ: Root / Branch");
   assert.throws(() => translate("ja", "missing"), /Missing Japanese UI/);
   assert.throws(() => translate("ja", "Center on {title}"), /Missing translation parameter/);
 });

@@ -492,6 +492,10 @@ function render(refit = false, relayout = true) {
   hideTooltip();
   closeMenu();
   const radial = $("layout").value === "radial";
+  const selectedPath = ancestors(model, selected);
+  const selectedPathIds = new Set(selectedPath);
+  const activeBranch = focus === model.root && selectedPath[1]
+    ? model.nodes.get(model.root).children.indexOf(selectedPath[1]) : -1;
   if (relayout) positions = layoutTree(model, focus, folded, $("layout").value, offsets[$("layout").value]);
   scene.replaceChildren();
   const branches = element("g");
@@ -509,12 +513,15 @@ function render(refit = false, relayout = true) {
       if (radial || offsets[$("layout").value].size) {
         path = curvedConnector(parent, point, nodeCard(model.nodes.get(node.parent).title), card);
       }
+      const onSelectedPath = selectedPathIds.has(id) && selectedPathIds.has(node.parent);
+      const muted = radial && activeBranch >= 0 && point.branch !== activeBranch;
       branches.append(element("path", {
-        d: path, class: "branch", stroke: color
+        d: path, class: `branch${onSelectedPath ? " branch-active" : ""}${muted ? " branch-muted" : ""}`, stroke: color
       }));
     }
+    const muted = radial && id !== model.root && activeBranch >= 0 && point.branch !== activeBranch;
     const group = element("g", {
-      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}${id === presentationTarget()?.[0] ? " presentation-next" : ""}`,
+      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}${selectedPathIds.has(id) && id !== selected ? " branch-ancestor" : ""}${muted ? " branch-muted" : ""}${id === presentationTarget()?.[0] ? " presentation-next" : ""}`,
       transform: `translate(${point.x},${point.y})`, tabindex: "0", role: "button",
       "aria-label": id === presentationTarget()?.[0] ? t("Next presentation topic: {title}", { title: node.title }) : node.title,
       "aria-pressed": String(id === selected), "data-topic": id,
@@ -563,7 +570,7 @@ function render(refit = false, relayout = true) {
     });
     topics.append(group);
     const menuButton = element("g", {
-      class: "node-menu", transform: `translate(${point.x + width - 16},${point.y - height / 2 + 16})`,
+      class: `node-menu${muted ? " branch-muted" : ""}`, transform: `translate(${point.x + width - 16},${point.y - height / 2 + 16})`,
       tabindex: "0", role: "button", "aria-label": t("Actions for {title}", { title: node.title }),
       "aria-haspopup": "menu", "aria-controls": "topic-menu", "aria-expanded": "false",
       "data-menu-topic": id
@@ -588,7 +595,7 @@ function render(refit = false, relayout = true) {
         ? cardAnchor(point, { x: point.x * 2 - center.x, y: point.y * 2 - center.y }, card)
         : { x: point.x + width, y: point.y };
       const control = element("g", {
-        class: "fold", transform: `translate(${foldPoint.x},${foldPoint.y})`,
+        class: `fold${muted ? " branch-muted" : ""}`, transform: `translate(${foldPoint.x},${foldPoint.y})`,
         role: "button", tabindex: "0", "aria-label": t(folded.has(id) ? "Expand {title}" : "Collapse {title}", { title: node.title }),
         "aria-expanded": String(!folded.has(id))
       });
@@ -634,7 +641,11 @@ function render(refit = false, relayout = true) {
   $("topic-reading").hidden = !selectedNode.sources.length;
   appendReferences($("selected-sources"), selectedNode.sources);
   $("selected-path").textContent = ancestors(model, selected).map(id => model.nodes.get(id).title).join(" / ");
-  $("breadcrumb").textContent = focus === model.root ? t("Whole map") : t("Focused: {path}", { path: ancestors(model, focus).map(id => model.nodes.get(id).title).join(" / ") });
+  const focusedPath = focus === model.root ? "" :
+    `${t("Focused: {path}", { path: ancestors(model, focus).map(id => model.nodes.get(id).title).join(" / ") })} · `;
+  $("breadcrumb").textContent = `${focusedPath}${t("Current branch: {path}", {
+    path: selectedPath.map(id => model.nodes.get(id).title).join(" / ")
+  })}`;
   $("focus").disabled = selected === focus || !model.nodes.get(selected).children.length;
   for (const [id, direction, label] of [
     ["previous-branch", -1, "Previous branch"],
