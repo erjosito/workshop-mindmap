@@ -15,14 +15,15 @@ test("publishing stages only the browser assets and host configuration", async t
   assert.deepEqual((await readdir(output)).sort(),
     ["app.js", "docs", "favicon.svg", "i18n.js", "index.html", "interactions.js", "mindmap.ja.md", "mindmap.md", "model.js", "staticwebapp.config.json", "style.css"]);
   const docs = path.join(output, "docs");
-  assert.deepEqual((await readdir(docs)).sort(), ["guide.css", "index.html", "mindmap-overview.png", "relationship-explorer.png"]);
+  const screenshots = ["mindmap-overview.png", "presentation-flow.png", "relationship-explorer.png"];
+  assert.deepEqual((await readdir(docs)).sort(), ["guide.css", "index.html", ...screenshots]);
   const html = await readFile(path.join(output, "index.html"), "utf8");
   assert.match(html, /<title>Security and Resiliency Mindmap<\/title>/);
   assert.match(html, /<h1>Security and Resiliency Mindmap<\/h1>/);
   assert.match(html, /<link rel="icon" type="image\/svg\+xml" sizes="any" href="favicon\.svg">/);
   assert.match(html, /href="docs\/">Guide<\/a>/);
   const guide = await readFile(path.join(docs, "index.html"), "utf8");
-  for (const name of ["mindmap-overview.png", "relationship-explorer.png"]) {
+  for (const name of screenshots) {
     assert.ok(guide.includes(`src="${name}"`));
     const png = await readFile(path.join(docs, name));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
