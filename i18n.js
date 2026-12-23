@@ -31,6 +31,7 @@ export const japanese = {
   "Left to right": "左から右",
   "Radial": "放射状",
   "Balanced tree": "左右に広がるツリー",
+  "Spaced orbit": "間隔を広げた同心配置",
   "Whole map": "マップ全体",
   "Focus branch": "ブランチに絞る",
   "Center view here": "このトピックを中心に表示",

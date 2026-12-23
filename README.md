@@ -93,6 +93,14 @@ rectangular subtree bands rather than implementing the Reingold–Tilford algori
 As with other modes, manually moving topics or displaying cross-links can introduce
 crossings. **Radial** and **Left to right** remain available for comparison.
 
+**Spaced orbit** is another option: it spreads the collapsed overview evenly on
+an ellipse and assigns expanded subtrees contiguous angular sectors, with
+card-size-aware separation and obstacle-aware hierarchy connectors. It borrows
+ideas from [radial tree and balloon layouts](https://yed.yworks.com/support/manual/layout/layout_balloon.html),
+but is a custom layout, not yEd's implementation. Expansion may reposition other
+branches, and densely expanded maps may need panning or zooming. Manual moves
+and cross-links can still cross cards or edges.
+
 ## Run
 
 With Node.js installed, run `npm start` in this folder, then open
