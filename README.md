@@ -259,14 +259,17 @@ previous map intact.
 
 - **Presentation flow** offers a 60-minute security overview and a 120-minute
   AI governance session. Choose a flow and select **Start**. Starting resets to
-  the left-to-right whole-map overview, clears manual positions in every layout,
+  the whole-map overview, clears manual positions in every layout,
   collapses branches, and turns off all-visible cross-links before revealing and
-  selecting the first stop. Language is preserved. The next topic is
+  selecting the first stop. The chosen layout and language are preserved. The next topic is
   revealed and marked with an amber dashed outline; select it or use
   **Next** to advance. The topic panel provides its factual summary and explanatory notes.
   Suggested minutes are discussion guidance, not a timer or guarantee.
   During a flow, gray cards with lighter text are outside the itinerary, pale
-  green cards have been reached, and white cards are still to come. Scope is
+  green cards have been reached, and white cards are still to come. A solid
+  blue outline and dot mark the current stop, even while exploring another
+  topic; the dashed amber outline marks the next stop. Before the first stop is
+  reached, only the next-stop cue is shown. Scope is
   defined by the flow's explicit stops, not every descendant of those topics.
   The legend and accessible topic labels identify these states.
   **Previous** revisits a step, **Find next** reveals the cue again after

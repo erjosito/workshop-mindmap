@@ -42,6 +42,10 @@ export function presentationTopicState(flow, index, topic) {
   return step < 0 ? "outside" : step <= index ? "covered" : "pending";
 }
 
+export function presentationCurrentTopic(flow, index) {
+  return flow.steps[index]?.[0];
+}
+
 export function presentationCamera(camera, bounds, context, viewport) {
   const padding = 32, readable = 12 / 13;
   const width = Math.max(1, viewport.width - padding * 2);

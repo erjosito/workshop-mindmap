@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCamera } from "./model.js";
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCurrentTopic, presentationCamera } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap, presentationShortcut } from "./interactions.js";
 
@@ -424,7 +424,7 @@ function stopPresentationMotion() {
   presentationAnimations = [];
 }
 function framePresentationView() {
-  const ids = new Set([presentation.flow.steps[presentation.index]?.[0] || selected, presentationTarget()?.[0],
+  const ids = new Set([presentationCurrentTopic(presentation.flow, presentation.index) || selected, presentationTarget()?.[0],
     presentation.flow.steps[presentation.index - 1]?.[0]].filter(Boolean));
   for (const id of [...ids]) for (const ancestor of ancestors(model, id)) ids.add(ancestor);
   const cards = [...ids].filter(id => positions.has(id)).map(id => {
@@ -443,7 +443,7 @@ function showPresentationTarget(animate = true) {
     geometry.set(node.dataset.motion, { transform: style.transform, d: style.d });
   }
   stopPresentationMotion();
-  focus = revealTopic(model, presentation.flow.steps[presentation.index]?.[0] || selected, folded, focus);
+  focus = revealTopic(model, presentationCurrentTopic(presentation.flow, presentation.index) || selected, folded, focus);
   const target = presentationTarget();
   if (target) focus = revealTopic(model, target[0], folded, focus);
   render(false);
@@ -619,9 +619,11 @@ function render(refit = false, relayout = true) {
     const muted = !presentation && radial && id !== model.root && activeBranch >= 0 && point.branch !== activeBranch;
     const coverage = presentation ? presentationTopicState(presentation.flow, presentation.index, id) : undefined;
     const coverageLabel = coverage ? t(coverage === "outside" ? "Out of scope" : coverage === "covered" ? "Covered" : "Yet to cover") : "";
-    const topicLabel = id === presentationTarget()?.[0] ? t("Next presentation topic: {title}", { title: node.title }) : node.title;
+    const current = presentation && id === presentationCurrentTopic(presentation.flow, presentation.index);
+    const topicLabel = current ? t("Current presentation topic: {title}", { title: node.title }) :
+      id === presentationTarget()?.[0] ? t("Next presentation topic: {title}", { title: node.title }) : node.title;
     const group = element("g", {
-      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}${selectedPathIds.has(id) && id !== selected ? " branch-ancestor" : ""}${muted ? " branch-muted" : ""}${coverage ? ` presentation-${coverage}` : ""}${id === presentationTarget()?.[0] ? " presentation-next" : ""}`,
+      class: `node${id === selected ? " selected" : ""}${id === model.root ? " root" : ""}${selectedPathIds.has(id) && id !== selected ? " branch-ancestor" : ""}${muted ? " branch-muted" : ""}${coverage ? ` presentation-${coverage}` : ""}${current ? " presentation-current" : ""}${id === presentationTarget()?.[0] ? " presentation-next" : ""}`,
       transform: `translate(${point.x},${point.y})`, tabindex: "0", role: "button",
       "aria-label": coverage ? `${topicLabel}. ${coverageLabel}` : topicLabel,
       "aria-pressed": String(id === selected), "data-topic": id,
@@ -645,6 +647,7 @@ function render(refit = false, relayout = true) {
     const text = element("text", { x: 15, y: -(lines.length - 1) * 8.5 + 4 });
     lines.forEach((line, index) => text.append(element("tspan", { x: 15, dy: index ? 17 : 0 }, line)));
     group.append(text);
+    if (current) group.append(element("circle", { class: "presentation-current-marker", cx: width - 12, cy: height / 2 - 12, r: 5, "aria-hidden": "true" }));
     group.addEventListener("click", () => { if (!dragged) select(id, true); });
     group.addEventListener("contextmenu", event => {
       event.preventDefault();
@@ -882,7 +885,6 @@ $("presentation-start").addEventListener("click", () => {
   const flow = presentationFlows.find(item => item.id === $("presentation-flow").value);
   if (!model || !bundled || !flow) return;
   resetMapView();
-  $("layout").value = "horizontal";
   $("all-links").checked = false;
   camera = { x: 30, y: 30, scale: 1 };
   selected = flow.steps[0][0];
