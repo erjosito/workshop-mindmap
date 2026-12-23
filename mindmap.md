@@ -1,1927 +1,2153 @@
 # Security and Resiliency {#security-resiliency}
-> Message: Protect the business and keep it operating through disruption.
-> Fact: Protect: reduce opportunities for compromise.
-> Fact: Detect and respond: identify threats and limit their impact.
-> Fact: Withstand and recover: maintain essential services and restore operations.
-> Fact: Govern: align controls and recovery priorities with business risk.
-> Security protects identities, data, applications and infrastructure against unauthorized access, misuse and disruption. Resiliency is the ability to withstand failures, maintain essential services and recover when incidents occur. Protection, detection, response and recovery work together to reduce business risk.
+> Message: Security and resiliency reduce business harm by protecting critical services and keeping them usable when attacks or failures occur.
+> Fact: Identity, data and application protection: control who can act and what information or services they can reach.
+> Fact: Detection and response: connect threat signals to investigation and coordinated containment.
+> Fact: Business continuity: combine resilient design, protected recovery copies and rehearsed service restoration.
+> Fact: Governance: set business priorities and accountable ownership across security, operations and AI adoption.
+> A business service depends on people, identities, applications, data and infrastructure. Security reduces unauthorized access and misuse across those dependencies. Resiliency limits the impact when a dependency fails or is compromised. For example, protecting an ordering system includes preventing account misuse, detecting suspicious activity and preserving a way to resume trustworthy order processing.
 >
-> These disciplines overlap rather than forming exclusive categories. Compromised identities can expose sensitive data or interrupt services; recovery depends on protected backups, reliable infrastructure and tested operational procedures. Governance establishes priorities and accountability, while security operations investigates threats and coordinates response. AI security intersects all these areas rather than forming an isolated security stack.
+> Identity and data controls work alongside threat protection and cloud application security. Security operations investigates and coordinates response; business continuity brings architecture, recovery and operating procedures together. Governance connects these efforts to business risk and decision ownership. AI security crosses these domains because AI applications also use identities, data and tools.
 >
-> Microsoft capabilities support different parts of this picture: Entra manages identity and access, Defender helps prevent and detect threats, Purview supports data security and governance, and Azure provides reliability and recovery capabilities. Effectiveness depends on architecture, configuration and operational practices, not simply on deploying products. Specific features, integrations and licensing vary by service and plan.
+> Microsoft Entra, Defender, Purview and Azure support different parts of this landscape: access, threat protection, data governance, and reliable operation and recovery. Their value comes from an integrated operating design, including service dependencies and recovery acceptance, rather than treating any single product as the complete solution.
 > Source: [Zero Trust principles and security pillars](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 > Source: [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/)
 
 - Identity & access {#identity-access}
-  > Message: Identity security connects trusted actors, appropriate permissions, and recoverable access.
-  > Fact: People, workloads, agents, and external users need distinct identity lifecycles.
-  > Fact: Authentication, access conditions, and authorization address different decisions.
-  > Fact: Identity recovery is part of service resilience.
-  > Identity and access management links an actor to the resources and actions it may use. Strong authentication establishes confidence in identity, context-aware access evaluates the circumstances, and least privilege limits the permissions available afterward. Sensitive data and production-changing privileges concentrate the consequences of compromise.
+  > Message: Identity security gives people and software the access they need without giving a compromised account the keys to everything.
+  > Fact: Strong authentication and Conditional Access establish who is connecting and the conditions for access.
+  > Fact: Least privilege and identity lifecycle keep permissions aligned with current responsibilities.
+  > Fact: Workload and external identities need their own owners and lifecycles; secure connectivity extends policy to application access.
+  > Fact: Identity recovery preserves the administrative access needed to restore essential services.
+  > Identity and access management makes three connected decisions: who an actor is, under which conditions it may connect, and which actions it may perform. Strong authentication reduces account takeover, Conditional Access evaluates access conditions, and least privilege limits the damage possible with a valid account. Lifecycle management adjusts permissions as responsibilities change.
   >
-  > Human users, automation, agents, and partners have different credentials, owners, and removal processes. Microsoft Entra provides relevant identity capabilities, but enabling a service does not justify every entitlement. Recovery arrangements also matter: an unavailable identity control plane can prevent administrators from restoring otherwise healthy services.
+  > Employees, partners, customers and software have different onboarding and credential needs. For example, a deployment service needs a software identity with limited production permissions, not an employee's shared password. Identity-aware connectivity adds controls over the route to applications. Recovery arrangements protect the administrative access on which both security changes and service restoration depend.
   > Source: [Microsoft Entra product family](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra)
 
   - Strong authentication {#strong-authentication}
-    > Message: Phishing resistance depends on the authentication method and its enrollment and recovery paths.
-    > Fact: MFA methods do not all provide phishing resistance.
-    > Fact: Enrollment and recovery are part of the authentication boundary.
-    > Fact: Entra authentication methods and access policies serve complementary roles.
-    > Authentication strength describes more than the number of sign-in factors. A method can add a second factor while remaining susceptible to interception or impersonation. Reducing password dependence therefore differs from establishing phishing resistance, especially for accounts that can change security settings or reach sensitive information.
+    > Message: Phishing-resistant sign-in reduces account takeover without making passwords the foundation of trust.
+    > Fact: Multifactor authentication (MFA) strengthens sign-in, but codes and approval prompts can still be phished.
+    > Fact: Passkeys and other phishing-resistant methods provide stronger protection than reusable sign-in secrets.
+    > Fact: Microsoft Entra ID supplies authentication methods; Conditional Access can require a suitable authentication strength.
+    > Fact: Protected enrollment and recovery keep attackers from replacing a strong sign-in method with a weaker route.
+    > Multifactor authentication (MFA) uses more than one type of evidence to verify a user. The method matters as much as the factor count: entering a one-time code into a fraudulent sign-in page can still expose an account. Microsoft recommends phishing-resistant methods such as passkeys, Windows Hello for Business and certificate-based authentication.
     >
-    > Microsoft Entra ID provides supported authentication methods, and Conditional Access can require an appropriate strength for a resource. That protection also depends on how users enroll and recover access. Weak registration, recovery, or remaining legacy sign-in paths can undermine stronger routine sign-in; application coverage and policy configuration still determine the effective boundary.
+    > Microsoft Entra ID provides the methods, while Conditional Access can require an appropriate authentication strength for a resource. For example, privileged administration can require phishing-resistant sign-in. Registration, replacement of lost authenticators and account recovery need comparable assurance, and remaining legacy sign-in paths need attention so they do not become an alternative route into the same account.
     > Source: [Authentication methods and their strengths](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-methods)
 
     - Microsoft Entra ID {#entra-id}
-      > Message: Microsoft Entra ID centralizes identity decisions without replacing authorization governance.
-      > Fact: Single sign-on, MFA, passkeys, and Conditional Access support identity control.
-      > Fact: Authentication success does not justify every granted permission.
-      > Fact: Capabilities depend on plan, application support, and configuration.
-      > Microsoft Entra ID is an identity control plane for users and applications, rather than only a password directory. Single sign-on connects applications to centrally managed identities, while supported authentication methods and Conditional Access govern how access is established. The capabilities available depend on the plan and the configured application journey.
+      > Message: Microsoft Entra ID gives connected applications a shared identity foundation instead of separate islands of sign-in security.
+      > Fact: Single sign-on connects users to integrated applications through a common identity service.
+      > Fact: MFA and phishing-resistant methods strengthen the proof used at sign-in.
+      > Fact: Conditional Access applies identity and device context to resource access.
+      > Fact: Central identity management supports consistent access changes as users join, move or leave.
+      > Microsoft Entra ID is Microsoft's cloud identity and access management service. Single sign-on lets users authenticate through a shared identity foundation rather than maintaining an unrelated password for every connected application. Multifactor authentication (MFA) and phishing-resistant methods such as passkeys strengthen that authentication, while Conditional Access evaluates requirements for access to particular resources.
       >
-      > Authorization remains a separate concern after sign-in. Broad roles, stale memberships, and application permissions can expose resources even when authentication works correctly. Least privilege and identity lifecycle management address those entitlements, while applications and populations outside central identity management remain coverage gaps rather than automatically inheriting Entra controls.
+      > Centralizing identity makes access changes easier to coordinate, but application integration defines the reach of those controls. Applications still need appropriate roles and permissions, and lifecycle processes must address downstream accounts. For example, removing a former employee's central access should be coordinated with removal of any independent application access.
       > Source: [Microsoft Entra overview](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra)
 
   - Context-aware access {#conditional-access}
-    > Message: Context-aware access turns identity and device signals into configured resource-access decisions.
-    > Fact: Conditional Access is an Entra ID capability, not a separate identity provider.
-    > Fact: Policies can use user, device, application, location, and supported risk signals.
-    > Fact: Device compliance becomes an access gate only through configured policies.
-    > Fact: Policy testing and emergency access protect availability.
-    > Conditional Access connects authentication to the conditions under which a resource may be used. Entra can combine identity and environmental signals, while supported identity-risk context can inform the decision. An unmanaged device, risky sign-in, or sensitive application can therefore lead to different access requirements when relevant policies are configured.
+    > Message: Context-aware access adjusts protection to the resource and circumstances instead of treating every successful sign-in alike.
+    > Fact: Entra Conditional Access combines user, application, location and device signals into access rules.
+    > Fact: Authentication strength and compliant-device requirements protect sensitive resources with appropriate conditions.
+    > Fact: Entra ID Protection adds user and sign-in risk so suspicious access can receive stronger controls.
+    > Fact: Report-only testing and emergency access support safe policy rollout without locking out essential administration.
+    > Conditional Access is the policy engine within Microsoft Entra ID that connects signals to access requirements. After first-factor authentication, a policy can block access or require controls such as multifactor authentication, a particular authentication strength or a compliant device. This allows different treatment of routine collaboration and sensitive administration.
     >
-    > Intune evaluates managed-device compliance; that result becomes an access restriction only when compliance and Conditional Access policies are linked appropriately. Neither a device finding nor a risk detection proves that access was blocked. Policy testing, justified exceptions, and emergency access reduce the chance that an intended security improvement locks out legitimate users or recovery administrators.
+    > Microsoft Entra ID Protection supplies identity-risk signals, and Intune can supply device-compliance status. For example, access to a sensitive application may require both phishing-resistant authentication and a compliant managed device. Report-only evaluation helps reveal the impact before enforcement, while emergency-access arrangements reduce the risk of losing administrative access through a policy mistake.
     > Source: [How Conditional Access combines signals and decisions](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview)
 
     - Microsoft Entra ID Protection {#id-protection}
-      > Message: Identity risk signals support access decisions and investigation, but do not prove compromise or enforcement.
-      > Fact: ID Protection detects risk associated with users and sign-ins.
-      > Fact: Supported risk-based policies can guide remediation.
-      > Fact: A detection is not proof that an access restriction took effect.
-      > Microsoft Entra ID Protection assesses identity risk to help identify users or sign-ins that need attention. Supported risk signals can inform Conditional Access and remediation, while investigators examine the circumstances and consequences of the activity. Assessing whether access should change is different from reconstructing what happened.
+      > Message: Microsoft Entra ID Protection turns signs of identity compromise into prioritized investigation and risk-based access decisions.
+      > Fact: Risk detections surface suspicious identity behavior such as leaked credentials or unusual sign-ins.
+      > Fact: Risky-user and risky-sign-in reports help analysts distinguish account-level concern from a particular access attempt.
+      > Fact: Risk-based Conditional Access can require stronger verification or supported remediation.
+      > Fact: Investigation and response ownership connect automated risk assessment to accountable action.
+      > Microsoft Entra ID Protection detects, investigates and supports remediation of identity-based risk. Sign-in risk concerns an access attempt, whereas user risk concerns the likelihood that an identity is compromised. Reports bring the underlying detections into an investigation so analysts can decide which accounts need attention.
       >
-      > A detection alone establishes neither malicious intent nor that a configured restriction actually ran. An accountable response process connects the signal to investigation, supported remediation, and evidence of the resulting access decision. Endpoint information may add context, but identity and endpoint findings remain different evidence sources rather than interchangeable conclusions about compromise.
+      > Conditional Access can use these assessments to require stronger verification or supported remediation, such as a secure password reset. For example, a suspicious sign-in can trigger a verification requirement rather than receiving the same treatment as routine access. Analysts still review the evidence, resolve ambiguous findings and coordinate the account response with wider investigation of identity attacks.
       > Source: [Entra ID Protection](https://learn.microsoft.com/en-us/entra/id-protection/overview-identity-protection)
 
   - Least privilege {#least-privilege}
-    > Message: Least privilege limits permissions to the task, scope, and duration that are justified.
-    > Fact: Authentication and authorization solve different problems.
-    > Fact: Administrator roles, workload permissions, and content access all need limits.
-    > Fact: AI retrieval does not repair excessive underlying permissions.
-    > Least privilege aligns access with a legitimate task rather than with the mere ability to sign in. Scope and duration matter alongside the type of permission: an identity may need to read one dataset without administering the service, or perform a temporary operational task without retaining permanent elevation.
+    > Message: Least privilege limits both accidental damage and the reach of a compromised identity by matching access to the task.
+    > Fact: Role and resource scope give people and software only the actions and information their work requires.
+    > Fact: Privileged access and Entra PIM reduce the time administrators hold powerful permissions.
+    > Fact: Identity lifecycle and access reviews remove entitlements as responsibilities change.
+    > Fact: Content permissions apply the same principle to oversharing, including information surfaced by AI assistants.
+    > Least privilege means choosing the right actions, resources and duration for an access grant. Authentication establishes who is requesting access; authorization determines what that identity can do. For example, reading a deployment status need not confer permission to change production settings or read customer records.
     >
-    > The principle crosses administrative roles, application identities, and information sharing. An assistant can surface content that a user already has permission to read, making broad content permissions more consequential. Identity reviews, privileged-access controls, and content-access reviews address different parts of the authorization problem; none makes the others unnecessary simply because authentication is strong.
+    > Privileged access controls such as Microsoft Entra Privileged Identity Management (PIM) reduce standing administrative authority, while identity lifecycle processes remove access that a role change makes unnecessary. The same principle applies to software identities and to content permissions. An assistant may make already-accessible documents easier to discover, so reducing excessive permissions at the source directly limits what unrelated information can be surfaced.
     > Source: [Least privilege in the Zero Trust model](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 
     - Privileged access {#privileged-access}
-      > Message: Administrative authority needs bounded elevation and an accountable emergency path.
-      > Fact: Permanent administrative access increases the impact of account compromise.
-      > Fact: Time-bound elevation can include approval and an audit trail.
-      > Fact: Approval quality depends on meaningful scope and duration.
-      > Privileged identities can change security boundaries, production configuration, and recovery arrangements. Their compromise therefore affects more than the resources they routinely administer. Time-bound access reduces standing authority, while approval and audit evidence help explain why a particular administrative task was permitted.
+      > Message: Privileged access controls make powerful administration available when needed rather than leaving it exposed all the time.
+      > Fact: Separate routine work from privileged administration to reduce everyday exposure of powerful permissions.
+      > Fact: Just-in-time elevation limits the scope and duration of administrative access.
+      > Fact: Entra PIM supports activation requirements such as approval, MFA and justification for supported roles.
+      > Fact: Audit trails and tested emergency procedures make elevated access accountable and recoverable.
+      > Privileged identities can change security settings, production systems and recovery arrangements. Limiting how often those permissions are active reduces opportunities for both misuse and accidental damage. Separating routine work from administration also makes the purpose of an elevated session easier to understand.
       >
-      > Microsoft Entra PIM supports eligible-to-active elevation for supported roles, but the role scope and activation requirements remain design choices. A broad or poorly justified approval can still authorize excessive power. Ownership changes and incident procedures also need a usable emergency path, so administrators can recover services without relying on unexamined permanent privileges as the normal operating model.
+      > Just-in-time access activates a defined role for a limited period rather than assigning permanent administrative power. Microsoft Entra Privileged Identity Management (PIM) supports activation requirements and audit history for supported roles. For example, a maintenance task can use an approved, scoped activation. Identity lifecycle processes determine who remains eligible, while emergency procedures preserve essential administration when normal approval paths are unavailable.
       > Source: [Privileged Identity Management and just-in-time access](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure)
 
       - Microsoft Entra PIM {#pim}
-        > Message: PIM separates eligibility for privileged roles from active administrative authority.
-        > Fact: Eligible assignments differ from permanently active assignments.
-        > Fact: Supported Entra and Azure roles can use time-bound activation.
-        > Fact: Activation requirements and review ownership remain configurable decisions.
-        > Microsoft Entra Privileged Identity Management supports just-in-time privileged role activation and access reviews for supported Entra and Azure roles. An eligible assignment allows elevation under the applicable conditions rather than leaving the administrator continuously active. The difference reduces standing authority without removing the need for legitimate operational administration.
+        > Message: Microsoft Entra PIM turns administrative eligibility into controlled, time-limited elevation with a reviewable record.
+        > Fact: Eligible assignments let administrators activate supported roles only when the work requires them.
+        > Fact: Activation policies can require approval, MFA and justification before elevation.
+        > Fact: Time limits reduce standing privilege; notifications and audit history make activations visible.
+        > Fact: Access reviews revisit who should remain eligible for sensitive Entra and Azure roles.
+        > Microsoft Entra Privileged Identity Management (PIM) separates being eligible for a role from actively holding its permissions. An eligible administrator requests activation when needed, under the configured policy, and uses the role for a limited period. This retains operational flexibility while reducing permanently active administrative authority.
         >
-        > Role scope, activation duration, justification, and any approval requirements determine how useful that boundary is. Emergency access and exception ownership remain necessary because enabling PIM is not itself a complete operating model. Reviews examine whether access should remain available; they do not prove that every action taken during an activation was appropriate.
+        > For example, a production maintenance role can require a justification and approval before a time-bound activation. Notifications and audit history help owners review that elevation, while access reviews revisit the underlying entitlement. Role scope and emergency-access arrangements remain part of the design. PIM capabilities and licensing depend on the role provider and scenario.
         > Source: [Privileged Identity Management](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure)
 
     - Identity lifecycle {#identity-lifecycle}
-      > Message: Access must change with responsibilities and end across downstream applications as well as the directory.
-      > Fact: Joiner, mover, and leaver processes cover employees and external users.
-      > Fact: Role changes can leave stale entitlements behind.
-      > Fact: Guests and partners need sponsorship and expiry decisions.
-      > Identity lifecycle management connects business responsibility to the access that remains available over time. Joining creates an initial access need; moving changes that need; leaving ends it. Removing obsolete entitlements during a role change matters as much as creating the new ones, because accumulated access can outlive its original justification.
+      > Message: Identity lifecycle management keeps access useful on arrival, appropriate after a role change and removable at departure.
+      > Fact: Joiner processes establish an owned identity and the access needed for the initial role.
+      > Fact: Mover processes replace obsolete entitlements instead of accumulating permissions across jobs.
+      > Fact: Leaver and guest-expiry processes remove directory and downstream application access.
+      > Fact: Entra ID Governance supports workflows and recurring reviews to keep access aligned with business ownership.
+      > An identity's access needs change over time. Joiner, mover and leaver processes connect those changes to reliable business events, such as a start date, team transfer or end of engagement. The mover stage is especially important: adding the new role without removing the old one gradually expands access beyond current responsibilities.
       >
-      > Microsoft Entra ID Governance supports relevant lifecycle and entitlement processes, while external users introduce sponsorship and expiry requirements. Disabling a primary directory account is not a complete explanation of downstream access removal. Application accounts, memberships, and other entitlements need clear ownership so that departures and responsibility changes do not leave unexamined access behind.
+      > Microsoft Entra ID Governance supports lifecycle workflows, entitlement management and access reviews. External users also need a sponsor and an agreed access period. For example, when a contractor finishes a project, removal should address group membership and connected application accounts as well as the primary directory identity. Reliable ownership and downstream coverage make the lifecycle effective.
       > Source: [Identity governance and access lifecycle](https://learn.microsoft.com/en-us/entra/id-governance/identity-governance-overview)
 
       - Microsoft Entra ID Governance {#id-governance}
-        > Message: Identity governance makes access-retention decisions accountable without replacing content permissions.
-        > Fact: Entitlement management, access reviews, and lifecycle workflows support governance.
-        > Fact: Reviewers need ownership and usable entitlement information.
-        > Fact: Content sharing and application behavior require separate scrutiny.
-        > Microsoft Entra ID Governance supports decisions about who should receive, retain, or lose access as responsibilities change. Entitlement management, recurring access reviews, and lifecycle workflows connect those decisions to an operating process. An accountable business owner and intelligible entitlement information matter because a review is only as useful as the decision it produces.
+        > Message: Microsoft Entra ID Governance makes access a business-owned decision that can be requested, reviewed and retired at scale.
+        > Fact: Entitlement management packages access with request, approval and expiry policies.
+        > Fact: Lifecycle workflows automate tasks around joining, changing responsibilities and leaving.
+        > Fact: Access reviews let accountable owners revisit whether employees and guests still need entitlements.
+        > Fact: Governance records connect approvals and removals to evidence for operational and compliance review.
+        > Microsoft Entra ID Governance coordinates identity and access decisions over time. Entitlement management groups access into packages with policies for how it is requested, approved and retained. Lifecycle workflows automate supported tasks around employment events, while access reviews ask responsible owners to revisit existing assignments.
         >
-        > The scope is not identical to content-access governance or application investigation. Reviewing group or application access does not inspect every document-sharing link, and confirming an entitlement does not establish that an OAuth application behaves safely. Content permissions and application behavior therefore remain separate evidence and remediation concerns.
+        > For example, a partner project can have an access package with an approver and expiry rather than a collection of indefinite grants. Useful reviews require owners who understand the resource and the business need. Content-sharing permissions and application behavior also need their own review: a governance decision about membership complements, rather than replaces, examination of site links or an application's actions.
         > Source: [Entra ID Governance](https://learn.microsoft.com/en-us/entra/id-governance/identity-governance-overview)
 
   - Workload identities {#workload-identities}
-    > Message: Software needs its own identity, minimal permissions, and a credential lifecycle.
-    > Fact: Managed identities and federation can reduce long-lived credentials where supported.
-    > Fact: Key Vault protects secrets and keys that remain necessary.
-    > Fact: Agent-specific governance does not automatically cover every service principal.
-    > A workload identity gives an application or automation process its own authentication and authorization boundary instead of sharing a human account. Supported managed-identity or federation patterns reduce reliance on embedded, long-lived credentials. That change removes a credential-management burden, but the workload still needs an owner and appropriately scoped permissions.
+    > Message: Software needs its own narrowly authorized identity so automation can work without borrowing a person's credentials.
+    > Fact: Workload identities give applications, services and pipelines a distinct authentication and ownership boundary.
+    > Fact: Managed identities and workload identity federation reduce long-lived credentials where supported.
+    > Fact: Least privilege limits software permissions; Key Vault protects credentials that remain necessary.
+    > Fact: Entra Workload ID addresses software identities, while Agent ID adds purpose-built agent identity and governance constructs.
+    > A workload identity represents software rather than an interactive employee. It lets an application or pipeline authenticate under its own identity, with permissions suited to its task. Managed identities and workload identity federation can remove the need to embed long-lived credentials in code or deployment configuration where the resource and platform support them.
     >
-    > Azure Key Vault remains relevant for secrets, keys, or certificates that cannot be eliminated, and access to the vault must itself be authorized. Agents also introduce delegated authority, ownership, and autonomous-action questions beyond ordinary machine authentication. A workload identity is not automatically a governed agent merely because an agent platform can use a related identity framework.
+    > For example, a deployment pipeline should have a named owner and permission to deploy only to its intended environment. Key Vault can protect remaining secrets, keys and certificates, and access to the vault also needs authorization. Agents share machine-identity needs but may use purpose-built Entra Agent ID constructs for ownership and governance; those constructs depend on the platform's integration, not simply the existence of a service principal.
     > Source: [Workload identities and application authentication](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview)
 
     - Microsoft Entra Workload ID {#workload-id}
-      > Message: Microsoft Entra Workload ID addresses software identities separately from interactive workforce access.
-      > Fact: Applications, services, and containers have non-human identity requirements.
-      > Fact: Identity, credential model, and granted permissions are separate decisions.
-      > Fact: Agent ownership and delegated authority add further governance questions.
-      > Microsoft Entra Workload ID concerns applications, services, and containers rather than employees signing in interactively. Supported workload identity patterns can reduce embedded credentials, while credential handling and granted permissions still need independent assessment. A safer authentication mechanism does not make an unnecessarily powerful application appropriately authorized.
+      > Message: Microsoft Entra Workload ID makes application and service access manageable as identities rather than scattered credentials.
+      > Fact: Applications and service principals describe software and its tenant-specific resource access.
+      > Fact: Managed identities remove developer-managed credentials for supported resource access.
+      > Fact: Workload-specific access and risk policies address supported service principals separately from user sign-in.
+      > Fact: Ownership and permission reviews keep software access justified as applications change or retire.
+      > Microsoft Entra Workload ID addresses applications, services and containers that need authentication and authorization. An application object describes the application; a service principal represents it in a particular tenant. A managed identity is a special service principal that removes the need for developers to manage its credentials.
       >
-      > Workforce access assumptions do not automatically apply to software identities or their supported risk policies. Ownership identifies who can explain the workload’s purpose, maintain its credentials, and remove unnecessary access. Agent identity builds on machine identity concepts but adds delegated authority and autonomous-action boundaries; it is not simply another name for every existing application identity.
+      > This model helps separate credential maintenance from resource permissions. A service can use a managed identity yet still need a tightly scoped role and an accountable owner. Supported workload-specific risk and access policies have their own scope rather than inheriting every workforce control. Agent identity builds on machine-identity concepts but adds questions about delegated authority, ownership and autonomous actions.
       > Source: [Workload identities](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview)
 
   - Customers & partners {#external-identities}
-    > Message: Partner collaboration and customer identity are different access journeys, not interchangeable configurations.
-    > Fact: B2B collaboration differs from customer application registration and sign-in.
-    > Fact: Tenant, authentication, and support requirements depend on the journey.
-    > Fact: External access still needs ownership and removal processes.
-    > External identity design begins with the relationship between the organization and the person. A partner collaborating on organizational resources and a customer registering for a public-facing application have different access purposes, tenant arrangements, and lifecycle expectations. Treating them as one generic guest-user pattern can obscure access and support ownership.
+    > Message: External identity design lets partners collaborate and customers use applications without treating both groups as employees.
+    > Fact: Business-to-business (B2B) collaboration gives partners controlled access to organizational resources.
+    > Fact: Customer identity and access management (CIAM) supports registration and sign-in for customer-facing applications.
+    > Fact: Microsoft Entra External ID supports these different journeys with distinct tenant configurations.
+    > Fact: Sponsors, access expiry and recovery processes keep external relationships manageable after onboarding.
+    > Partner collaboration and customer sign-in solve different problems. Business-to-business (B2B) collaboration admits guests to selected organizational resources, often using an identity they already hold. Customer identity and access management (CIAM) supports customer-facing applications with registration, sign-in and customer-account experiences separated from the workforce.
     >
-    > Microsoft Entra External ID provides supported scenarios, but their authentication and lifecycle controls must fit the actual journey. Onboarding alone does not establish continuing need for access. Sponsorship, changes in the relationship, and removal responsibilities remain important after the initial sign-in experience is working, particularly when access reaches business information.
+    > Microsoft Entra External ID supports both scenarios, but their tenant configurations and user journeys differ. For example, a supplier joining a project needs a sponsor and a defined access period, while a retail customer needs a usable registration and account-recovery journey. Ownership, access removal and support requirements should follow the actual relationship.
     > Source: [External ID scenarios and identity boundaries](https://learn.microsoft.com/en-us/entra/external-id/external-identities-overview)
 
     - Microsoft Entra External ID {#external-id}
-      > Message: Microsoft Entra External ID capabilities depend on the external-user scenario and tenant model.
-      > Fact: Partner collaboration and customer identity have different requirements.
-      > Fact: Authentication, branding, lifecycle, and licensing depend on the chosen journey.
-      > Fact: Strong authentication and access removal remain scenario-specific responsibilities.
-      > Microsoft Entra External ID supports external-user scenarios rather than a single interchangeable configuration. Collaboration with partners and identity for customer-facing applications differ in tenant design, registration, and sign-in experience. The relevant capabilities and licensing therefore depend on the intended audience and journey rather than the product name alone.
+      > Message: Microsoft Entra External ID provides appropriate sign-in journeys for business guests and customers while separating their access boundaries.
+      > Fact: B2B collaboration lets guests use their own identities for selected resources in a workforce tenant.
+      > Fact: External tenants separate customer-facing applications and accounts from the employee environment.
+      > Fact: Customer user flows support self-service registration and customized sign-in experiences.
+      > Fact: Lifecycle and authentication policies follow the chosen collaboration or customer scenario.
+      > Microsoft Entra External ID brings together external-user scenarios rather than forcing every outside user into one account pattern. Business-to-business (B2B) collaboration lets partners and guests authenticate with supported existing identities to reach selected resources in a workforce tenant. Customer identity and access management (CIAM) uses an external tenant for customer applications and accounts.
       >
-      > Authentication strength, branding requirements, and lifecycle controls need to be considered together for that scenario. A successful external sign-in does not establish which business information the person should retain access to. Ownership, ongoing review, and removal remain necessary, while capabilities from one external identity model should not be assumed to exist unchanged in another.
+      > For customer applications, user flows define registration steps and supported sign-in methods, while branding can tailor the experience. For partner access, invitations and governance processes can connect collaboration to an owner and an expiry. Authentication, recovery, licensing and lifecycle design need to match the selected tenant configuration and scenario.
       > Source: [External identities](https://learn.microsoft.com/en-us/entra/external-id/external-identities-overview)
 
   - Secure user connectivity {#secure-connectivity}
-    > Message: Identity-aware user access is different from trusting an entire network location.
-    > Fact: Internet and private application destinations need different access paths.
-    > Fact: Application-scoped access differs from broad network reachability.
-    > Fact: User connectivity complements workload-to-workload network protection.
-    > Secure user connectivity ties access to identity and policy instead of assuming that a user on a corporate network is trustworthy. Access to a specific application can be narrower than access to the surrounding network, reducing the reach available through one user journey. The actual enforcement point still needs the relevant traffic and policy context.
+    > Message: Identity-aware connectivity lets users reach the applications they need without making network location a blanket grant of trust.
+    > Fact: Security Service Edge (SSE) brings identity-aware network controls to users working from different locations.
+    > Fact: Entra Internet Access protects the path to internet and SaaS destinations.
+    > Fact: Entra Private Access supports policy-based access to private applications rather than broad network reach.
+    > Fact: Traffic routing and application authorization complete the design alongside user-access policy.
+    > Security Service Edge (SSE) delivers access controls through a cloud service rather than relying only on a corporate network perimeter. Microsoft uses Global Secure Access as the umbrella for Entra Internet Access and Entra Private Access. The former addresses internet and software-as-a-service (SaaS) traffic; the latter addresses private corporate resources.
     >
-    > Microsoft Entra Internet Access and Private Access address different destination types within this approach. Neither should be treated as the whole network security architecture: workload-to-workload traffic can follow paths unrelated to interactive user access. Application connectivity, resource authorization, and network protection remain complementary boundaries rather than one automatic product integration.
+    > For example, a remote employee may need a private business application without needing access to unrelated internal resources. Per-application access helps narrow that reach. The controls apply to traffic acquired by the service, and the application still decides what an authenticated user may do. Workload-to-workload network protection remains a complementary concern.
     > Source: [Global Secure Access architecture and traffic acquisition](https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access)
 
     - Microsoft Entra Internet Access {#entra-internet-access}
-      > Message: Internet Access visibility depends on the traffic acquired and the inspection features enabled.
-      > Fact: Global Secure Access provides an identity-centric web and AI gateway path.
-      > Fact: Shadow AI discovery identifies application use, not every prompt.
-      > Fact: Generative AI Insights adds supported prompt and remote MCP visibility.
-      > Fact: Platform, inspection, licensing, privacy, and feature availability constrain coverage.
-      > Microsoft Entra Internet Access operates on acquired network traffic. Shadow AI discovery identifies application use; prompt inspection and supported remote MCP visibility represent additional levels of observation through Generative AI Insights. Application discovery alone is not evidence that every conversation or agent action has been inspected.
+      > Message: Microsoft Entra Internet Access puts identity-aware web controls on the traffic path and makes unsanctioned AI use easier to investigate.
+      > Fact: A secure web gateway applies identity-aware policies and content filtering to acquired internet traffic.
+      > Fact: Shadow AI discovery identifies AI applications in use and relates usage to users and destinations.
+      > Fact: Generative AI Insights adds supported prompt and remote MCP activity visibility beyond application discovery.
+      > Fact: Traffic acquisition and inspection settings define which users, applications and agent activity are visible.
+      > Microsoft Entra Internet Access is the internet-facing component of Global Secure Access. Its secure web gateway applies web-access policies to traffic routed through the service. Shadow AI discovery uses network traffic and an application catalog to show which AI services users access, helping organizations decide where education or access restrictions are needed.
       >
-      > Coverage depends on forwarded traffic, configured inspection, supported platforms, and feature availability. Privacy and licensing constraints also affect usable visibility. AI access governance still needs identity and data controls for paths that do not traverse the gateway. This is not endpoint detection, and supported agent discovery does not imply that every agent, local tool, or alternative execution path is visible or governed.
+      > Generative AI Insights, currently in preview, adds event-level visibility into supported prompts and remote Model Context Protocol (MCP) traffic. Prompt and MCP content extraction normally requires Transport Layer Security (TLS) inspection; the configured Copilot Studio integration logs MCP without that TLS-inspection setup. Local MCP traffic is outside this network view. Agent discovery is a separate preview capability with platform prerequisites. This is network visibility and control, not endpoint detection.
       > Source: [Microsoft Entra product family](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra)
       > Source: [Global Secure Access Shadow AI discovery](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-shadow-ai-discovery)
       > Source: [Generative AI Insights (preview)](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-generative-ai-insights)
 
     - Microsoft Entra Private Access {#private-access}
-      > Message: Private Access applies identity-aware connectivity to supported private resources, not every VPN use case.
-      > Fact: Private application access depends on the application and user journey.
-      > Fact: Reachability and client prerequisites affect deployment suitability.
-      > Fact: Private Access is distinct from a service private endpoint through Private Link.
-      > Microsoft Entra Private Access supports identity-aware connectivity to private applications and resources. Its value depends on the actual access journey, including which resource must be reachable and which client requirements apply. Narrowing a user’s connection to the required application differs from granting broad network access.
+      > Message: Microsoft Entra Private Access connects users to private applications with identity-based policy and more granular reach than broad network access.
+      > Fact: Zero Trust network access (ZTNA) brings private corporate resources into an identity-aware access model.
+      > Fact: Per-application access and Conditional Access tailor connectivity to the user and resource.
+      > Fact: Global Secure Access traffic routing connects remote users to supported private environments.
+      > Fact: Application reachability, client requirements and application authorization shape the design.
+      > Microsoft Entra Private Access is the private-resource component of Global Secure Access. It provides Zero Trust network access (ZTNA), using identity-based policy to connect users to private applications across hybrid and multicloud environments. Per-application access allows a more focused connection than granting broad reach to an internal network.
       >
-      > This is not a guarantee of a drop-in replacement for every VPN scenario. Application behavior, connectivity dependencies, and deployment prerequisites remain relevant to suitability. It is also different from Azure Private Link: giving a managed service a private endpoint is not the same mechanism as governing a user’s identity-aware access to a private application.
+      > For example, a remote user may need one internal business application while other private resources remain outside their access scope. Deployment still depends on the application's reachability and client requirements, and application permissions govern actions after connection. Azure Private Link solves a different problem: providing private endpoints for supported services rather than managing user-to-application access.
       > Source: [Microsoft Entra product family](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra)
+      > Source: [Global Secure Access and private application access](https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access)
 
 - Data protection {#data-protection}
-  > Message: Data protection combines sensitivity, access, movement, and lifecycle controls before and after AI adoption.
-  > Fact: Discovery and classification identify information that needs protection.
-  > Fact: Permissions, DLP, and encryption address different exposure mechanisms.
-  > Fact: Retention decisions and data posture complete the lifecycle view.
-  > Data protection connects what information means to how it may be accessed, used, moved, and retained. Classification identifies sensitivity; permission controls limit who can reach content; DLP addresses inappropriate handling; and encryption protects confidentiality under specific key and authorization assumptions. These are complementary mechanisms rather than interchangeable labels for the same control.
+  > Message: Data protection keeps valuable information usable by the right people while reducing exposure, leakage and unnecessary retention.
+  > Fact: Discovery, classification and sensitivity labels identify what matters and how it should be handled.
+  > Fact: Least-privilege content access and data loss prevention (DLP) limit who can reach information and where it can move.
+  > Fact: Data posture and insider-risk analysis prioritize exposure and potentially harmful use.
+  > Fact: Retention, cleanup and encryption reduce accumulated exposure while preserving required information and controlled access.
+  > Data protection begins with understanding information: where it is, why it is sensitive and who owns its handling rules. Classification and sensitivity labels make those decisions recognizable. Content permissions control who can reach information, while data loss prevention (DLP) evaluates actions such as sharing or copying it to an inappropriate destination.
   >
-  > Retention and cleanup determine how long information should remain, while data posture helps prioritize exposure. AI can make existing information easier to discover, increasing the importance of these foundations without replacing them. Ownership is necessary across the lifecycle because a sensitive document can remain exposed even when one protection mechanism is configured correctly.
+  > Data posture combines sensitivity, access and use to prioritize risk; insider-risk analysis examines potentially harmful use of legitimate access with privacy safeguards. Retention and cleanup reduce unnecessary information, while encryption protects confidentiality under controlled keys and authorization. These layers also support AI readiness because assistants can make existing access and stale information more consequential.
   > Source: [Microsoft Purview overview](https://learn.microsoft.com/en-us/purview/purview)
 
   - Discover & classify {#classification}
-    > Message: Classification connects information sensitivity to meaningful handling rules, not automatic universal protection.
-    > Fact: Clear definitions and owners matter alongside automated discovery.
-    > Fact: Sensitivity labels express an information-handling scheme.
-    > Fact: DLP can use supported classification conditions to audit, warn, or restrict.
-    > Discovery identifies information that may need protection, while classification relates its meaning and business consequences to handling rules. A usable scheme gives owners and users consistent definitions rather than relying solely on automatic detection. A classification name on an item does not itself configure every access, sharing, or encryption control.
+    > Message: Discovery and classification turn unknown information into understandable handling decisions.
+    > Fact: Data discovery locates sensitive information so protection reaches the places where it actually resides.
+    > Fact: Sensitive information types and classifiers recognize content using patterns, evidence or examples.
+    > Fact: Sensitivity labels give business sensitivity a consistent, recognizable meaning.
+    > Fact: Classification informs DLP and protection rules, with owners validating the business impact and detection quality.
+    > Discovery identifies the information landscape; classification interprets its sensitivity and business consequences. A useful scheme connects categories such as confidential financial information to understandable handling rules. Sensitive information types can identify patterns with supporting evidence, while trainable classifiers recognize categories through examples.
     >
-    > Microsoft Purview sensitivity labels can express that scheme, and supported DLP conditions can turn sensitivity information into decisions about particular actions. Sensitive information types, labels, and other supported conditions provide different recognition mechanisms. Their usefulness depends on whether the selected conditions identify the information that matters in the relevant location and business context.
+    > Sensitivity labels express these decisions in a form users and supported controls can recognize. For example, a confidential financial forecast may need restricted recipients as well as a visible label. Data loss prevention (DLP) can use supported classification conditions when evaluating sharing actions. Owners define the meaning and validate detections so automation protects the intended information rather than merely attaching names.
     > Source: [Information protection and classification](https://learn.microsoft.com/en-us/purview/information-protection)
 
     - Sensitivity labels {#sensitivity-labels}
-      > Message: A sensitivity label expresses a handling decision; its protection depends on configured and supported settings.
-      > Fact: Labels can be user-applied, default, or automatic where supported.
-      > Fact: Label meaning, publishing scope, encryption, and sharing settings are separate choices.
-      > Fact: A classification name alone does not resolve sensitive-data exposure.
-      > Sensitivity labels make an information-handling decision visible and, where supported and configured, actionable. Their business meaning needs to align with any encryption or sharing behavior attached to them. Publishing scope also matters because a well-defined label cannot guide users or applications that do not receive the relevant policy.
+      > Message: Sensitivity labels turn a shared understanding of confidentiality into visible handling guidance and supported protection.
+      > Fact: Business-defined labels make sensitivity recognizable to users and policy engines.
+      > Fact: User-applied, default and automatic labeling support different ways to classify information.
+      > Fact: Configured encryption and markings can protect supported documents and email as content moves.
+      > Fact: Label scope distinguishes item protection from settings applied to sites, groups and other containers.
+      > Sensitivity labels from Microsoft Purview Information Protection express an organization's classification scheme. A label can identify information as confidential and, when configured, apply markings or encryption to supported content. This helps preserve an understandable handling decision when a document leaves its original storage location.
       >
-      > Microsoft Purview Information Protection provides associated labeling and protection capabilities. User selection, defaults, and supported automation address different application situations rather than guaranteeing identical behavior everywhere. A label without the appropriate protection settings does not repair broad permissions or prevent every sensitive-data flow; access controls and action-specific policies remain separate parts of the design.
+      > For example, a confidential project document may be labeled and encrypted for selected recipients. Labels can be applied by users or through supported default and automatic mechanisms. Item labels and container labels have different effects: settings for a site or group do not mean every contained document receives the same item protection. Label definitions, publication and sharing expectations need to align with the intended collaboration.
       > Source: [What sensitivity labels do and where they apply](https://learn.microsoft.com/en-us/purview/sensitivity-labels)
 
       - Microsoft Purview Information Protection {#information-protection}
-        > Message: Purview Information Protection connects discovery and labels to protection in supported applications and services.
-        > Fact: Discovery, classification, and sensitivity labeling support information protection.
-        > Fact: DLP evaluates particular handling actions rather than replacing labels.
-        > Fact: Excessive permissions remain a separate access-governance problem.
-        > Microsoft Purview Information Protection links knowledge of sensitive information to supported labeling and protection experiences. A useful protection boundary follows the actual applications, users, and locations involved in sharing. Product coverage is not equivalent to every file format, application journey, or destination having the same protection behavior.
+        > Message: Microsoft Purview Information Protection connects data recognition to consistent labeling and protection as information is used and shared.
+        > Fact: Sensitive information types and trainable classifiers help recognize the data that needs protection.
+        > Fact: Sensitivity labels express business handling rules across supported applications and services.
+        > Fact: Label-based encryption and markings keep configured protection associated with supported content.
+        > Fact: Shared classification helps DLP evaluate handling actions while permission governance controls access at the source.
+        > Microsoft Purview Information Protection provides capabilities to discover, classify and protect sensitive information. Sensitive information types detect recognizable patterns with corroborating evidence, while trainable classifiers identify categories from examples. Sensitivity labels translate those findings and business decisions into a consistent handling scheme.
         >
-        > Sensitivity labels express handling decisions, DLP evaluates supported data-handling actions, and permission review addresses excessive access. These controls complement one another rather than making any single label a complete protection program. The distinction remains important when an AI assistant consumes source material: changing how information is retrieved does not remove the need for appropriate source permissions and supported protection mechanisms.
+        > For example, a confidential proposal can carry a label and configured encryption when shared through supported applications. The label is one layer: data loss prevention (DLP) evaluates particular handling actions, and content-permission governance addresses who can reach the source. These complementary scopes also matter when an AI assistant consumes the content rather than a person opening it directly.
         > Source: [Purview Information Protection](https://learn.microsoft.com/en-us/purview/information-protection)
 
   - Prevent data leakage {#data-leakage}
-    > Message: Leakage prevention depends on the sensitive content, attempted action, and destination.
-    > Fact: Data in motion creates risks beyond sensitivity at rest.
-    > Fact: Warnings and restrictions need proportionate handling rules.
-    > Fact: Endpoints, browsers, Microsoft 365, and AI paths have different coverage.
-    > Leakage prevention examines what someone or something is attempting to do with information and where that information will go. A sensitive item at rest and an attempted copy to an unauthorized destination are different policy situations. Content recognition alone is insufficient without the relevant action, destination, and enforcement coverage.
+    > Message: Data leakage prevention keeps legitimate work from becoming an inappropriate disclosure of sensitive information.
+    > Fact: Data loss prevention (DLP) evaluates the content, action and destination rather than sensitivity alone.
+    > Fact: Warnings, justified exceptions and blocking provide proportionate responses to risky handling.
+    > Fact: Microsoft Purview DLP implements policies across supported services, devices and data flows.
+    > Fact: Coverage analysis follows information into sharing, copying and AI interactions so protection matches real usage.
+    > Data loss prevention (DLP) asks whether a particular use or movement of information is appropriate. Someone may be entitled to read a document but not send it to an external personal account. Content recognition, the action and the destination together provide the context for that decision.
     >
-    > Microsoft Purview DLP implements supported content- and context-aware policies, while AI introduces prompts, responses, and connectors as additional paths to consider. Education, warnings, justification, and blocking represent different responses where supported; their suitability depends on business impact and confidence in detection. Coverage in one application or endpoint path is not a guarantee of equivalent protection elsewhere.
+    > For example, a policy can warn a user before sharing sensitive records and, for higher-risk actions, restrict the operation where supported. Microsoft Purview DLP provides these controls across supported locations, with available actions varying by location and scenario. AI prompts, responses and connectors introduce additional flows to assess. Clear exception ownership and tuned detections help protect information without unnecessarily interrupting legitimate work.
     > Source: [DLP policies, locations, and enforcement](https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp)
 
     - Microsoft Purview DLP {#dlp}
-      > Message: Purview DLP translates supported content and context into tuned, accountable handling controls.
-      > Fact: Classification conditions and contextual signals drive policy decisions.
-      > Fact: Coverage depends on the location and action being evaluated.
-      > Fact: Policy tuning, exception ownership, and investigation determine operational value.
-      > Microsoft Purview Data Loss Prevention uses supported classification and contextual conditions to detect sensitive-data movement and apply configured controls. The relevant unit of coverage is a location and action, not the product name alone. An endpoint operation, browser interaction, or AI-related flow can have different prerequisites and enforcement options.
+      > Message: Microsoft Purview DLP turns sensitive-content recognition into practical controls over risky sharing and movement.
+      > Fact: Policy conditions combine sensitive information, labels and activity context to recognize risky handling.
+      > Fact: Configured actions can audit, show policy tips or restrict supported activities.
+      > Fact: Policies cover supported Microsoft 365, endpoint and other locations, with actions tailored to each channel.
+      > Fact: Simulation, alert investigation and exception tuning improve protection before and after enforcement.
+      > Microsoft Purview Data Loss Prevention (DLP) implements policies that recognize sensitive information and evaluate how it is being handled. A rule can combine classification and context, then take a supported action such as presenting a policy tip or restricting sharing. For example, an external recipient can make an otherwise routine document-sharing action inappropriate.
       >
-      > Discovery and policy tuning help reveal unintended matches before broad restrictions disrupt legitimate work. Alerts and exceptions also need owners, because detection without investigation or a durable exception process can leave risk unresolved. Effectiveness concerns reduced leakage and manageable disruption, not only the number of matches or the existence of a configured policy.
+      > Policies operate across supported Microsoft 365 services, devices and other locations, but the available conditions and responses differ by channel. AI coverage likewise depends on the application and activity. Simulation and investigation help owners tune detections and exceptions before expanding enforcement. This makes DLP a managed data-handling control rather than simply a list of sensitive keywords.
       > Source: [Purview Data Loss Prevention](https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp)
 
   - Reduce oversharing {#access}
-    > Message: Reducing oversharing requires changing excessive permissions, not relying on AI to conceal them.
-    > Fact: Broad links, stale memberships, and ownerless sites expose information.
-    > Fact: Group and application entitlements can open access to substantial content.
-    > Fact: Identity reviews do not inspect every content-sharing link.
-    > Oversharing is an authorization problem in which legitimate users or applications can reach more information than their tasks require. AI can make already-accessible information easier to find, increasing the consequences of broad permissions without changing their underlying justification. Hiding an item from a discovery experience is not equivalent to removing access.
+    > Message: Reducing oversharing limits unnecessary access at the source, including information an AI assistant can make easier to find.
+    > Fact: Permission reviews identify broad groups, sharing links and stale grants that exceed the business need.
+    > Fact: Content owners validate who should retain access and repair permissions on sensitive material.
+    > Fact: SharePoint Advanced Management supplies content-governance insights and supported access controls.
+    > Fact: Entra ID Governance reviews group and application entitlements alongside content-level sharing decisions.
+    > Oversharing occurs when a legitimate user or application can reach information beyond its task. It can result from broad group membership, long-lived sharing links or access left over from an earlier project. For example, a company-wide group on a sensitive team site exposes information even if nobody has deliberately sent a document outside the organization.
     >
-    > Content governance and identity governance examine different contributing paths. Group membership and application entitlements may expose large bodies of information, while site permissions and sharing links introduce additional scope. Microsoft Entra ID Governance and SharePoint Advanced Management support different parts of this work; an identity access review alone is not a complete scan of content-sharing links.
+    > AI assistants can make such existing access more discoverable, increasing the importance of correcting permissions at the source. SharePoint Advanced Management supports content-level governance, while Entra ID Governance addresses entitlement decisions such as group membership. Content owners need to connect these views so both the grants and the material they expose receive review.
     > Source: [SharePoint Advanced Management and content access governance](https://learn.microsoft.com/en-us/sharepoint/advanced-management)
 
     - SharePoint Advanced Management {#sam}
-      > Message: SharePoint Advanced Management supports content governance, but restricting discovery is not removing access.
-      > Fact: Supported SharePoint and OneDrive scenarios include lifecycle and oversharing controls.
-      > Fact: Content ownership affects both exposure and information quality.
-      > Fact: Restricted content discovery and actual access restrictions address different problems.
-      > SharePoint Advanced Management supports ownership, lifecycle, and oversharing work for supported SharePoint and OneDrive scenarios. Content sprawl is not only a storage concern: stale or ownerless information can remain broadly accessible and can mislead people or assistants that retrieve it. Content governance therefore connects information exposure with ongoing usefulness.
+      > Message: SharePoint Advanced Management helps administrators find risky content exposure and put ownership and access controls around it.
+      > Fact: Data access governance reports highlight broad permissions and sharing patterns for review.
+      > Fact: Site ownership and inactivity policies help reduce ownerless or unnecessary content.
+      > Fact: Restricted access control limits site access to specified groups in addition to existing permissions.
+      > Fact: Restricted content discovery limits surfacing in supported AI experiences, serving a different purpose from changing access.
+      > SharePoint Advanced Management (SAM) provides governance controls for SharePoint and OneDrive. Data access governance reports help administrators identify potentially overshared content, while ownership and inactivity policies connect sites to responsible people and lifecycle decisions. These capabilities help prioritize cleanup before content sprawl undermines governance and answer quality.
       >
-      > Restricted content discovery changes a discovery experience, whereas actual access restrictions address who may reach the content. The distinction matters for Copilot data readiness because less visible content can still have excessive permissions. Owner-led review of sharing, access, and lifecycle provides the accountability that a configured discovery control cannot supply on its own.
+      > Access and discovery controls solve different problems. Restricted access control adds a group-based boundary to site access; users still need underlying permissions. Restricted content discovery limits surfacing in supported Copilot and agent experiences. For example, limiting discovery of a high-risk site can reduce immediate exposure through those experiences while owners review its actual permissions and content lifecycle.
       > Source: [SharePoint Advanced Management](https://learn.microsoft.com/en-us/sharepoint/advanced-management)
 
   - Data posture {#data-posture}
-    > Message: Data posture prioritizes sensitive-data exposure without equating it to infrastructure posture.
-    > Fact: Sensitivity, exposure, use, and business impact jointly shape data risk.
-    > Fact: Purview-centered data insights differ from infrastructure and attack-path context.
-    > Fact: Common priorities do not imply identical coverage or a shared dashboard.
-    > Data posture examines where sensitive information is exposed and how people, applications, or AI use it. It turns discovery into prioritization by considering business consequences alongside visibility and access. A large inventory or a high volume of alerts does not by itself identify the most consequential data risk.
+    > Message: Data posture helps teams fix the exposures that matter most by connecting sensitivity, access and actual use.
+    > Fact: Sensitive-data discovery establishes which information carries the greatest business consequences.
+    > Fact: Access and activity context reveal where important information is exposed or handled in risky ways.
+    > Fact: Data Security Posture Management (DSPM) brings supported insights together to prioritize protection work.
+    > Fact: Data owners, identity teams and cloud owners coordinate remediation across the layers creating the exposure.
+    > Data posture assesses more than whether sensitive information exists. It asks where that information resides, who can reach it, how it is used and which protections apply. For example, an obsolete project site containing confidential plans and a broad access group deserves a different priority from an equally sensitive but tightly controlled repository.
     >
-    > Microsoft DSPM provides supported data-security insights, while cloud posture management contributes infrastructure and attack-path context. These perspectives can inform a common risk decision without having identical coverage or a universally shared dashboard. Coordinated ownership matters when the necessary response spans a data owner, an identity entitlement, and a cloud resource configuration rather than belonging to one tool.
+    > Data Security Posture Management (DSPM) supplies a data-centered view, while cloud security posture management (CSPM) adds resource-configuration and infrastructure context. These perspectives can guide shared priorities without having identical coverage. The resulting fix may combine content cleanup, narrower entitlements and resource changes, with accountable owners confirming how the exposure changed.
     > Source: [Data Security Posture Management and risk insights](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about)
 
     - Microsoft DSPM (preview) {#dspm}
-      > Message: The unified DSPM preview connects supported data-risk insights to investigation and protection, not guaranteed remediation.
-      > Fact: Microsoft DSPM brings data-risk discovery, protection, and investigation into the Purview experience.
-      > Fact: The newer unified experience is preview and differs from classic experiences.
-      > Fact: A dashboard does not prove complete coverage or removal of risky permissions.
-      > Microsoft Data Security Posture Management contributes to data posture by connecting supported discovery and risk information with investigation and protection work. These insights can inform Copilot data readiness and understanding of AI use, but their value depends on which sources and activities are actually represented in the experience.
+      > Message: Microsoft DSPM brings data-risk insights and protection workflows together so teams can focus on the most important exposure.
+      > Fact: A unified data view connects sensitive information with access, activity and protection context.
+      > Fact: Insights from labeling, DLP and Insider Risk Management help prioritize data-security work.
+      > Fact: Security objectives guide supported workflows for oversharing, risky destinations and AI-related exposure.
+      > Fact: Posture metrics help owners follow risk reduction across connected sources and protection policies.
+      > Microsoft Data Security Posture Management (DSPM) combines supported data-security insights in the Purview experience. It centers the analysis on information rather than infrastructure: where sensitive data resides, who can access it, how it is used and how it is protected. Insights from information protection, data loss prevention (DLP) and Insider Risk Management help teams choose where to act.
       >
-      > The newer unified experience is preview and must be distinguished from classic DSPM experiences rather than treated as the same capability set. A risk dashboard is not evidence that every relevant dataset has been examined or that a risky permission has been removed. Protection outcomes still require an accountable response and evidence from the affected control.
+      > Security objectives organize supported workflows, such as reducing sensitive-data oversharing or exposure in AI interactions. For example, a team can prioritize a broadly shared sensitive repository and follow the relevant protection work and metrics. The unified experience is described as preview in the Purview overview and is distinct from classic DSPM experiences. Connected sources and configured collection and policies determine the scope of its insights.
       > Source: [Microsoft Purview solution areas and DSPM status](https://learn.microsoft.com/en-us/purview/purview)
       > Source: [Data Security Posture Management](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about)
 
   - Insider risk {#insider-risk}
-    > Message: Insider-risk investigation requires context, privacy safeguards, and proportionate human judgment.
-    > Fact: Legitimate access can be used harmfully, deliberately or accidentally.
-    > Fact: Unusual behavior is not proof of malicious intent.
-    > Fact: Case access, evidence standards, and escalation need organizational oversight.
-    > Insider risk concerns potentially harmful use of access that may be legitimate in itself. An unusual action can reflect malicious behavior, a mistake, or a valid business circumstance. Signal correlation can help identify activity worth examining, but the interpretation requires context rather than a conclusion about intent from an alert alone.
+    > Message: Insider-risk management reduces harm from legitimate access while protecting people through proportionate, evidence-based review.
+    > Fact: Insider risk includes accidental disclosure as well as deliberate misuse of authorized access.
+    > Fact: Activity patterns and business context help distinguish risky behavior from ordinary work.
+    > Fact: Purview Insider Risk Management supports signal correlation, triage and case investigation.
+    > Fact: Privacy safeguards, restricted case access and human oversight keep the response fair and defensible.
+    > Insider risk concerns harm that can arise through legitimate access, including accidental data disclosure and intentional misuse. For example, a large document download may be normal preparation for a project or part of inappropriate data removal. Its meaning depends on the information involved, surrounding activity and business context.
     >
-    > Microsoft Purview Insider Risk Management supports relevant signal correlation, while audit and investigation processes govern evidence and reviewer permissions. Proportionate controls, privacy safeguards, and human review are therefore central to the operating model. Case visibility and escalation authority need to match the sensitivity of the evidence and the potential consequences for the individual.
+    > Microsoft Purview Insider Risk Management supports correlation and case review, while audit and investigation provide evidence and controlled investigative access. A sound program defines who may review case material, how findings are evaluated and when escalation is justified. Privacy, proportionality and human review are central because unusual behavior alone does not establish a person's intent.
     > Source: [Insider risk signals, policies, and privacy](https://learn.microsoft.com/en-us/purview/insider-risk-management)
 
     - Microsoft Purview Insider Risk Management {#insider-risk-management}
-      > Message: Purview Insider Risk Management correlates supported signals for review, not automatic judgments about people.
-      > Fact: Configured signals help identify possible data leaks and other insider risks.
-      > Fact: Contextual investigation and controlled case access remain necessary.
-      > Fact: DLP event controls and insider-risk correlation serve different purposes.
-      > Microsoft Purview Insider Risk Management uses configured, supported signals to help identify and investigate potential misuse or data leakage. Correlating activity can reveal a pattern worth reviewing, but the pattern still needs a business and operational context. A risk indicator is not an adjudication of a person’s intent.
+      > Message: Microsoft Purview Insider Risk Management turns related activity signals into reviewable cases for potentially harmful insider behavior.
+      > Fact: Configured policies correlate supported signals for risks such as data leaks and intellectual-property theft.
+      > Fact: Alerts and case workflows help analysts triage activity and investigate its context.
+      > Fact: Pseudonymization by default, role-based access and audit logs protect investigative privacy.
+      > Fact: Case review and proportionate escalation complement DLP controls on individual handling events.
+      > Microsoft Purview Insider Risk Management helps identify and investigate potential malicious or inadvertent insider activity. Configured policies select relevant events and risk indicators, and the workflow moves from alerts through contextual review to cases where appropriate. This gives investigators a sequence of activity to assess rather than relying on a single isolated event.
       >
-      > The service complements Purview DLP, which can act on specific data-handling events rather than replacing investigation with a risk score. Controlled case access, contextual review, and defensible escalation connect signals to accountable human decisions. False positives remain a practical concern because legitimate work can resemble risky behavior when the evidence is considered without its surrounding circumstances.
+      > Users are pseudonymized by default, and role-based access controls and audit logs help protect case privacy. For example, reviewers can investigate a pattern of unusual sensitive-file activity before deciding whether escalation is justified. Data loss prevention (DLP) complements this analysis by controlling particular handling actions. Human review remains essential when interpreting intent and consequences.
       > Source: [Microsoft Purview solution areas](https://learn.microsoft.com/en-us/purview/purview)
+      > Source: [Insider risk policies, workflow and privacy](https://learn.microsoft.com/en-us/purview/insider-risk-management)
 
   - Retention & cleanup {#legacy-data}
-    > Message: Retention preserves justified information; cleanup reduces unnecessary exposure; backups serve recovery.
-    > Fact: Keep, archive, and delete decisions require an owner and purpose.
-    > Fact: Stale information can create exposure, cost, and retrieval confusion.
-    > Fact: Compliance retention and incident recovery are different objectives.
-    > Retention and cleanup balance legitimate preservation against the exposure and confusion caused by unnecessary information. A document can remain accessible long after its business value has faded, while obligations may require other information to remain available. Keeping everything indefinitely does not resolve that tension or establish a defensible purpose for retention.
+    > Message: Retention and cleanup keep required information available without letting obsolete data accumulate risk, cost and confusion.
+    > Fact: Retention schedules connect preservation periods to business, legal and regulatory needs.
+    > Fact: Cleanup removes information whose purpose has ended, reducing exposure and misleading search results.
+    > Fact: Purview Data Lifecycle Management applies supported retention and deletion policies.
+    > Fact: Preservation requirements and recovery backups serve different purposes and must be coordinated with disposal.
+    > Retention defines what must be kept and for how long; cleanup addresses what no longer has a justified purpose. Keeping everything indefinitely increases exposure and makes relevant, current information harder to find. For example, obsolete project drafts may confuse future work or AI-generated answers even when the authoritative record is already preserved elsewhere.
     >
-    > Microsoft Purview Data Lifecycle Management implements supported retention decisions, and content lifecycle management also affects retrieval and answer quality. Backups and restore arrangements serve recovery objectives rather than replacing legal retention policy. The ownership and rationale for keeping, archiving, or deleting information therefore remain necessary even when technical retention and backup mechanisms both exist.
+    > Microsoft Purview Data Lifecycle Management supports retention and deletion policies for supported information. Content owners and legal stakeholders establish the rules, including preservation requirements that affect disposal. Backups address recovery after loss or disruption, whereas retention addresses preservation and eventual disposal. The two need coordination so cleanup respects both required evidence and recovery objectives.
     > Source: [Data Lifecycle Management and retention](https://learn.microsoft.com/en-us/purview/data-lifecycle-management)
 
     - Microsoft Purview Data Lifecycle Management {#data-lifecycle}
-      > Message: Purview Data Lifecycle Management implements retention and deletion decisions subject to preservation requirements.
-      > Fact: Retention and deletion apply to supported Microsoft 365 information.
-      > Fact: Records Management adds controls for information declared as records.
-      > Fact: Legal preservation can change when information may be disposed of.
-      > Microsoft Purview Data Lifecycle Management applies retention and deletion policies to supported Microsoft 365 information. These settings implement a prior decision about what information should remain and for how long; they do not supply the business meaning or ownership of the content. Records Management provides additional controls for information declared as records.
+      > Message: Microsoft Purview Data Lifecycle Management turns retention decisions into consistent preservation and disposal across supported Microsoft 365 content.
+      > Fact: Retention policies apply common keep, delete or keep-then-delete rules across supported workloads.
+      > Fact: Retention labels support item-level treatment when particular documents or messages need different handling.
+      > Fact: Mailbox archiving and inactive mailboxes address storage and preservation needs over time.
+      > Fact: Ownership, preservation requirements and Records Management define how high-value or regulated information is handled.
+      > Microsoft Purview Data Lifecycle Management provides tools to keep required content and delete content that is no longer needed. Retention policies can apply common rules across supported Microsoft 365 workloads, while retention labels allow individual items to receive different treatment. For example, a common retention rule can apply to routine correspondence while particular legal documents need a different retention period.
       >
-      > Disposal also intersects legal and investigative requirements. Purview eDiscovery can introduce preservation requirements that affect deletion decisions, so a cleanup target is not a sufficient reason to dispose of information. Accountable ownership, applicable obligations, and business exceptions remain necessary context for supported policies rather than consequences of simply enabling automated retention or deletion.
+      > Mailbox archiving and inactive mailboxes support additional lifecycle needs. Business owners establish the purpose and duration, with eDiscovery preservation requirements considered before disposal. High-value records may need the additional controls of Purview Records Management. These are preservation and disposition decisions, distinct from restoring a service from backup.
       > Source: [Microsoft Purview compliance solutions](https://learn.microsoft.com/en-us/purview/purview)
+      > Source: [Retention policies, labels and lifecycle capabilities](https://learn.microsoft.com/en-us/purview/data-lifecycle-management)
 
   - Encryption & keys {#encryption}
-    > Message: Encryption protects confidentiality only while keys, endpoints, and decryption authority remain controlled.
-    > Fact: Data at rest and in transit need appropriate protection.
-    > Fact: Authorized decryption makes access control as important as encryption.
-    > Fact: Key ownership, rotation, recovery, and compromise response affect availability.
-    > Encryption protects information under assumptions about key control, endpoint security, and authorized decryption. Information can be encrypted and still be exposed to an identity that legitimately holds overly broad access. Protecting stored or transmitted data therefore does not remove the need to decide who may decrypt or use it.
+    > Message: Encryption protects confidentiality, while controlled and recoverable key access keeps that protection useful to the business.
+    > Fact: Encryption at rest and in transit protects stored information and communication paths.
+    > Fact: Key ownership and least privilege determine who can use or administer decryption capabilities.
+    > Fact: Azure Key Vault manages keys, secrets and certificates needed by applications.
+    > Fact: Rotation, recovery and portability planning protect both confidentiality and continued access to essential data.
+    > Encryption makes information readable only through the appropriate decryption capability. At-rest protection addresses stored information, while in-transit protection addresses communication paths. The practical boundary also depends on the endpoints and on who is authorized to obtain plaintext or use the relevant keys.
     >
-    > Azure Key Vault supports key and secret management, while least privilege limits access to those capabilities. Key ownership, rotation, and recovery also influence service continuity: data that cannot be decrypted when needed may be unavailable despite remaining intact. Identity recovery and data portability consequently depend on preserving usable, controlled access to the necessary keys.
+    > Azure Key Vault supports key, secret and certificate management, with access governed separately from the application's business permissions. For example, a restored database remains unusable if the required decryption capability cannot be recovered. Key ownership therefore includes rotation, recovery and compromise response, and portability planning must preserve a controlled way to use information after it moves.
     > Source: [Key Vault secrets, keys, and certificates](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
 
     - Azure Key Vault {#key-vault}
-      > Message: Key Vault protects stored credentials and keys, while applications remain responsible for their later use.
-      > Fact: Secrets, keys, and certificates have distinct lifecycle requirements.
-      > Fact: Access, rotation, deletion protection, and recovery require planning.
-      > Fact: Workload identities can eliminate some stored secrets.
-      > Fact: Exposed credentials may need revocation, not merely relocation.
-      > Azure Key Vault belongs within an application’s credential and key lifecycle rather than replacing that lifecycle. It manages secrets, keys, and certificates, but authorized retrieval is only one part of safe use. Application behavior after retrieval can still expose a value or use it with excessive downstream permissions.
+      > Message: Azure Key Vault centralizes application secrets, keys and certificates so access and lifecycle can be controlled instead of scattered through code.
+      > Fact: Secret management keeps passwords, tokens and connection strings out of application source and configuration copies.
+      > Fact: Key and certificate management gives applications a controlled place to obtain or use cryptographic material.
+      > Fact: Entra authentication and vault authorization restrict which callers can retrieve or use each capability.
+      > Fact: Access logging, rotation and recovery planning make credential use maintainable and resilient.
+      > Azure Key Vault provides managed storage and access for secrets, keys and certificates. Applications can refer to controlled vault items instead of embedding sensitive values in code. Microsoft Entra ID authenticates the caller, while vault authorization determines which operations it may perform; managed identities can reduce the credentials needed to reach the vault itself.
       >
-      > Workload identity patterns can reduce the secrets that need storing, while secret scanning may reveal credentials that should be revoked rather than moved into a vault. Access control, rotation, deletion protection, and recovery remain connected operational concerns. Application recovery must account for key or credential changes rather than assuming secure storage automatically makes every consumer resilient.
+      > For example, an application that still needs a database password can retrieve it from a controlled vault, while ownership processes coordinate rotation with the application's use of that password. Access logging supports review. Soft-delete enables recovery of deleted objects, while purge protection prevents early permanent removal during the retention period. Recovering a vault also requires attention to role assignments and integrations that are not restored with it. A secret discovered in source control needs revocation or replacement: moving the same exposed value into a vault does not undo its disclosure.
       > Source: [End-to-end Azure security](https://learn.microsoft.com/en-us/azure/security/fundamentals/end-to-end)
+      > Source: [Key Vault secrets, keys and certificates](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
+      > Source: [Soft-delete and purge protection](https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview)
 
 - Threat protection {#threat-protection}
-  > Message: Threat protection connects prevention, detection, and response across distinct attack surfaces.
-  > Fact: Devices, email, identities, SaaS, and OT provide different evidence.
-  > Fact: Visibility depends on supported signals and appropriate onboarding.
-  > Fact: Vulnerability and exposure management reduce opportunities for attack.
-  > Fact: Security operations investigates and coordinates response.
-  > Threat protection covers several views of the same incident rather than a single protective boundary. A malicious message, a compromised identity, and suspicious endpoint activity can be related stages, but each requires its own usable evidence. Missing onboarding or unsupported signals leave gaps even when a security product is licensed.
+  > Message: Threat protection limits business damage by stopping attacks early and connecting evidence when attackers cross systems.
+  > Fact: Endpoint, email, and identity protection: detect the entry points and movement of an attack.
+  > Fact: SaaS and OT security: extend visibility to cloud applications and operational devices.
+  > Fact: Vulnerability and exposure management: remove weaknesses and unmanaged access paths before exploitation.
+  > Fact: Security operations: connect related evidence and coordinate containment across affected services.
+  > An attack rarely stays inside one technology boundary. For example, a phishing message might lead to a stolen account and then suspicious activity on a laptop. Email, identity, and endpoint protection each reveal a different stage; connecting those observations helps responders understand the scope and interrupt the attack.
   >
-  > Vulnerability management and external exposure discovery address opportunities before exploitation; they do not replace investigation of active threats. Security operations brings the evidence together and coordinates response. Conceptual relationships between these areas do not establish that every product shares signals or performs automatic containment.
+  > Software as a service (SaaS) applications and operational technology (OT) need attention for different reasons. SaaS holds business data and app permissions, while OT supports physical processes whose safety and availability constrain response. Vulnerability management and external exposure discovery reduce the opportunities an attacker can use. Security operations brings prevention findings and active-threat evidence into an owned investigation and response process, using the signals available from connected systems.
   > Source: [Microsoft Sentinel and Defender XDR](https://learn.microsoft.com/en-us/security/zero-trust/siem-xdr-implement)
 
   - Endpoints {#endpoints}
-    > Message: Device management and endpoint threat response solve complementary problems.
-    > Fact: Endpoint protection covers supported user devices and servers.
-    > Fact: Intune manages device configuration, applications, and compliance.
-    > Fact: Defender for Endpoint supplies threat evidence and response.
-    > Fact: Configured risk and compliance signals can influence access.
-    > An endpoint is both a place where legitimate work happens and a possible attacker foothold. Management establishes configuration and compliance expectations, while threat detection examines evidence of compromise. A managed device is not necessarily monitored for threats, and a detected threat does not by itself establish the device management or access outcome.
+    > Message: Endpoint security keeps devices fit for work and limits the damage when a device is compromised.
+    > Fact: Device management: establish secure settings and maintain the applications people use.
+    > Fact: Endpoint detection and response (EDR): investigate suspicious device behavior and contain attacks.
+    > Fact: Microsoft Intune and Defender for Endpoint: combine management with threat protection.
+    > Fact: Conditional Access: use configured device compliance requirements to protect business applications.
+    > Laptops, phones, and servers can hold valuable data or provide a foothold into business systems. Device management establishes expected settings and application controls. Endpoint detection and response (EDR) examines activity for evidence of compromise and gives responders a way to investigate and contain affected systems.
     >
-    > In supported Defender, Intune, and Entra configurations, device risk can affect compliance and consequently application access. That chain depends on integrations and policies, not merely product presence. Device and server coverage, containment authority, and access enforcement therefore remain separate operational responsibilities.
+    > Microsoft Intune manages supported devices and applications, while Microsoft Defender for Endpoint provides device threat protection. These roles can work together: in a configured Defender, Intune, and Microsoft Entra deployment, device risk can affect compliance, and Conditional Access can require a compliant device for application access. This links a security finding to business access through explicit policies. Device and server coverage and available response actions depend on the platform and deployment.
     > Source: [Endpoint protection and response capabilities](https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint)
     > Source: [Intune compliance signals in Conditional Access](https://learn.microsoft.com/en-us/intune/intune-service/protect/conditional-access)
+    > Source: [Microsoft Intune overview](https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune)
 
     - Microsoft Defender for Endpoint {#mde}
-      > Message: Defender for Endpoint provides device evidence and response, with separately configured integrations.
-      > Fact: Prevention, detection, investigation, and response address endpoint threats.
-      > Fact: Onboarding determines which supported devices produce evidence.
-      > Fact: Device signals can contribute to Defender XDR investigations.
-      > Fact: Cloud-app discovery and access decisions require supported integrations.
-      > Microsoft Defender for Endpoint supplies evidence from the device perspective, helping distinguish a suspicious event from broader endpoint compromise. Investigation and containment depend on the onboarded device estate and the response capabilities available for those systems. Authority to contain a business-critical machine is an operational decision, not a consequence of merely viewing its alert.
+      > Message: Microsoft Defender for Endpoint helps responders stop device-based attacks and understand how a compromise unfolded.
+      > Fact: Threat prevention: reduce common attack opportunities and malicious execution on supported devices.
+      > Fact: Endpoint detection and response (EDR): investigate activity and contain compromised machines.
+      > Fact: Defender XDR: connect device evidence with identity, email, and cloud-app incidents.
+      > Fact: Security integrations: reuse supported device signals for app discovery and risk-informed access.
+      > Device evidence explains what an attacker actually did on a machine: which activity was suspicious and how it relates to other events. Microsoft Defender for Endpoint combines prevention with endpoint detection and response (EDR), giving security teams investigation context and supported response actions to limit an attack.
       >
-      > Supported integrations can contribute device evidence to Defender XDR, cloud-app discovery, and context-aware access designs. Those uses have different configuration and coverage requirements. Device discovery does not establish universal monitoring, and a device-risk signal does not automatically change access without the corresponding policy chain.
+      > Microsoft Defender XDR, an extended detection and response solution, correlates endpoint signals with other security domains. For example, a malicious message and suspicious activity on its recipient's device can become parts of the same investigation. Supported integrations with Defender for Cloud Apps can also support cloud-app discovery, and device risk can participate in configured access designs. Sensor onboarding and platform capabilities determine visibility. Containing a business-critical machine requires an agreed response owner and consideration of service impact.
       > Source: [Defender XDR product integrations](https://learn.microsoft.com/en-us/azure/sentinel/microsoft-365-defender-sentinel-integration)
+      > Source: [Microsoft Defender for Endpoint overview](https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint)
+      > Source: [Defender for Endpoint cloud-app discovery integration](https://learn.microsoft.com/en-us/defender-cloud-apps/mde-integration)
 
     - Microsoft Intune {#intune}
-      > Message: Intune manages devices and applications; threat detection remains a distinct capability.
-      > Fact: Configuration, application protection, and compliance are management functions.
-      > Fact: Device ownership and use influence the management approach.
-      > Fact: Compliance can inform configured context-aware access policies.
-      > Fact: Intune does not replace Defender for Endpoint threat investigation.
-      > Microsoft Intune addresses the management state of supported devices and applications. Configuration and application protection establish expectations for business use, while compliance describes whether a device meets configured requirements. Corporate, personally owned, and shared devices can have different ownership and usage constraints, so a single management assumption may not fit the entire estate.
+      > Message: Microsoft Intune helps people use business apps safely by managing devices and protecting work data.
+      > Fact: Device management (MDM): enroll devices and apply consistent settings and applications.
+      > Fact: Application management (MAM): protect work data inside supported apps, including personal-device scenarios.
+      > Fact: Compliance policies: evaluate whether devices meet the organization's security requirements.
+      > Fact: Microsoft Entra Conditional Access: use compliance signals to govern resource access.
+      > Microsoft Intune is a cloud-based endpoint management service. Mobile device management (MDM) manages an enrolled device, including settings and applications. Mobile application management (MAM) focuses on work applications and their data. These approaches can be combined or used separately where supported, allowing different treatment of corporate, personal, and shared devices.
       >
-      > Compliance can contribute to context-aware access when the relevant integrations and policies are configured. It is not equivalent to proof that a device is free from compromise. Management coverage, threat visibility through complementary endpoint protection, and authorization to a business resource are separate concerns with different enforcement points.
+      > For example, a personal phone may need protection for organizational data in a work app without management of all personal content. Compliance policies evaluate device requirements, and Microsoft Entra Conditional Access can use that state to control access. Defender for Endpoint adds threat evidence to this management picture through supported integration; Intune's central role is configuration, application protection, and compliance rather than endpoint incident investigation.
       > Source: [Microsoft Intune overview](https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune)
+      > Source: [Intune compliance and Conditional Access](https://learn.microsoft.com/en-us/intune/intune-service/protect/conditional-access)
 
   - Email & collaboration {#email-collaboration}
-    > Message: Email protection must connect malicious content with subsequent identity and device activity.
-    > Fact: Messages, links, attachments, and collaboration channels can introduce threats.
-    > Fact: Defender for Office 365 covers supported protection and investigation scenarios.
-    > Fact: Strong authentication limits some downstream credential abuse.
-    > Fact: User reporting and correlated investigation complement technical prevention.
-    > Email and collaboration channels can deliver harmful content or initiate account compromise. The security consequence may continue after the original message through identity misuse or endpoint activity, so message disposition alone is not the whole incident. Supported protection and investigation from Defender for Office 365 form one part of that evidence chain.
+    > Message: Email and collaboration security interrupts attacks delivered through the messages and shared content people trust.
+    > Fact: Phishing and impersonation defenses: reduce attempts to steal credentials or redirect business actions.
+    > Fact: Link and attachment protection: inspect routes from a message to malicious content.
+    > Fact: User reporting and investigation: turn suspicious messages into timely response evidence.
+    > Fact: Defender for Office 365: protect supported Microsoft 365 channels and connect related attack activity.
+    > Attackers use familiar communication channels to persuade people to disclose credentials, open harmful files, or approve fraudulent requests. Email and collaboration security combines controls on messages and shared content with a clear reporting path, so a recipient's suspicion can help protect other users too.
     >
-    > User awareness and reporting complement technical controls by bringing suspicious interactions into investigation. Strong authentication reduces some credential-abuse paths, but does not make malicious collaboration content harmless. Correlating message, identity, and device events helps establish consequences without assuming that every workload or external sharing path has identical coverage.
+    > Microsoft Defender for Office 365 adds protection and investigation capabilities for supported Microsoft 365 workloads. Strong authentication reduces some consequences of credential theft, while investigation connects the original message with subsequent sign-ins or device activity. For example, a reported phishing message may lead responders to examine whether recipients used the link and whether affected accounts need containment.
     > Source: [Defender for Office 365 protection and investigation](https://learn.microsoft.com/en-us/defender-office-365/mdo-about)
 
     - Microsoft Defender for Office 365 {#defender-office}
-      > Message: Defender for Office 365 protection and investigation depend on workload coverage and plan.
-      > Fact: Supported Microsoft 365 collaboration workloads provide the protection scope.
-      > Fact: Email and collaboration evidence can contribute to Defender XDR.
-      > Fact: Advanced investigation and training capabilities depend on the selected plan.
-      > Fact: Removing a message does not establish that compromise has ended.
-      > Microsoft Defender for Office 365 contributes email and collaboration evidence to threat protection and Defender XDR. Coverage follows the supported workload, onboarding, and selected plan rather than an assumption that all collaboration activity is equally protected. Prevention, investigation, and training requirements therefore have different capability and entitlement implications.
+      > Message: Microsoft Defender for Office 365 helps stop message-borne attacks and investigate their impact across Microsoft 365.
+      > Fact: Safe Links and Safe Attachments: add defenses against harmful destinations and files.
+      > Fact: Anti-phishing protection: address impersonation and attempts to manipulate recipients.
+      > Fact: Investigation and response: trace affected messages and users to guide remediation.
+      > Fact: Defender XDR: relate email and collaboration evidence to the wider incident.
+      > Microsoft Defender for Office 365 extends built-in mailbox security with additional protection for supported email and collaboration scenarios. Safe Links and Safe Attachments address malicious links and files, while anti-phishing capabilities help reduce attacks that exploit sender trust and recipient behavior.
       >
-      > An investigation can extend beyond message removal to subsequent identity access and device activity. A delivered message may already have influenced a user or enabled later compromise before remediation occurs. Connecting those events helps establish incident scope, while the actual supported integrations determine which evidence investigators can use.
+      > Investigation matters after delivery as well as before it. Responders need to understand which users were targeted and whether message activity preceded identity or endpoint compromise. Microsoft Defender XDR connects these perspectives. Plan 1 emphasizes added protection; Plan 2 adds capabilities such as advanced investigation, hunting, automation, and phishing simulations. The selected plan and supported workload determine which of these capabilities can be used.
       > Source: [Defender XDR product integrations](https://learn.microsoft.com/en-us/azure/sentinel/microsoft-365-defender-sentinel-integration)
+      > Source: [Defender for Office 365 protection and plan capabilities](https://learn.microsoft.com/en-us/defender-office-365/mdo-about)
 
   - Identity attacks {#identity-attacks}
-    > Message: Preventing risky access and detecting identity compromise address different attack stages.
-    > Fact: Identity attacks can abuse credentials, tokens, or identity infrastructure.
-    > Fact: Defender for Identity supports identity-threat investigation.
-    > Fact: Entra ID Protection evaluates supported user and sign-in risk.
-    > Fact: A detection does not automatically trigger an access policy.
-    > Identity compromise is broader than an incorrect password or a single risky sign-in. Credentials, tokens, and identity infrastructure can be abused to obtain access or retain it after the initial entry. Strong authentication reduces some entry paths, while detection is still needed for activity that occurs after an identity has been compromised.
+    > Message: Identity threat protection limits how attackers turn stolen access into control of business systems.
+    > Fact: Credential and token abuse: recognize attacks that use apparently legitimate access.
+    > Fact: Behavioral detection: investigate unusual authentication, privilege changes, and lateral movement.
+    > Fact: Defender for Identity: use identity-infrastructure evidence to trace attacker activity.
+    > Fact: Entra ID Protection and strong authentication: combine investigation with risk-based access defenses.
+    > A stolen password or token can let an attacker act through a legitimate identity. After entry, the attacker may seek stronger privileges or access to additional systems. Identity threat protection looks at authentication and subsequent behavior to distinguish ordinary administration from suspicious use and to scope the affected accounts.
     >
-    > Defender for Identity and Entra ID Protection contribute different perspectives: infrastructure-based investigation and supported identity-risk evaluation. Correlation can connect them, including in hybrid environments, but does not erase their separate responsibilities. An identity detection does not automatically invoke a sign-in restriction without a supported, configured access-policy relationship.
+    > Microsoft Defender for Identity supplies supported identity-infrastructure detections and investigation context. Microsoft Entra ID Protection evaluates user and sign-in risk for supported scenarios, helping configured access policies require remediation or restrict access. Strong authentication reduces credential-based entry opportunities. These capabilities cover prevention, access decisions, and post-compromise investigation; useful response connects them through the organization's policies and incident workflow.
     > Source: [Defender for Identity signals and detection](https://learn.microsoft.com/en-us/defender-for-identity/what-is)
+    > Source: [Microsoft Entra ID Protection overview](https://learn.microsoft.com/en-us/entra/id-protection/overview-identity-protection)
 
     - Microsoft Defender for Identity {#defender-identity}
-      > Message: Defender for Identity investigates threats through supported identity-infrastructure evidence.
-      > Fact: Sensor placement and configuration determine observable activity.
-      > Fact: Supported identity environments define investigation coverage.
-      > Fact: Identity evidence can contribute to Defender XDR.
-      > Fact: Entra ID Protection supplies complementary identity-risk capabilities.
-      > Microsoft Defender for Identity adds identity-infrastructure evidence to investigations of credential abuse and other identity threats. The evidence available to an analyst depends on sensor placement, configuration, and the supported environment. A hybrid identity estate therefore needs coverage understood at the infrastructure level rather than assumed from the presence of cloud sign-in records.
+      > Message: Microsoft Defender for Identity helps expose attackers who misuse identities to expand their access.
+      > Fact: Behavioral analytics: detect suspicious authentication and identity activity.
+      > Fact: Privilege and lateral-movement context: understand routes toward sensitive accounts and systems.
+      > Fact: Identity investigation: relate affected users, accounts, and activity to guide containment.
+      > Fact: Defender XDR: connect identity evidence with endpoint, email, and other incident signals.
+      > Microsoft Defender for Identity analyzes supported identity signals using behavioral analytics, threat intelligence, and attack patterns. This helps identify suspicious credential use and movement through the identity environment, including attempts to obtain more powerful access. Its value lies in explaining the behavior around an identity, not just recording that a sign-in occurred.
       >
-      > Entra ID Protection focuses on supported identity-risk signals and remediation; it is complementary, not another name for the same service. Defender XDR can provide cross-domain investigation context in supported configurations. Neither conceptual association establishes complete infrastructure visibility or an automatic access restriction for each identity detection.
+      > Investigation context helps responders scope affected identities and relate them to other evidence in Microsoft Defender XDR. Identity posture findings can also highlight weaknesses that enable movement toward privileged accounts. Microsoft Entra ID Protection complements this work with supported identity-risk evaluation and remediation. Sensor deployment, connected sources, and the supported identity environment determine the activities visible to investigators.
       > Source: [Defender XDR product integrations](https://learn.microsoft.com/en-us/azure/sentinel/microsoft-365-defender-sentinel-integration)
+      > Source: [Microsoft Defender for Identity overview](https://learn.microsoft.com/en-us/defender-for-identity/what-is)
+      > Source: [Microsoft Entra ID Protection overview](https://learn.microsoft.com/en-us/entra/id-protection/overview-identity-protection)
 
   - SaaS & OAuth apps {#saas-security}
-    > Message: SaaS security covers both user activity and persistent application permissions.
-    > Fact: Cloud-app discovery and SaaS posture address service use and configuration.
-    > Fact: OAuth consent can create access beyond the original interactive session.
-    > Fact: Application permissions and consent ownership require continuing review.
-    > Fact: Access governance complements investigation of malicious app behavior.
-    > A SaaS application has two relevant access perspectives: what users do through the service and what an application is allowed to do with organizational data. OAuth consent can establish an access path that outlasts the interactive session in which it was granted. Discovery of SaaS use alone does not explain that permission footprint.
+    > Message: SaaS security protects business data by governing both how people use apps and what connected apps can access.
+    > Fact: Cloud-app discovery: identify services in use, including apps outside the approved inventory.
+    > Fact: SaaS posture and activity monitoring: reduce risky settings and investigate suspicious data access.
+    > Fact: OAuth app governance: review permissions that let one application access another service.
+    > Fact: Access lifecycle: remove obsolete entitlements as users, owners, and business needs change.
+    > Software as a service (SaaS) moves business activity and data into applications that users can reach from many locations. Security therefore needs an inventory of actual app use, appropriate service settings, and evidence about suspicious activity. Microsoft Defender for Cloud Apps supplies supported discovery, posture, and threat-protection capabilities.
     >
-    > Defender for Cloud Apps supports discovery and app-security scenarios, while identity governance addresses entitlements that become inappropriate as owners or business needs change. Reviewing unused or excessive permissions and consent ownership complements threat monitoring. Access reviews and lifecycle processes do not replace investigation when application behavior itself appears malicious.
+    > OAuth lets an application access another service using granted permissions. For example, an app authorized to read a user's business files creates an access path in addition to the user's interactive session. Reviewing the app's purpose, permissions, and behavior helps limit unnecessary access. Identity governance complements monitoring with entitlement reviews and lifecycle processes, so access remains appropriate when people or business requirements change.
     > Source: [Cloud Apps discovery, app risk, and SaaS protection](https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps)
 
     - Microsoft Defender for Cloud Apps {#mdca}
-      > Message: Defender for Cloud Apps focuses on SaaS use and application risk, not infrastructure posture.
-      > Fact: Discovery, SaaS posture, app governance, and threat protection have distinct roles.
-      > Fact: Supported cloud-app evidence can contribute to Defender XDR.
-      > Fact: Discovery of an AI service does not imply inspection of every prompt.
-      > Fact: Defender for Cloud has a different infrastructure and workload focus.
-      > Microsoft Defender for Cloud Apps addresses the applications people use and the permissions and activities associated with them. Discovery establishes evidence of service use; posture, governance, and threat investigation address different questions about that use. The supported scenario and available signals determine what can be assessed rather than the product name alone.
+      > Message: Microsoft Defender for Cloud Apps helps teams control SaaS risk by connecting app discovery, configuration, permissions, and activity.
+      > Fact: Cloud discovery: identify app usage and assess services against risk indicators.
+      > Fact: SaaS security posture management (SSPM): improve security settings in supported connected apps.
+      > Fact: App governance: examine OAuth-enabled applications with access to business data.
+      > Fact: Defender XDR: relate suspicious SaaS activity to the broader attack investigation.
+      > Microsoft Defender for Cloud Apps addresses software as a service (SaaS) use and the data held in those services. Cloud discovery helps identify applications in use and assess their risk. SaaS security posture management (SSPM) surfaces configuration recommendations for supported connected apps, translating different app settings into security improvements teams can act on.
       >
-      > Its relationship to AI-use discovery does not mean that discovering an AI service provides visibility into every prompt or data exchange. Supported signals can also inform Defender XDR investigations. Microsoft Defender for Cloud instead focuses on cloud infrastructure and workloads, so the two products should not be treated as interchangeable posture tools.
+      > App governance examines OAuth-enabled applications whose permissions allow access to another service's data. Threat signals can be related to other evidence in Microsoft Defender XDR to investigate compromised users or apps. These capabilities also help discover AI-service use where supported, but service discovery is different from inspecting every prompt. Defender for Cloud Apps focuses on SaaS; Microsoft Defender for Cloud primarily addresses cloud infrastructure and workloads.
       > Source: [Defender for Cloud Apps overview](https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps)
 
   - Vulnerability management {#vulnerability-management}
-    > Message: Vulnerability management ends with verified risk reduction, not a findings list.
-    > Fact: Known weaknesses need asset context and accountable remediation.
-    > Fact: Exposure, reachability, and business impact shape priority.
-    > Fact: Remediation can involve patches, configuration, or application changes.
-    > Fact: Source-code discovery complements deployed-asset assessment.
-    > Vulnerability management turns evidence about weaknesses into an owned remediation process. Severity alone does not establish business urgency: a reachable weakness in a critical workload can be more consequential than an isolated finding. Supported Defender Vulnerability Management and Defender for Cloud assessments contribute asset, workload, and exposure context to that decision.
+    > Message: Vulnerability management reduces attack opportunities by turning weakness findings into prioritized, verified fixes.
+    > Fact: Asset and software inventory: establish which systems and components need assessment.
+    > Fact: Risk-based prioritization: combine weakness severity with exposure, active threats, and business impact.
+    > Fact: Remediation ownership: route patching, configuration, or application changes to the teams able to act.
+    > Fact: Verification: reassess the weakness and service health after the change.
+    > A vulnerability finding identifies a weakness, but its business importance depends on where it exists and how an attacker could reach it. An exposed system supporting a critical service may warrant attention ahead of an isolated, low-impact asset. Inventory and risk context let teams select work that meaningfully reduces attack opportunities.
     >
-    > The process includes assignment, remediation, and verification that the relevant risk has changed. Patching is only one possible response. Source-code analysis investigates a different evidence source and can reveal defects beyond deployed-asset inventory; it does not replace known-vulnerability assessment, operational remediation, or validation of closure.
+    > Microsoft Defender Vulnerability Management supplies supported asset and weakness assessments; Defender for Cloud adds cloud-workload and posture context. Azure Update Manager can implement supported update deployments, while other findings require application or configuration changes. Source-code discovery examines another evidence source and can reveal defects beyond known component vulnerabilities. Each finding needs an owner, a remediation decision, and reassessment of both security and service operation.
     > Source: [Vulnerability assessment and remediation workflows](https://learn.microsoft.com/en-us/defender-vulnerability-management/defender-vulnerability-management)
+    > Source: [Microsoft Defender for Cloud capabilities and plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+    > Source: [Codename MDASH pipeline and preview requirements](https://learn.microsoft.com/en-us/security-exposure-management/ai-code-security-overview)
 
     - Microsoft Defender Vulnerability Management {#defender-vulnerability-management}
-      > Message: Defender Vulnerability Management connects supported asset findings with prioritized remediation.
-      > Fact: Software and configuration assessment depend on supported asset coverage.
-      > Fact: Available capabilities depend on the offering.
-      > Fact: Exposure context complements finding severity.
-      > Fact: Remediation is not limited to operating-system updates.
-      > Microsoft Defender Vulnerability Management supports assessment of software and configuration weaknesses across covered assets. Its findings become more useful when related to exposure and business consequences rather than treated as an undifferentiated patch queue. The selected offering and deployed coverage limit what the assessment can establish about the overall estate.
+      > Message: Microsoft Defender Vulnerability Management helps security and IT teams focus remediation on the weaknesses that create the greatest risk.
+      > Fact: Asset visibility: discover software and configuration weaknesses across supported systems.
+      > Fact: Continuous assessment: track weaknesses as software and device conditions change.
+      > Fact: Threat-informed prioritization: combine vulnerability evidence with threats and business context.
+      > Fact: Remediation workflow: route recommendations to owners and track progress toward risk reduction.
+      > Microsoft Defender Vulnerability Management relates weaknesses to affected assets rather than presenting vulnerabilities without operational context. Software inventory and configuration assessment help teams understand the scope of a finding, while continuing assessment shows how that scope changes as devices and software change.
       >
-      > Azure Update Manager can support remediation of some operating-system findings, but this is not a universal fix path or an assumed integration. Application defects, configuration weaknesses, and accepted risks require different actions and owners. Verification concerns whether the relevant weakness and exposure changed, not simply whether an update job completed.
+      > Prioritization uses threat and business context to focus effort on consequential weaknesses. A team may need to update an application, harden a setting, or deploy an operating-system update. Azure Update Manager can support applicable server-update work; other fixes follow the responsible team's process. Capabilities and assessment coverage depend on the offering and deployed estate, so the inventory and remediation workflow need to reflect the systems actually covered.
       > Source: [Defender Vulnerability Management](https://learn.microsoft.com/en-us/defender-vulnerability-management/defender-vulnerability-management)
 
     - Azure Update Manager {#update-manager}
-      > Message: Azure Update Manager supports update remediation, but successful execution is not risk closure.
-      > Fact: Assessment and deployment cover supported Azure and Arc-enabled servers.
-      > Fact: Maintenance windows constrain operational update scheduling.
-      > Fact: Change control and recovery planning accompany patch deployment.
-      > Fact: Post-update validation establishes outcome beyond job completion.
-      > Azure Update Manager addresses an operational part of vulnerability management: assessment and deployment of supported updates. Azure and Arc-enabled server coverage must match the actual supported estate. An operating-system update can resolve some weaknesses, but application defects, configuration errors, and other exposures may need a different remediation route entirely.
+      > Message: Azure Update Manager helps teams reduce server exposure through coordinated assessment and deployment of updates.
+      > Fact: Update assessment: see missing updates across supported Windows and Linux servers.
+      > Fact: Hybrid management: include Azure machines and servers connected through Azure Arc.
+      > Fact: Maintenance windows: schedule update deployment around service availability requirements.
+      > Fact: Outcome tracking: inspect installation results and validate security and application health.
+      > Azure Update Manager centralizes update assessment and deployment for supported server operating systems in Azure and on Azure Arc-connected machines. Update-compliance views help teams identify missing updates and organize deployment, including estates that span on-premises and other cloud environments.
       >
-      > Maintenance windows coordinate changes with service constraints. Safe-release and incident-runbook principles add change control, recovery expectations, and responsibility for validating the result. A completed update job establishes execution status, not proof that the service is healthy or every relevant weakness has disappeared. Risk closure depends on checking the intended security and operational outcome.
+      > Maintenance windows coordinate installation with service dependencies, restart requirements, and operational ownership. For example, a multi-server service may need a staged change so capacity remains available during patching. Installation results guide follow-up; application checks and reassessment establish whether the intended service and security outcomes were achieved. Updates address applicable software weaknesses, while access-control or application-design problems require other remediation.
       > Source: [Azure Update Manager](https://learn.microsoft.com/en-us/azure/update-manager/overview)
 
   - Internet-facing exposure {#external-exposure}
-    > Message: External exposure discovery tests the asset boundary the organization assumes it owns.
-    > Fact: Internet-visible assets may differ from the internal inventory.
-    > Fact: Unmanaged deployments and unclear ownership create exposure.
-    > Fact: Defender EASM contributes external discovery evidence.
-    > Fact: Business impact and reachability inform remediation priority.
-    > Internet-facing exposure concerns assets and paths observable outside the organization’s assumed boundary. An internal inventory describes expected ownership; external discovery supplies a different perspective that can reveal systems omitted from normal processes. A discovered asset still needs validation and context before it becomes reliable evidence of organizational exposure.
+    > Message: External exposure management uncovers internet-facing assets that may otherwise escape security ownership and remediation.
+    > Fact: Outside-in discovery: identify domains, hosts, and services visible from the internet.
+    > Fact: Ownership validation: connect discovered assets to the teams and suppliers responsible for them.
+    > Fact: Exposure prioritization: focus on reachable weaknesses and consequential business services.
+    > Fact: Defender EASM: maintain an external view alongside internal asset inventories.
+    > An internal inventory can miss an old campaign website, a supplier-hosted service, or infrastructure inherited through an acquisition. Outside-in discovery examines what is visible on the internet, revealing assets beyond the organization's assumed boundary. The first benefit is often finding who owns an exposed service and whether it is still needed.
     >
-    > Defender EASM supports this external view, while exposure prioritization connects findings with ownership and business significance. An unmanaged deployment or an unassigned retirement decision can sustain risk even without a newly reported vulnerability. Discovery, ownership validation, security review, and remediation are related activities rather than interchangeable conclusions from a scan.
+    > Microsoft Defender External Attack Surface Management (EASM) provides an external discovery and inventory approach. Discovered relationships need validation before they become trusted ownership records. Teams can then prioritize weaknesses using exposure and business impact, route remediation, and remove obsolete services. For example, an unmaintained public site may need retirement rather than another cycle of patching.
     > Source: [External attack surface discovery and inventory](https://learn.microsoft.com/en-us/azure/external-attack-surface-management/overview)
 
     - Microsoft Defender EASM {#easm}
-      > Message: Defender EASM discovers external assets; validated ownership turns observations into usable inventory.
-      > Fact: Discovery focuses on internet-facing assets and external exposure.
-      > Fact: Observed assets need validation and an accountable owner.
-      > Fact: Exposure findings support vulnerability and remediation workflows.
-      > Fact: External discovery does not replace application penetration testing.
-      > Microsoft Defender External Attack Surface Management supplies an outside view of assets that may belong to the organization. The result is a set of observations to validate, not an automatic declaration that every discovered system is owned, vulnerable, or compromised. Ownership establishes where findings should enter normal inventory and security processes.
+      > Message: Microsoft Defender EASM gives teams an outside-in view of their internet footprint, including assets they did not know to manage.
+      > Fact: Discovery seeds: start from known organizational assets and follow observed infrastructure connections.
+      > Fact: Dynamic inventory: organize discovered domains, hosts, and related internet assets.
+      > Fact: Attack-surface insights: highlight exposed weaknesses and security-hygiene concerns.
+      > Fact: Asset validation: confirm ownership and route important findings to remediation teams.
+      > Microsoft Defender External Attack Surface Management (EASM) starts from known assets, called discovery seeds, and follows observed connections to discover additional infrastructure. This can reveal externally visible services missing from internal inventories and help teams understand how their internet footprint changes.
       >
-      > Validated assets can then be assessed through vulnerability management and authorized testing. These activities answer different questions: discovery establishes potential exposure, while testing evaluates weaknesses within an agreed scope. External observation alone is neither proof of a successful attack nor a substitute for application penetration testing and accountable remediation.
+      > The inventory and dashboards organize external observations into areas that need investigation. A discovered relationship is an ownership hypothesis to validate, particularly for supplier or shared infrastructure. Once confirmed, an asset can be assigned to its owner and included in vulnerability remediation or retirement decisions. EASM supplies external visibility; detailed application testing examines behavior and weaknesses that this inventory view does not establish.
       > Source: [Defender EASM overview](https://learn.microsoft.com/en-us/azure/external-attack-surface-management/overview)
 
   - OT & IoT {#ot-iot}
-    > Message: OT and IoT protection must respect physical safety and service availability.
-    > Fact: Connected operational devices can affect physical processes.
-    > Fact: Supported visibility differs from office endpoint protection.
-    > Fact: Safety, uptime, and maintenance windows constrain security changes.
-    > Fact: Incident procedures need operational authority and context.
-    > Operational technology and connected devices link digital activity to physical processes and business availability. A response suitable for an office workstation may disrupt production or introduce safety consequences when applied to an operational device. Security coverage therefore depends not only on visibility, but also on what intervention the environment can tolerate.
+    > Message: OT and IoT security protects connected operations without losing sight of physical safety and service continuity.
+    > Fact: Operational visibility: identify connected devices and the communications that support physical processes.
+    > Fact: Risk reduction: constrain unnecessary access and plan changes around equipment and maintenance needs.
+    > Fact: Threat monitoring: investigate unusual behavior in the context of normal operations.
+    > Fact: Defender for IoT and response runbooks: connect security evidence with operationally safe decisions.
+    > Operational technology (OT) controls or monitors physical processes, while Internet of Things (IoT) devices add network-connected sensing and functions. A production controller, building system, or connected appliance may have different lifetimes and management options from an office workstation. Knowing what communicates with it is a foundation for protection.
     >
-    > Defender for IoT supplies supported visibility rather than a universal response model for every connected device. Business-continuity planning and incident runbooks define acceptable actions, maintenance constraints, and operational authority. Discovery and threat findings become actionable only when investigation and response preserve the environment’s safety and uptime requirements.
+    > Security decisions must account for safety, uptime, and maintenance constraints. For example, immediately isolating a controller could interrupt the process it operates, so containment needs an agreed operational procedure. Microsoft Defender for IoT supplies supported discovery and monitoring. Business-continuity plans and incident runbooks connect security investigation with the people authorized to change or stop an operational process.
     > Source: [Defender for IoT capabilities and deployment options](https://learn.microsoft.com/en-us/azure/defender-for-iot/)
+    > Source: [Defender for IoT operational monitoring](https://learn.microsoft.com/en-us/azure/defender-for-iot/organizations/overview)
 
     - Microsoft Defender for IoT {#defender-iot}
-      > Message: Defender for IoT visibility is bounded by deployment model, protocols, and operational constraints.
-      > Fact: Discovery and monitoring cover supported OT and IoT scenarios.
-      > Fact: Deployment choices and protocol support determine available evidence.
-      > Fact: Findings need operational context in security operations.
-      > Fact: Response authority must account for safety and uptime.
-      > Microsoft Defender for IoT supports visibility into particular operational and connected-device environments. Deployment models and supported protocols determine which observations are available; the presence of connected equipment alone does not establish coverage. The relevant evidence must be interpreted in the context of the process the device supports and the impact of changing it.
+      > Message: Microsoft Defender for IoT helps reveal unmanaged operational devices and suspicious communications that endpoint agents may not see.
+      > Fact: Agentless network monitoring: observe supported OT and IoT environments without installing an agent on each device.
+      > Fact: Device and communication discovery: understand equipment identities and operational connections.
+      > Fact: Risk and threat insights: identify weaknesses and unusual behavior using supported protocols and signals.
+      > Fact: Operational response context: bring findings to security teams alongside safety and uptime requirements.
+      > Microsoft Defender for IoT provides specialized visibility for operational technology (OT) and Internet of Things (IoT) environments. Network monitoring can reveal devices and machine-to-machine communications where conventional endpoint agents are unsuitable. The product's device and protocol knowledge helps turn observed traffic into information about the operational estate.
       >
-      > Findings need a path into security operations with an operational owner and appropriate change authority. Discovery is not equivalent to permission for disruptive intervention. Investigation and response procedures must respect safety, uptime, and maintenance constraints so that a security action does not become an avoidable interruption of physical operations.
+      > For OT deployments, network sensors need visibility of relevant traffic; deployment model and protocol support determine the observations available. Findings can be brought into security operations through supported integrations, together with the operational context needed to interpret them. Response procedures must reflect the site's safety requirements, maintenance windows, and authority to interrupt equipment rather than applying a workstation containment process unchanged.
       > Source: [Defender for IoT](https://learn.microsoft.com/en-us/azure/defender-for-iot/)
+      > Source: [Defender for IoT operational monitoring](https://learn.microsoft.com/en-us/azure/defender-for-iot/organizations/overview)
 
 - Cloud & app security {#cloud-app-security}
-  > Message: Cloud and application security connects delivery, configuration, and runtime without conflating them.
-  > Fact: DevSecOps addresses delivery and software supply-chain risk.
-  > Fact: CSPM examines configuration, exposure, and attack paths.
-  > Fact: Workload protection addresses supported runtime threats.
-  > Fact: Network and API controls protect additional boundaries.
-  > Cloud and application security links the system being built to the environment where it runs. A code weakness, a risky deployment configuration, and suspicious runtime behavior require different evidence and remediation. Connecting them to the affected business service provides a coherent risk view without treating development checks and operational protection as the same control.
+  > Message: Cloud and application security reduces risk from the code a team builds to the services it runs.
+  > Fact: DevSecOps: find code, dependency, and secret weaknesses before they reach production.
+  > Fact: Cloud posture (CSPM): identify insecure deployments and prioritize consequential exposure.
+  > Fact: Workload protection (CWPP): detect attacks against running servers, containers, and data services.
+  > Fact: Network and API protection: control reachable paths and protect application entry points.
+  > Cloud applications change through code releases, infrastructure changes, and everyday use. Security needs to follow that lifecycle. Development security operations (DevSecOps) addresses weaknesses in delivery, while cloud security posture management (CSPM) assesses deployed configurations and their exposure. Fixing an issue in its source definition can prevent it from reappearing on the next deployment.
   >
-  > Azure, hybrid, and multicloud coverage needs to match the resources and responsibilities actually in use. Network protection and API protection add traffic and application boundaries to posture and workload controls. Their conceptual relationship does not guarantee shared telemetry, universal onboarding, or protection for every resource in every environment.
+  > Cloud workload protection platform (CWPP) capabilities detect threats against running resources. Network controls constrain connectivity, while API protection combines gateway policies, application authorization, and investigation of suspicious use. Microsoft Defender for Cloud brings development, posture, and workload perspectives together; the resource type, provider, and deployment determine applicable protections. These layers address different ways an application can be attacked.
   > Source: [Defender for Cloud overview](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 
   - Cloud posture (CSPM) {#cloud-posture}
-    > Message: CSPM prioritizes consequential combinations of configuration, identity, exposure, and data.
-    > Fact: Attack paths provide context beyond individual recommendations.
-    > Fact: Sensitive data can increase the consequence of an exposed resource.
-    > Fact: Azure Policy can assess or enforce supported resource settings.
-    > Fact: Finding a recommendation does not mean the resource is remediated.
-    > Cloud security posture management examines how weaknesses combine. A resource’s configuration, reachable paths, identity permissions, and data sensitivity can make the same technical finding more or less consequential. Defender for Cloud supplies supported posture capabilities; exposure prioritization connects those findings to the service and information at risk rather than assigning equal urgency to every recommendation.
+    > Message: CSPM reduces cloud-breach risk by finding security weaknesses and prioritizing the fixes that matter most.
+    > Fact: Continuous assessment: identify insecure configurations as cloud environments change.
+    > Fact: Risk-based prioritization: focus remediation on threats to critical services and data.
+    > Fact: Configuration guardrails: use Azure Policy to assess or enforce resource settings.
+    > Fact: Microsoft solution: Defender for Cloud provides CSPM across Azure, AWS, and Google Cloud.
+    > Cloud resources, permissions, and network access change constantly. A service that was securely deployed can become exposed through later changes. Cloud security posture management (CSPM) continuously assesses the environment for weaknesses, helping organizations reduce exposure before an attacker exploits it.
     >
-    > Azure Policy can assess, deny, or remediate supported settings according to its configured effect and scope. A discovered recommendation is not evidence that such enforcement has happened. Data-posture context also depends on actual connectors and supported signals, not an assumed universal shared dashboard. Remediation still needs ownership and outcome verification.
+    > Assessments produce recommendations: findings about particular weaknesses, with suggested corrective actions. Prioritization helps teams decide where to spend limited remediation effort. For example, an internet-facing vulnerable application whose identity can read a customer database presents a possible route to valuable data. This connected sequence is an attack path. An individual recommendation describes a weakness; attack-path analysis connects weaknesses and access relationships to show how they could lead to a consequential compromise—and where a fix could interrupt that route.
+    >
+    > Azure Policy complements assessment with configuration guardrails. An audit policy can identify resources that depart from an agreed baseline; a deny policy can block resource changes that violate it. Other effects can modify settings or deploy required configuration. The appropriate effect depends on the resource and the organization’s rollout requirements.
+    >
+    > Microsoft Defender for Cloud implements these capabilities across supported Azure, AWS, and Google Cloud resources. Foundational CSPM provides security assessments and recommendations. The paid Defender CSPM plan adds capabilities such as attack-path analysis and risk prioritization.
     > Source: [Foundational CSPM, Defender CSPM, and workload protection](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+    > Source: [Azure Policy evaluation and effects](https://learn.microsoft.com/en-us/azure/governance/policy/overview)
+    > Source: [Foundational CSPM and Defender CSPM capabilities](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management)
 
     - Microsoft Defender for Cloud {#mdc}
-      > Message: Defender for Cloud combines posture, development security, and resource-specific workload protection.
-      > Fact: Foundational CSPM and paid Defender CSPM are distinct within one platform.
-      > Fact: DevOps security adds supported code-to-cloud context.
-      > Fact: Workload protections have separate plans and onboarding requirements.
-      > Fact: Platform enablement does not cover every resource or AI workload.
-      > Microsoft Defender for Cloud is a cloud-native application protection platform connecting posture, development security, and workload protection. Those views relate delivery decisions to deployed exposure and runtime threats. Foundational CSPM and the paid Defender CSPM plan belong to the same platform, but they are not equivalent entitlements or a single all-inclusive enablement choice.
+      > Message: Microsoft Defender for Cloud helps teams reduce exposure and detect attacks across the cloud application lifecycle.
+      > Fact: Cloud posture (CSPM): prioritize insecure configurations, vulnerabilities, and possible attack paths.
+      > Fact: DevOps security: identify weaknesses in code and infrastructure definitions before deployment.
+      > Fact: Workload protection (CWPP): detect threats targeting running servers, containers, storage, and databases.
+      > Fact: Multicloud coverage: support security operations across Azure, AWS, Google Cloud, and hybrid environments.
+      > Cloud application security involves developers, platform teams, and security operations. Each sees a different part of the problem: weaknesses in code, insecure deployed resources, or suspicious activity. Microsoft Defender for Cloud brings these perspectives together, combining development security, cloud security posture management (CSPM), and cloud workload protection platform (CWPP) capabilities. This combination is called a cloud-native application protection platform (CNAPP).
       >
-      > Coverage follows resource type, supported environment, selected plans, and onboarding. Enabling the platform does not activate every server, container, storage, database, or API protection. AI threat detection likewise remains a supported-workload question rather than an assurance that every AI service or agent is protected by a general cloud subscription.
+      > For example, a vulnerable application exposed to the internet needs both preventive work and monitoring for attacks. Development-security findings help engineers address weaknesses in the application or its deployment definitions. Posture assessment helps platform teams identify exposure and prioritize improvements. Runtime protections help security teams detect suspicious activity against the deployed service.
+      >
+      > This explains why Defender for Cloud is broader than CSPM alone. CSPM identifies conditions that make compromise more likely; workload protection detects threats against running resources. Resource-specific offerings include Defender for Servers, Containers, Storage, and Databases. Cloud security alerts can also contribute to investigations in Microsoft Defender XDR.
+      >
+      > Multicloud coverage is useful when an organization needs a common security approach across providers. The available protections depend on the cloud, resource type, and selected capabilities. Foundational CSPM provides free assessment capabilities; the paid Defender CSPM plan adds advanced posture capabilities, while workload protection uses separately selected plans. These distinctions guide deployment and purchasing decisions.
       > Source: [Defender for Cloud capabilities and plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+      > Source: [Defender for Cloud DevOps security](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-devops-introduction)
+      > Source: [Foundational CSPM and Defender CSPM capabilities](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-cloud-security-posture-management)
 
   - Workload protection {#workload-protection}
-    > Message: Runtime protection follows each workload’s resource type, deployment, and enabled plan.
-    > Fact: Running-service threats differ from configuration-posture findings.
-    > Fact: Servers, containers, storage, and databases have distinct protections.
-    > Fact: Supported deployment models and onboarding determine coverage.
-    > Fact: One plan does not license or enable every workload protection.
-    > Workload protection addresses threats against running services rather than only the settings used to deploy them. A resource can have a posture finding without an active attack, or experience suspicious behavior despite meeting configuration expectations. Runtime evidence and configuration evidence are therefore complementary inputs to investigation and remediation, not interchangeable assurance.
+    > Message: Workload protection detects attacks against running services so teams can act before a compromise spreads.
+    > Fact: Cloud workload protection (CWPP): monitor threats to deployed resources alongside posture assessment.
+    > Fact: Servers and containers: investigate operating-system and application-runtime activity.
+    > Fact: Storage and databases: detect suspicious use of the services holding business data.
+    > Fact: Defender for Cloud: select resource-specific protections and route alerts into response.
+    > Cloud workload protection platform (CWPP) describes a category of capabilities for protecting running workloads, not a separately named Microsoft product. Posture assessment identifies conditions that make compromise more likely; runtime protection looks for evidence of threats against deployed services. Both are useful for a vulnerable application that is already exposed.
     >
-    > Defender for Cloud spans both areas through resource-specific protections, including servers, containers, storage, and databases. Coverage depends on the actual deployment and enabled plan. Protecting one resource type does not establish licensing or onboarding for another, and coverage gaps and response ownership remain operational responsibilities even when the platform is present.
+    > The workload determines the evidence needed. Servers and containers expose operating-system and runtime behavior; storage and database services reveal suspicious data access or service use. Microsoft Defender for Cloud offers resource-specific plans for these areas. Cloud provider, resource type, enabled capabilities, and required components determine coverage. Effective operation connects alerts to investigators and service owners who can contain the threat while considering business impact.
     > Source: [Resource-specific Defender for Cloud protection plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 
     - Microsoft Defender for Servers {#defender-servers}
-      > Message: Defender for Servers combines cloud-resource context with supported server protection.
-      > Fact: Server coverage can include supported Azure, hybrid, and multicloud machines.
-      > Fact: Capabilities depend on the selected Defender for Servers plan.
-      > Fact: Supported plans can integrate Defender for Endpoint capabilities.
-      > Fact: Entitlement, operating-system support, and onboarding determine actual coverage.
-      > A cloud server is also an endpoint: its resource configuration and its operating-system activity provide different security evidence. Microsoft Defender for Servers brings server-focused protection into Defender for Cloud, and supported plan capabilities integrate Defender for Endpoint. This relationship connects cloud-resource context to endpoint investigation without making the two scopes identical.
+      > Message: Microsoft Defender for Servers connects cloud-server context with machine-level protection and investigation.
+      > Fact: Hybrid and multicloud servers: protect supported Windows and Linux machines across deployment environments.
+      > Fact: Defender for Endpoint integration: add endpoint prevention, detection, investigation, and response.
+      > Fact: Vulnerability context: identify server weaknesses and prioritize remediation.
+      > Fact: Plan-based protection: match additional capabilities and deployment components to the server estate.
+      > A cloud server is also a machine on which an attacker can execute code or misuse credentials. Microsoft Defender for Servers brings server protection into Defender for Cloud, combining the cloud-resource perspective with operating-system evidence through Defender for Endpoint integration.
       >
-      > Actual protection depends on plan entitlement, supported systems, onboarding, and deployment settings. Azure, hybrid, or multicloud location alone is not proof of coverage. Existing endpoint onboarding and incident response need to align with the server protection model so that an alert has both a technical investigation path and an accountable operational owner.
+      > Defender for Servers plans include Defender for Endpoint capabilities for supported server operating systems; integration settings and onboarding establish the required sensor and data flow. Vulnerability evidence helps prioritize preventive work, while endpoint detection and response supports investigation of suspicious activity. Additional protections differ by plan. Azure, hybrid, and multicloud deployments need the appropriate connection and configuration, and server coverage should be planned separately from workstation management.
       > Source: [Defender for Cloud workload plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+      > Source: [Defender for Servers and Endpoint integration](https://learn.microsoft.com/en-us/azure/defender-for-cloud/integration-defender-for-endpoint)
 
     - Microsoft Defender for Containers {#defender-containers}
-      > Message: Container security needs separate evidence for images, clusters, and running workloads.
-      > Fact: Defender for Containers spans supported posture, vulnerability, and runtime scenarios.
-      > Fact: Image weaknesses and deployed workloads belong to the same delivery path.
-      > Fact: Registry, cluster, and runtime coverage each need establishment.
-      > Fact: A finding at one stage does not prove coverage at every stage.
-      > Microsoft Defender for Containers relates image and cluster findings to supported runtime protection. An image weakness describes an artifact, cluster posture describes its hosting environment, and runtime evidence concerns what a running workload does. These perspectives connect DevSecOps and workload protection, but they are not interchangeable observations about the same object.
+      > Message: Microsoft Defender for Containers helps teams secure containerized services from vulnerable images to suspicious runtime activity.
+      > Fact: Container inventory and posture: identify supported clusters, workloads, and risky configuration.
+      > Fact: Vulnerability assessment: find weaknesses in container images and supported deployed resources.
+      > Fact: Runtime threat detection: investigate suspicious activity in Kubernetes clusters, nodes, and workloads.
+      > Fact: Development-to-runtime context: route image fixes to engineering and active threats to responders.
+      > Containers connect a build artifact to a running service. A vulnerable package in an image can be deployed repeatedly across workloads, while an insecure cluster setting creates a different path to compromise. Microsoft Defender for Containers combines supported posture, vulnerability, and runtime capabilities to address these connected layers.
       >
-      > Coverage must be understood separately for registries, clusters, and runtime activity in the supported environment. An assessed image does not establish that every cluster or running deployment is monitored. Operational ownership also crosses the delivery path: the team able to rebuild an image may differ from the team responsible for a production cluster and incident response.
+      > Image findings help engineers update and rebuild the artifact, while Kubernetes-aware runtime detections help security teams investigate what is happening after deployment. For example, fixing a vulnerable image and replacing affected workloads addresses the delivery path, while investigating suspicious runtime activity addresses a possible active incident. Registry, cluster, node, and sensor coverage depend on the environment and selected capabilities.
       > Source: [Defender for Cloud workload plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+      > Source: [Defender for Containers capabilities](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction)
 
     - Microsoft Defender for Storage {#defender-storage}
-      > Message: Storage threat detection, optional scanning, and data protection answer different questions.
-      > Fact: Defender for Storage covers supported storage threat scenarios.
-      > Fact: Malware scanning is an optional capability with its own scope.
-      > Fact: Transaction coverage, cost, and data processing affect the design.
-      > Fact: Access control, data posture, and recovery remain separate responsibilities.
-      > Microsoft Defender for Storage supplies supported threat protections for storage workloads. Threat evidence concerns suspicious use of the storage service, while data posture concerns the significance and exposure of the information it holds. Optional malware scanning adds another question about content; it should not be assumed equivalent to all storage threat detection.
+      > Message: Microsoft Defender for Storage helps identify suspicious data access and harmful content in supported Azure storage services.
+      > Fact: Activity monitoring: detect unusual access patterns and potential misuse of storage accounts.
+      > Fact: Sensitive-data threat context: focus investigation on suspicious activity affecting important information.
+      > Fact: Malware scanning: inspect supported stored or uploaded objects for malicious content.
+      > Fact: Response workflow: connect findings to storage owners and configured containment processes.
+      > Storage is both a repository of business information and a place where applications exchange files. Microsoft Defender for Storage analyzes supported storage activity to identify potentially harmful access, including behavior consistent with data theft or misuse. Sensitive-data context helps investigators understand which alerts could have the greatest consequence.
       >
-      > Coverage depends on the supported scenario and operations in scope, with cost and data-processing requirements relevant to the choice. Neither detection nor optional scanning replaces authorization or a recovery design. Storage access, content handling, investigation, and restoration need their own owners and outcomes rather than a single assertion that the storage account is protected.
+      > Malware scanning addresses another problem: malicious content entering or residing in storage and later reaching users or downstream systems. Its scope and configuration should match the file-handling workflow. Scanning capabilities, transaction coverage, cost, and data-processing requirements affect design. Access controls reduce who can reach the data, while backups support recovery; these complement threat detection rather than being replaced by it.
       > Source: [Defender for Cloud workload plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+      > Source: [Defender for Storage capabilities](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction)
 
     - Microsoft Defender for Databases {#defender-databases}
-      > Message: Database threat protection must match the engine and deployment model.
-      > Fact: Defender for Databases is a family of supported protection offerings.
-      > Fact: Engine and deployment determine the applicable coverage.
-      > Fact: Threat findings need database and incident-response ownership.
-      > Fact: Data protection and backups remain necessary alongside detection.
-      > Microsoft Defender for Databases describes supported database protection offerings, not one engine-independent security control. The database engine and deployment model determine which protection is applicable and what the resulting coverage means. A broad inventory label is therefore insufficient to establish that every business-critical database has monitored threat coverage.
+      > Message: Microsoft Defender for Databases adds threat visibility around the data services that business applications depend on.
+      > Fact: Engine-specific protection: select the offering that matches the database and deployment model.
+      > Fact: Threat detection: identify suspicious database activity using supported service signals.
+      > Fact: Investigation context: connect findings with the affected database and business service.
+      > Fact: Coordinated response: involve database owners while retaining access controls and recovery protection.
+      > Microsoft Defender for Databases is a family of protections rather than a single engine-independent control. Different database services have different interfaces and evidence, so the relevant offering and deployment model determine available threat detection and related protections.
       >
-      > Threat detection addresses suspicious activity against supported workloads; it does not replace protection of the stored data or the ability to restore it. Database ownership and security incident ownership need to connect findings with investigation and remediation. Backups and restore remain independent requirements even when runtime threat detection is enabled and producing evidence.
+      > Alerts become useful when investigators know which application depends on the database and who can approve a safe response. For example, an investigation of suspicious access may require both the security team and the database owner to understand legitimate application activity. Data-access controls and backups continue to serve distinct purposes: limiting access and restoring data. Workload threat monitoring adds evidence for investigation and containment around those controls.
       > Source: [Defender for Cloud workload plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 
   - Network protection {#network-protection}
-    > Message: Network protection constrains reachability while remaining a dependency of service availability.
-    > Fact: Ingress, egress, and lateral paths have different control needs.
-    > Fact: Firewall, WAF, DDoS, and private connectivity address different layers.
-    > Fact: Identity-aware user access is distinct from workload network control.
-    > Fact: Misconfigured or unavailable controls can interrupt legitimate service.
-    > Network protection limits which systems can communicate and inspects selected traffic paths. Internet exposure, outbound access, and lateral movement are different questions, so a control on one path does not establish protection of another. Azure Firewall, WAF, DDoS Protection, and Private Link provide different security boundaries rather than interchangeable network shields.
+    > Message: Network protection limits where attacks can travel while preserving the paths legitimate services need.
+    > Fact: Segmentation and Azure Firewall: restrict unnecessary connections between workloads and the internet.
+    > Fact: Private Link: provide private paths to supported services and reduce public exposure.
+    > Fact: Web Application Firewall (WAF): inspect web requests for application attacks.
+    > Fact: DDoS protection and resilient design: preserve availability when traffic becomes abusive.
+    > Network controls reduce attack opportunities by constraining reachability and inspecting selected traffic paths. Segmentation limits movement between systems, Azure Firewall supplies centralized traffic policy, and Private Link creates private endpoints for supported services. These controls answer where traffic may go; authentication and authorization determine what the caller may do.
     >
-    > Identity-aware user connectivity protects another part of the access path. Network controls are also service dependencies: filtering abusive traffic can preserve capacity, but overly restrictive policy or unavailable enforcement can block legitimate use. Failure behavior, operational ownership, and testing of the security path therefore belong to application resiliency as well as security design.
+    > A web application firewall (WAF) inspects HTTP requests, while distributed denial-of-service (DDoS) protection mitigates supported traffic-flooding scenarios. Their roles differ from identity-aware user connectivity and from one another. The security path is also a service dependency: routing, DNS, policy changes, and control availability affect legitimate users. Testing normal traffic and failure behavior helps keep security controls from becoming an avoidable source of disruption.
     > Source: [Azure network security controls and responsibilities](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
+    > Source: [Azure DDoS Protection scope and capabilities](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview)
 
     - Azure Firewall {#azure-firewall}
-      > Message: Azure Firewall enforces centralized network policy only on traffic that traverses it.
-      > Fact: Managed traffic policy provides a network enforcement point.
-      > Fact: Advanced inspection capabilities vary by SKU.
-      > Fact: Routing, policy ownership, and logging determine operational usefulness.
-      > Fact: Allowed or private connections still require application authorization.
-      > Azure Firewall provides a managed policy point for network protection. Its practical coverage follows actual traffic paths: a centrally defined policy cannot inspect a flow that never traverses its enforcement point. Advanced inspection needs also depend on the selected SKU, so centralization alone does not establish that every required inspection capability is available.
+      > Message: Azure Firewall gives teams a managed policy point for controlling traffic to, from, and between cloud workloads.
+      > Fact: Centralized traffic policy: apply network and application rules to traffic routed through the firewall.
+      > Fact: Stateful filtering: evaluate connections as conversations rather than isolated packets.
+      > Fact: Threat protection: use the selected SKU's intelligence and inspection capabilities.
+      > Fact: Operational visibility: use traffic logs to investigate access and tune policy safely.
+      > Azure Firewall is a managed network firewall. It can provide a common policy point for traffic entering or leaving a cloud environment and moving between workloads. Routing is essential: policy controls the traffic that actually traverses the firewall, so the intended inspection paths need to match the network design.
       >
-      > Rule ownership, exceptions, and logging turn traffic policy into an operable control. Private Link changes connectivity, while application authorization determines legitimate resource use; neither is replaced by firewall filtering. An allowed connection is not proof of a trustworthy caller or transaction, and a private connection is not inherently authorized.
+      > Stateful filtering tracks connection context, while capabilities differ across Basic, Standard, and Premium. For example, Standard includes threat-intelligence-based filtering and Premium adds signature-based intrusion detection and prevention. Policy ownership and logging help teams explain allowed or denied connections and adjust rules without disrupting applications. Private endpoints and application authorization remain complementary controls on service reachability and permitted actions.
       > Source: [Azure network security](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
+      > Source: [Azure Firewall capabilities and SKUs](https://learn.microsoft.com/en-us/azure/firewall/overview)
 
     - Azure Web Application Firewall {#waf}
-      > Message: A WAF inspects web requests; it does not establish application authorization or secure code.
-      > Fact: Supported Application Gateway and Front Door deployments provide enforcement paths.
-      > Fact: HTTP inspection targets selected common web-attack patterns.
-      > Fact: Bypass paths and origin access affect actual protection.
-      > Fact: Rule tuning balances detection with legitimate-request availability.
-      > Azure Web Application Firewall inspects supported HTTP traffic for selected attack patterns. Its enforcement depends on requests passing through the relevant Application Gateway or Front Door deployment. Origin access and bypass paths matter because a protected front end does not establish that the same inspection applies to every route into the application.
+      > Message: Azure Web Application Firewall reduces web-attack exposure by inspecting requests before they reach the application.
+      > Fact: HTTP request inspection: identify common attack patterns in web traffic.
+      > Fact: Managed and custom rules: combine maintained protections with application-specific policy.
+      > Fact: Front Door or Application Gateway: place enforcement on the supported request path.
+      > Fact: Policy tuning and origin protection: block attacks while keeping legitimate traffic on the inspected route.
+      > A web application firewall (WAF) evaluates HTTP requests for patterns associated with attacks. Azure WAF can operate on supported Azure Front Door or Application Gateway deployments. Managed rules provide maintained protections, while custom rules express application-specific conditions. Available rule capabilities depend on the service and tier; Front Door Standard supports custom rules, while Premium provides the full WAF capability set.
       >
-      > Request inspection cannot establish whether application behavior or resource authorization is correct. Secure development and API protection remain separate responsibilities. Rule tuning and investigation of false positives also affect service availability: a blocking decision that catches malicious traffic can interrupt legitimate users when the policy does not fit the application.
+      > The WAF needs to be on the path requests use. Restricting direct access to an origin helps prevent traffic from bypassing the inspection point. Rule tuning and false-positive investigation protect legitimate user access as well as security. Secure code and API authorization address application behavior that request-pattern inspection cannot fully decide, such as whether a user may view a particular order.
       > Source: [Azure network security](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
+      > Source: [Azure WAF on Front Door](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview)
 
     - Azure DDoS Protection {#ddos}
-      > Message: Network-layer DDoS mitigation supports continuity but is not universal availability protection.
-      > Fact: Azure DDoS Protection covers supported Azure public IP scenarios.
-      > Fact: Network-layer attacks can exhaust capacity while components remain healthy.
-      > Fact: WAF addresses different application-layer concerns.
-      > Fact: Scope and commercial protections differ from Front Door platform protections.
-      > A service can become unavailable when network capacity is overwhelmed even if its application components remain healthy. Azure DDoS Protection addresses supported network-layer denial-of-service scenarios and contributes to business continuity for covered resources. Coverage follows the public-facing endpoint and service scope, not a general assumption that every application path is protected.
+      > Message: Azure DDoS Protection helps keep public-facing services reachable when attackers flood their network endpoints.
+      > Fact: Network-layer mitigation: address supported layer 3 and layer 4 denial-of-service attacks.
+      > Fact: Traffic monitoring and adaptive tuning: recognize abnormal traffic for protected resources.
+      > Fact: Attack telemetry: provide metrics and alerts to support incident response.
+      > Fact: Layered availability: combine covered public-IP protection with WAF and resilient application design.
+      > A distributed denial-of-service (DDoS) attack attempts to exhaust capacity so legitimate users cannot reach a service. Azure DDoS Protection monitors covered public-IP traffic and applies network-layer mitigation when an attack is detected. This addresses an availability risk that can occur even when the application instances themselves are healthy.
       >
-      > WAF and Front Door platform protections have different scopes, and commercial protections are not interchangeable. DDoS mitigation belongs in a wider design that also considers application-layer attacks, capacity, incident response, and recovery. It does not remove the need for response procedures or prove that the entire business service can remain available under every failure or attack.
+      > The service protects at network layers 3 and 4; web application layer protection needs complementary controls such as a WAF. Network Protection and IP Protection offer different deployment and commercial models, so covered resources and support benefits need to match the design. Attack metrics and alerts support response and continuity decisions. Capacity planning, application resilience, and recovery exercises address additional causes of disruption.
       > Source: [Azure network security](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
+      > Source: [Azure DDoS Protection scope and capabilities](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview)
 
     - Azure Private Link {#private-link}
-      > Message: Private Link changes service reachability, not the legitimacy of the caller or data transfer.
-      > Fact: Private endpoints provide a private path to supported services.
-      > Fact: DNS determines whether intended clients use the expected path.
-      > Fact: Public-access settings and alternate paths require separate decisions.
-      > Fact: Authentication, least privilege, and exfiltration controls remain necessary.
-      > Azure Private Link introduces private endpoints for supported services and changes the network path used to reach them. That path needs appropriate DNS and client reachability. A private endpoint is not, by itself, a conclusion about the service’s public-access settings or every alternate route by which the same data might be reached.
+      > Message: Azure Private Link reduces public exposure by bringing access to supported services onto private network endpoints.
+      > Fact: Private endpoints: reach a specific supported service resource through an address in your virtual network.
+      > Fact: Private service path: carry traffic over the Microsoft backbone rather than a public-internet access path.
+      > Fact: DNS and public-access design: make applications use the intended private route and close unnecessary public paths.
+      > Fact: Identity and authorization: retain least-privilege permissions for callers using the private connection.
+      > Azure Private Link lets a consumer access a supported service through a private endpoint in its virtual network. For example, an application can use a private path to a particular storage account instead of relying on that account's public access path. The endpoint maps to a specific service resource, which helps constrain destination access.
       >
-      > Authentication and authorization still determine whether the caller should use the resource. Least privilege governs the actions and data available through the connection, while exfiltration analysis considers whether a transfer is legitimate. Private addressing narrows a connectivity boundary; it does not automatically make a caller trustworthy or a data movement acceptable.
+      > The design needs appropriate DNS resolution and routing so application names reach the private endpoint. Public-network access settings are a separate service decision and should match the intended exposure. Authentication, authorization, and control of other outbound paths remain important: private connectivity establishes a network route, while least privilege determines which data and operations the caller can use.
       > Source: [Azure network security](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
+      > Source: [Azure Private Link overview](https://learn.microsoft.com/en-us/azure/private-link/private-link-overview)
 
   - DevSecOps {#devsecops}
-    > Message: DevSecOps connects developer checks, delivery posture, and safe remediation of deployed risk.
-    > Fact: Code, dependency, secret, and infrastructure checks inspect different evidence.
-    > Fact: Repository and pipeline posture complement developer-facing findings.
-    > Fact: Defender for Cloud adds supported DevOps and code-to-cloud context.
-    > Fact: Release gates, ownership, staged deployment, and rollback complete the workflow.
-    > DevSecOps makes security decisions part of normal software delivery rather than a final inspection. Code, dependencies, secrets, infrastructure, repositories, and pipelines present different evidence and control points. GitHub security tools provide developer-facing capabilities, while Defender for Cloud adds supported DevOps posture and code-to-cloud context; neither perspective replaces the other.
+    > Message: DevSecOps reduces production risk by making security part of the way teams build, review, and release software.
+    > Fact: Code and dependency checks: find defects and vulnerable components while changes are still easy to fix.
+    > Fact: Secret protection: detect leaked credentials and prevent supported secrets from entering repositories.
+    > Fact: Delivery guardrails: protect repositories and pipelines and make findings part of release decisions.
+    > Fact: Code-to-cloud context: connect development weaknesses to deployed services and remediate through safe releases.
+    > Development security operations (DevSecOps) integrates security with normal engineering work. Code and dependency scanning inspect application logic and third-party components; secret protection addresses credentials; AI-assisted code discovery can investigate additional defects. Repository and pipeline controls protect the delivery process itself, including who can change and release software.
     >
-    > Findings need accountable remediation and explicit release decisions, including how priorities and exceptions are handled. Safe-release practices connect checks and policy gates with staged deployment and rollback. This matters because a security fix can create an operational outage even when it resolves the original defect. Deployment context helps explain the affected service and the team able to fix it.
+    > Findings become useful when an owner can assess and fix them in the development workflow. Microsoft Defender for Cloud adds supported DevOps posture and code-to-cloud context, while GitHub security tools provide developer-facing scanning capabilities. For example, identifying the source definition behind an exposed cloud service lets engineers fix the cause rather than repeatedly repairing deployments. Tests, staged rollout, and rollback planning help a security fix reach production without avoidable disruption.
     > Source: [DevOps security in Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-devops-introduction)
 
     - Code & dependency scanning {#code-scanning}
-      > Message: Code and dependency scanning identify different software risks without proving complete security.
-      > Fact: Code analysis finds supported insecure application patterns.
-      > Fact: Dependency assessment examines third-party components.
-      > Fact: Coverage and false positives constrain interpretation of results.
-      > Fact: Findings need prioritization, engineering ownership, and verified fixes.
-      > Code scanning examines application logic, while dependency assessment examines the third-party components the application consumes. These evidence sources can point to different remediation owners and changes. GitHub Code Security provides supported developer-facing capabilities, but a scanner’s language, pattern, and component coverage limits what a clean result can establish.
+      > Message: Code and dependency scanning helps engineers remove security weaknesses before a release carries them to users.
+      > Fact: Code analysis: find insecure patterns and flows in application logic.
+      > Fact: Dependency assessment: identify known vulnerabilities in third-party components.
+      > Fact: Pull-request feedback: review findings while the change and its owner are still in context.
+      > Fact: GitHub Code Security: bring supported scanning and remediation workflows into software delivery.
+      > Application code and third-party dependencies create different sources of risk. Code analysis examines logic and data flows for potential defects; dependency assessment relates selected component versions to known weaknesses. Combining them gives engineers a view of both the software they write and the software they reuse.
       >
-      > Normal pull-request and delivery workflows provide a place to interpret serious findings and decide how they affect a release. False-positive review and remediation verification remain important because an alert is not automatically a confirmed defect, and its disappearance is not proof of overall security. Scanning complements secure engineering rather than certifying an application as safe.
+      > Pull-request and delivery workflows put findings near the decisions that introduce or fix a weakness. For example, a dependency update can be reviewed for both security improvement and compatibility before release. GitHub Code Security provides supported developer-facing capabilities in the relevant repository offering. Teams still need to evaluate findings, understand scanner coverage, and test changes; business-logic and authorization requirements also need engineering review.
       > Source: [GitHub security products for Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/release-notes/2025/sprint-257-update)
+      > Source: [GitHub Advanced Security products](https://docs.github.com/get-started/learning-about-github/about-github-advanced-security)
 
       - GitHub Code Security {#github-code-security}
-        > Message: GitHub Code Security coverage and entitlement belong to the repository platform in use.
-        > Fact: Supported offerings provide code and dependency security capabilities.
-        > Fact: GitHub repositories and Azure DevOps use their respective offerings.
-        > Fact: Purchase, configuration, and repository onboarding are platform-specific.
-        > Fact: Developer findings complement Defender for Cloud deployment context.
-        > GitHub Code Security supplies developer-facing findings for supported code and dependency security scenarios. The GitHub repository offering and the standalone Azure DevOps offering are purchased and configured in their respective platforms. A shared product name therefore does not establish that enabling coverage in one platform covers repositories in the other.
+        > Message: GitHub Code Security puts code and dependency findings where developers can review and fix them during delivery.
+        > Fact: Code scanning: surface potential security defects in supported repository workflows.
+        > Fact: Dependency security: review vulnerable components and the risk introduced by changes.
+        > Fact: Remediation feedback: connect findings with the code and engineering owner responsible for a fix.
+        > Fact: Platform-specific offering: use the GitHub or Azure DevOps product configured for the repository estate.
+        > GitHub Code Security provides developer-facing security capabilities for application code and dependencies. Findings are useful when they are connected to the change that introduced a problem and the team able to remediate it, allowing security review to take place alongside normal code review and testing.
         >
-        > Repository onboarding, entitlement, review workflow, and remediation ownership determine how findings lead to safer software. Explanation and a reviewed fix belong in the relevant engineering workflow. Defender for Cloud supplies complementary supported deployment and code-to-cloud context; it does not replace developer-facing scanning, and scanning alone does not establish runtime workload protection.
+        > GitHub and Azure DevOps have their own offerings and configuration. Azure DevOps provides standalone Code Security covering code scanning, dependency scanning, and security overview. GitHub's product also supplies its documented code and dependency-security features. Entitlement and workflow setup follow the selected platform. Microsoft Defender for Cloud adds complementary deployment and code-to-cloud context rather than replacing these developer-facing tools.
         > Source: [Code Security and Secret Protection in Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/release-notes/2025/sprint-257-update)
         > Source: [GitHub Advanced Security products](https://docs.github.com/get-started/learning-about-github/about-github-advanced-security)
 
     - Secret scanning {#secret-scanning}
-      > Message: A leaked credential requires revocation or rotation, not merely removal from a file.
-      > Fact: Scanning detects exposed credentials in development workflows.
-      > Fact: Push prevention is limited to supported secret types and scenarios.
-      > Fact: Deleting or relocating a leaked value does not invalidate existing copies.
-      > Fact: Workload identities can remove the need for some long-lived secrets.
-      > Secret scanning addresses credentials that enter unsafe development workflows, with supported prevention helping stop some values from being committed. When exposure occurs, deleting the latest file content does not revoke copies already obtained. The credential needs revocation or rotation and investigation of its use, not merely a repository cleanup.
+      > Message: Secret scanning reduces credential leaks and helps teams close the access paths exposed when a secret escapes.
+      > Fact: Secret detection: identify supported credentials in unsafe repository content.
+      > Fact: Push protection: block supported secret types when changes are pushed through protected workflows.
+      > Fact: Leak response: revoke or rotate the credential and investigate its use.
+      > Fact: Safer authentication: store necessary secrets in Key Vault and replace suitable deployment secrets with workload identity federation.
+      > A secret such as an API key or deployment credential grants access outside the source file that contains it. Scanning finds supported credential patterns, while push protection can interrupt their entry into a repository. GitHub Secret Protection implements supported detection and prevention capabilities in its repository offerings.
       >
-      > Azure Key Vault protects values that remain necessary, but moving the same compromised value there is not remediation. Supported workload identity federation removes the need to store some long-lived credentials at all. That changes the credential-storage problem without removing the need for carefully scoped trust configuration, resource permissions, and least privilege.
+      > If a credential has leaked, removing it from the latest file leaves any copied value usable until revoked or rotated. Response therefore includes invalidating the old credential, investigating its use, and updating dependent applications safely. Azure Key Vault improves handling of secrets that remain necessary. Workload identity federation can remove some long-lived deployment credentials by exchanging trusted workload tokens for access tokens, with narrowly scoped trust and resource permissions.
       > Source: [Secret Protection in Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/release-notes/2025/sprint-257-update)
       > Source: [Replacing credentials with workload identity patterns](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview)
+      > Source: [GitHub Advanced Security products](https://docs.github.com/get-started/learning-about-github/about-github-advanced-security)
+      > Source: [Microsoft Entra workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation)
+      > Source: [GitHub push protection behavior](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection)
 
       - GitHub Secret Protection {#github-secret-protection}
-        > Message: GitHub Secret Protection combines supported detection and push prevention with a response process.
-        > Fact: Secret scanning and push protection depend on the repository offering.
-        > Fact: Supported secret types and repository entitlement limit coverage.
-        > Fact: Alerts and bypasses need review, rotation, and investigation.
-        > Fact: Workload identities can reduce some underlying credential-storage risks.
-        > GitHub Secret Protection implements supported secret detection and push-protection scenarios in the relevant GitHub or Azure DevOps offering. Prevention reduces some unsafe commits, but support for particular secret types and repository entitlement constrain coverage. A successful push is not proof that no sensitive credential exists in the change or elsewhere in the development workflow.
+        > Message: GitHub Secret Protection helps keep credentials out of repositories and makes detected leaks actionable.
+        > Fact: Secret scanning: identify supported credential types in repository content.
+        > Fact: Push protection: interrupt supported secret leaks before they enter the repository.
+        > Fact: Bypass review and ownership: distinguish justified exceptions from unresolved exposure.
+        > Fact: Credential response: route alerts to revocation, rotation, and investigation rather than file cleanup alone.
+        > GitHub Secret Protection combines detection with prevention in supported repository workflows. Secret scanning identifies supported credential patterns, while push protection can stop their introduction. This places feedback close to the developer handling the secret, where the unsafe practice can be corrected early.
         >
-        > An operating process also needs alert ownership, bypass review, credential rotation, and investigation of potential misuse. Detection does not invalidate a leaked value or eliminate the reason it was stored. Workload identities can reduce some long-lived credential-storage risks, while the trust and permissions associated with those identities still require governance.
+        > GitHub and Azure DevOps have their own offerings, configuration, and entitlement. Supported secret types and enabled workflows determine coverage. A useful operating process reviews bypasses, assigns an owner, and invalidates leaked credentials promptly while updating affected applications safely. Workload identities can eliminate some stored deployment credentials, reducing reliance on detection for secrets that no longer need to exist.
         > Source: [Code Security and Secret Protection in Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/release-notes/2025/sprint-257-update)
+        > Source: [GitHub Advanced Security products](https://docs.github.com/get-started/learning-about-github/about-github-advanced-security)
+        > Source: [GitHub push protection behavior](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection)
 
     - AI code discovery {#ai-code-discovery}
-      > Message: AI code discovery complements conventional scanning with findings that still require independent validation.
-      > Fact: Agentic analysis investigates potential source-code weaknesses.
-      > Fact: It complements rather than replaces known-vulnerability management.
-      > Fact: Codename MDASH is a preview implementation with its own scope.
-      > Fact: Validated findings and proposed fixes need engineering ownership.
-      > AI-assisted code discovery investigates potential weaknesses in source code beyond conventional scanner findings. That evidence differs from inventorying known weaknesses in deployed assets, so source analysis and vulnerability management remain complementary processes. A discovery result is a candidate for validation rather than an automatic conclusion that the application is exploitable or its proposed fix is correct.
+      > Message: AI-assisted code discovery helps engineers investigate source-code weaknesses that need more contextual reasoning than a pattern match.
+      > Fact: Agentic analysis: examine code context and related behavior for potential defects.
+      > Fact: Finding validation: assess evidence and confidence before treating a result as actionable.
+      > Fact: Engineering remediation: assign owners, review fixes, and test affected behavior.
+      > Fact: Complementary coverage: use alongside conventional scanning, dependency assessment, and vulnerability management.
+      > AI-assisted code discovery uses agentic analysis to investigate potential defects in source code. The goal is to reason about code context and connections that may be difficult to express as a simple scanner rule. Its evidence is about the application's implementation, distinct from an inventory of known vulnerabilities in deployed software components.
       >
-      > Codename MDASH is one preview implementation with its own supported scope and access conditions. Findings belong in normal DevSecOps remediation with an accountable engineering owner. Independent checks need to establish the defect and whether a proposed change actually addresses it, while normal review and release controls continue to apply.
+      > Codename MDASH is a preview implementation using a multi-model analysis and validation pipeline. Findings still need engineering evaluation, ownership, and testing of proposed fixes. For example, a plausible authorization issue needs review against the intended access rules and regression tests before a change is released. AI-assisted discovery complements existing scanners and the wider remediation lifecycle.
       > Source: [AI code security scope and exposure-management workflow](https://learn.microsoft.com/en-us/security-exposure-management/ai-code-security-overview)
 
       - Codename MDASH (preview) {#mdash}
-        > Message: Codename MDASH is a controlled preview, not a license-enabled universal code scanner.
-        > Fact: Multi-model agentic analysis helps discover and validate source-code vulnerabilities.
-        > Fact: Preview access requires eligibility and approval.
-        > Fact: An eligible Defender license alone does not grant access.
-        > Fact: Supported scope and accountable remediation remain separate requirements.
-        > Codename MDASH contributes multi-model agentic source-code analysis to AI code discovery. Its preview access is controlled by eligibility and approval, so an existing eligible Defender license should not be interpreted as permission to use the service. Preview participation and the code scope it supports remain distinct from general platform entitlement.
+        > Message: Codename MDASH helps security and engineering teams investigate code vulnerabilities through multi-model agentic analysis.
+        > Fact: Contextual analysis: prioritize and examine source code using specialized AI analysis.
+        > Fact: Validation pipeline: refine candidate findings and consolidate duplicates into actionable results.
+        > Fact: Engineering workflow: review findings and proposed fixes in normal code and testing processes.
+        > Fact: Exposure-management results: route findings for organizational tracking and remediation.
+        > Codename MDASH is Microsoft's preview agentic code scanner. Its documented pipeline prepares and prioritizes code, applies specialized multi-model analysis, validates candidate weaknesses, and deduplicates results. These stages aim to provide contextual findings that security and engineering teams can evaluate rather than an unexplained list of matches.
         >
-        > Validated code findings can be prioritized and routed within an exposure-management workflow, with an engineering owner responsible for remediation. That relationship does not establish universal code-scanning availability or automatic correction of every weakness. Evaluation of a finding and its proposed fix still belongs within the relevant validation, review, and release process.
+        > Results can be published to Microsoft Security Exposure Management for tracking and triage. Developer integrations and suggested fixes connect investigation with engineering work, where review and tests establish whether a change addresses the issue safely. Preview use requires an eligible plan providing Defender XDR access, customer eligibility, and Microsoft's approval; the license alone is not access permission. Supported languages and deployment conditions define the appropriate scope.
         > Source: [Codename MDASH documentation (preview)](https://learn.microsoft.com/en-us/security-exposure-management/ai-code-security-overview)
 
   - API protection {#api-protection}
-    > Message: API gateways enforce policy; API threat detection investigates behavior beyond that enforcement decision.
-    > Fact: API inventory identifies exposed interfaces and their consumers.
-    > Fact: API Management enforces supported gateway access and traffic policies.
-    > Fact: Defender for APIs supplies supported posture and threat information.
-    > Fact: In-API authorization and bypass paths require separate protection.
-    > API protection combines an inventory of exposed interfaces with access control, traffic policy, and runtime investigation. Azure API Management enforces supported gateway policies such as authentication, quotas, and request handling on traffic that passes through it. That enforcement describes a policy boundary, not a complete explanation of application behavior.
+    > Message: API protection keeps business interfaces usable by legitimate consumers while limiting unauthorized access and abusive behavior.
+    > Fact: API inventory: identify exposed interfaces, business owners, and expected consumers.
+    > Fact: Authentication and authorization: establish who is calling and which operations and data they may access.
+    > Fact: Gateway policies: validate credentials and apply quotas or rate limits on the request path.
+    > Fact: Runtime detection: investigate suspicious use with service context and accountable response.
+    > An application programming interface (API) exposes business functions and data to other software. Security starts with knowing which interfaces exist, why they are needed, and who owns them. Authentication identifies the caller; authorization decides what that caller may do, including access to particular records or operations inside the application.
     >
-    > Defender for APIs contributes supported posture and threat-detection information to investigation. Neither gateway enforcement nor threat detection establishes protection of paths that bypass the gateway, and neither replaces authorization inside the API. Inventory, known consumers, application ownership, and an incident path help connect suspicious use to a responsible team and an appropriate response.
+    > Azure API Management can enforce gateway policies such as credential checks, quotas, and request handling on traffic that passes through it. Microsoft Defender for APIs adds supported posture and threat information. For example, unusual request behavior is more useful to investigators when they know the expected consumer and affected business service. Origin and bypass paths need their own protection, and application owners and security operations need an agreed response route.
     > Source: [Defender for Cloud posture and resource protections](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
     > Source: [API Management gateway policies and capabilities](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts)
+    > Source: [Defender for APIs capabilities and onboarding scope](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-apis-introduction)
 
     - Microsoft Defender for APIs {#defender-apis}
-      > Message: Defender for APIs adds supported API posture and runtime evidence, not universal request coverage.
-      > Fact: Capabilities contribute to Defender for Cloud investigations.
-      > Fact: Supported API and gateway scenarios determine applicable coverage.
-      > Fact: Onboarding is required for the relevant supported scenario.
-      > Fact: Application ownership and incident routing turn findings into response.
-      > Microsoft Defender for APIs contributes supported API posture and runtime threat information to Defender for Cloud. It complements gateway policies in Azure API Management rather than replacing their enforcement role. The supported API scenario, gateway, and onboarding requirements determine what the available evidence actually covers.
+      > Message: Microsoft Defender for APIs helps teams identify risky API exposure and investigate suspicious runtime use.
+      > Fact: Onboarded API inventory: understand the interfaces covered by the protection plan.
+      > Fact: Posture insights: highlight supported findings such as unused or unauthenticated endpoints.
+      > Fact: Runtime threat detection: use API traffic patterns to identify suspicious behavior.
+      > Fact: Defender for Cloud context: connect API findings to prioritization and incident investigation.
+      > Microsoft Defender for APIs is a Defender for Cloud plan for supported API scenarios. Its documented Azure API Management integration provides inventory and posture information for onboarded APIs, helping identify interfaces that may be unused, exposed, or missing recognized authentication controls.
       >
-      > A gateway integration is not evidence that every API or request is protected, including interfaces outside the supported or onboarded scope. Findings still need an application owner who understands the service and a route into the security incident process. That connection enables investigation and remediation without assuming the detection product itself establishes complete API inventory, authorization, or response responsibility.
+      > Runtime analysis examines supported API traffic for suspicious patterns and generates findings for investigation. This complements gateway enforcement: API Management applies configured request policies, while Defender for APIs adds threat visibility. Coverage follows supported API Management configurations and onboarding. Application owners need to interpret findings in business context and coordinate response; application-level authorization still determines which records or operations each caller may access.
       > Source: [Defender for Cloud workload plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+      > Source: [Defender for APIs capabilities and onboarding scope](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-apis-introduction)
 
 - AI security {#ai}
-  > Message: AI security protects both employee adoption and applications the organization builds.
-  > Fact: Employee AI use and custom agents create different control responsibilities.
-  > Fact: Data, identities, runtime behavior, and reliability require complementary controls.
-  > Fact: Governance connects ownership to evaluations, guardrails, and operational evidence.
-  > Employee-facing AI can expose weaknesses in existing information access, while a custom agent also introduces tools, application permissions, and service dependencies. These are related risks, but a policy for employee sign-in does not define what an autonomous application may do. The security boundary must follow the actual data and action paths.
+  > Message: Useful AI needs trusted information, bounded actions and an accountable operating model.
+  > Fact: Shadow AI discovery and access governance bring unapproved use into a managed adoption path.
+  > Fact: Copilot data readiness reduces oversharing and improves the quality of information AI retrieves.
+  > Fact: Agent identity, evaluations and runtime guardrails constrain applications that can take business actions.
+  > Fact: AI gateways and observability manage shared capacity and reveal failures across the service.
+  > Employee AI adoption and custom agent development expose different risks. Copilot can make existing information easier to find, making permissions and content ownership important. An agent that calls tools also needs an identity, limits on its actions and a defined response when execution fails.
   >
-  > Readiness and shadow-use discovery connect with application design, identity, evaluations, and observability. This lifecycle view explains why model selection alone is insufficient: useful AI depends on accountable ownership, appropriate information access, constrained execution, and a service that can be investigated and recovered.
+  > Shadow AI discovery identifies demand and gaps in oversight; approved alternatives make safe adoption practical. Data readiness addresses what AI can retrieve, while evaluations test behavior and runtime guardrails intervene during execution. Gateway controls and operational traces help keep the resulting service usable and investigable. Together these controls connect business ownership to the actual data and action paths.
   > Source: [Purview data security and compliance for AI](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
 
   - Shadow AI {#shadow-ai}
-    > Message: Shadow AI is a visibility and governance gap, not just prohibited websites.
-    > Fact: Application use, agent activity, and prompt content are different observations.
-    > Fact: Network, endpoint, SaaS, and registry evidence have different blind spots.
-    > Fact: Discovery must connect to ownership and approved access boundaries.
-    > An employee contacting an AI website, a local agent calling a tool, and a registered enterprise agent are not interchangeable inventory records. Destination discovery, agent discovery, payload inspection, and governance are separate capabilities, giving each observation a clear meaning. Blocking a website does not resolve every unmanaged agent or data flow.
+    > Message: Shadow AI governance turns hidden demand into approved, accountable ways of working.
+    > Fact: AI-use and shadow-agent discovery reveal which services and agents people rely on.
+    > Fact: Traffic and prompt inspection adds supported content and tool-call context to destination inventories.
+    > Fact: Agent inventory and access governance connect observed activity to owners, permissions and approved services.
+    > Fact: Traffic containment limits reachable destinations while approved alternatives meet legitimate work needs.
+    > Shadow AI includes unapproved applications and agents, not only visits to public chat websites. A service destination, an agent process and a prompt payload answer different questions. Network, endpoint and service records are complementary evidence for understanding who uses AI, where information goes and which activity needs investigation.
     >
-    > A useful inventory reconciles complementary signals with approved services and accountable owners. Discovery can identify a gap for investigation, but neither an absent registry record nor an absent network observation proves the full state of AI use. Coverage depends on which devices, services, and integration paths contribute evidence. Approved alternatives should address legitimate work needs, rather than relying solely on prohibitions that leave those needs unresolved.
+    > Discovery becomes useful when it leads to a decision: approve and onboard a service, restrict its access, assign an owner or retire it. Inspection and containment cover their configured paths; agent records establish lifecycle responsibility. Providing an approved alternative addresses the work that caused the unapproved use and makes the governance boundary sustainable.
     > Source: [Network-based Shadow AI discovery and its scope](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-shadow-ai-discovery)
     > Source: [Data security controls for AI](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
 
     - Discover AI use {#discover-ai-use}
-      > Message: An AI usage inventory does not reveal every prompt or individual agent.
-      > Fact: Global Secure Access identifies cataloged AI applications from acquired traffic.
-      > Fact: Supported endpoint integration adds device-side discovery evidence.
-      > Fact: Data-risk insights and payload inspection answer different questions.
-      > Global Secure Access combines acquired network traffic with the Defender for Cloud Apps catalog to identify AI application use. The resulting evidence can show contact with an AI service, but does not establish that its encrypted prompt was inspected or that sensitive information left the organization. Locally running models can also escape a destination-based inventory.
+      > Message: AI-use discovery shows where adoption is happening so risk reviews focus on real activity.
+      > Fact: Cloud-app discovery identifies AI services and their usage for application risk assessment.
+      > Fact: Endpoint signals extend discovery to supported onboarded devices, including remote workers.
+      > Fact: Global Secure Access matches acquired traffic to the Cloud Apps catalog to reveal AI destinations.
+      > Fact: Data-security insights add exposure context so popular services and risky data flows can be prioritized differently.
+      > An application inventory provides a starting point for approving AI services and understanding demand. Defender for Cloud Apps supplies discovery and application risk context; its supported Defender for Endpoint integration contributes device-side signals. Global Secure Access uses traffic it acquires and the Cloud Apps catalog to identify AI application use.
       >
-      > Remote devices may not traverse a corporate proxy. Supported Defender for Endpoint integration can contribute device-side signals when onboarding and configuration are in place. Application discovery and data-security insights therefore complement one another without sharing identical coverage: usage, content exposure, and individual-agent identity require different evidence.
+      > Destination discovery answers which service was contacted, not what an individual prompt contained. Data-security insights address the separate question of sensitive information exposure. Combining these observations helps distinguish a widely used service needing an approved adoption path from a specific data-handling risk requiring investigation.
       > Source: [Global Secure Access Shadow AI discovery](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-shadow-ai-discovery)
+      > Source: [Endpoint and Cloud Apps discovery integration](https://learn.microsoft.com/en-us/defender-cloud-apps/mde-integration)
 
     - Traffic & prompt inspection {#ai-traffic-inspection}
-      > Message: Prompt inspection only covers supported exchanges on an acquired traffic path.
-      > Fact: Generative AI Insights is a preview inspection capability.
-      > Fact: Local-only MCP activity is outside this network inspection path.
-      > Fact: Inspection, DLP enforcement, and investigation logging have separate scopes.
-      > Generative AI Insights uses TLS and deep packet inspection for supported prompts and remote MCP exchanges. Traffic acquisition and inspection prerequisites define the observable boundary; local-only MCP activity has no network exchange on that path. The documented Copilot Studio integration can capture supported MCP traffic without separate TLS inspection configuration.
+      > Message: Inspecting supported AI exchanges reveals what data and tool operations actually cross the network.
+      > Fact: Generative AI Insights (preview) records supported prompt and remote MCP exchanges, beyond application destinations.
+      > Fact: TLS inspection exposes encrypted prompt content; protocol inspection identifies remote Model Context Protocol operations.
+      > Fact: Transaction and identity context connect an exchange to its user, destination and related network activity.
+      > Fact: SIEM export supports investigation, while separate DLP policies govern supported sensitive-data actions.
+      > Generative AI Insights in Global Secure Access captures supported prompt requests and remote Model Context Protocol (MCP) traffic on acquired paths. Prompt content extraction requires Transport Layer Security (TLS) inspection. The Copilot Studio integration captures MCP traffic without separate TLS inspection configuration. Local-only MCP exchanges are outside this network observation path.
       >
-      > Visibility does not itself enforce every data policy. DLP must support the relevant location and action, while exported events need an appropriate investigation and retention design. Correlating prompt events with sign-ins or endpoint evidence can improve context, but does not establish an automatic universal integration. Payload access also introduces privacy and ingestion-cost responsibilities.
+      > User, destination and transaction identifiers make an exchange useful for investigation. Diagnostic settings can stream these events to Log Analytics or Microsoft Sentinel for correlation and retention. Because the records can include sensitive content, access and retention need deliberate privacy controls. Data loss prevention (DLP) remains a separate enforcement capability with its own supported locations and actions.
       > Source: [Generative AI Insights and inspection limitations](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-generative-ai-insights)
 
     - Discover shadow agents (preview) {#shadow-agent-discovery}
-      > Message: An agent discovery signal is not proof of approval or complete coverage.
-      > Fact: Global Secure Access agent discovery is preview and prerequisite-dependent.
-      > Fact: Network and endpoint observations provide complementary context.
-      > Fact: Discovered activity must be reconciled with owners and registry records.
-      > Global Secure Access can identify supported local and Copilot Studio agent activity, including shadow or unclassified activity, from acquired traffic. Local agent-type discovery has Windows and client prerequisites; this does not provide coverage across every device or hosting platform. An unknown agent may leave recognizable exchanges without providing a complete managed identity record.
+      > Message: Shadow-agent discovery exposes autonomous activity that application inventories can miss.
+      > Fact: Global Secure Access AI agent discovery (preview) identifies supported local and Copilot Studio agent activity.
+      > Fact: User, device and destination attribution shows who runs an agent and which external services it reaches.
+      > Fact: Unclassified agent discovery recognizes agentic traffic beyond known catalog entries.
+      > Fact: Endpoint evidence and Agent 365 records connect discoveries to investigation, ownership and onboarding.
+      > Agents may call model APIs and remote tools without a user visiting a recognizable AI website. Global Secure Access analyzes acquired traffic to identify supported agent types and unclassified agentic activity. Its discovery experience attributes observations to users, devices and destinations, helping investigators understand an unknown agent's reach.
       >
-      > Network evidence explains destinations and exchanges, while endpoint evidence can add process and device context. Comparing these observations with registry records separates an inventory gap from an approved deployment. The resulting lifecycle decision may be investigation, containment, retirement, or onboarding; visibility alone does not grant authorization or apply every identity protection.
+      > Local agent-type discovery requires supported Windows clients and Defender prerequisites; Copilot Studio activity requires the integration to be enabled. These network observations complement endpoint discovery and the unified Agent 365 view. Reconciliation with managed records establishes whether activity belongs to an approved agent and who should investigate, onboard or restrict it. The capability remains in preview.
       > Source: [AI agent discovery in Global Secure Access (preview)](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-ai-agent-discovery)
 
     - Govern AI access {#govern-ai-access}
-      > Message: Approved AI access needs identity, network, and data boundaries together.
-      > Fact: Entra sign-in and consent controls depend on application integration.
-      > Fact: Network controls apply only to traffic on the enforcement path.
-      > Fact: Autonomous permissions and connector boundaries need separate governance.
-      > An AI application using enterprise sign-in can participate in identity and consent governance, but that does not automatically govern personal accounts or arbitrary API keys. Network restrictions can control reachable destinations without enterprise application sign-in, yet only acquired traffic follows that path. Domain blocking is consequently one boundary, not a complete access model.
+      > Message: AI access governance makes service approval enforceable along the paths users and agents actually use.
+      > Fact: Service approval defines permitted uses, data boundaries, accountable owners and exceptions.
+      > Fact: Entra sign-in and consent controls govern integrated applications and their requested access.
+      > Fact: Internet Access and Cloud Apps controls address supported destinations and application-use risks.
+      > Fact: Power Platform data policies restrict supported connector combinations to keep agent data flows within approved boundaries.
+      > An approved-service list needs technical boundaries and an owner who can review changes. Entra identity controls apply where an application uses enterprise authentication and permissions. Network controls can restrict acquired traffic to destinations even when the service uses another sign-in method. Cloud Apps contributes application usage and risk context for those decisions.
       >
-      > Autonomous agent permissions also differ from a person signing into an AI application. Power Platform data policies can restrict supported connector combinations and boundaries, not inspect every network request. Approval of a service therefore needs an explicit acceptable-data policy, accountable exceptions, and a review path for newly introduced services.
+      > For Copilot Studio and other Power Platform scenarios, data policies govern supported connectors and their permitted combinations. This is a different boundary from inspecting every request. Autonomous agents also need authorization for their own execution identities; a policy for a person's sign-in does not define the agent's application permissions. Exceptions should record intended data use and review conditions.
       > Source: [Global Secure Access security and traffic controls](https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access)
       > Source: [Power Platform connector and data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention)
+      > Source: [Copilot Studio connector and data-policy boundaries](https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention)
 
     - Agent inventory & governance {#agent-inventory-governance}
-      > Message: A governed inventory connects each agent to purpose, authority, and lifecycle.
-      > Fact: A registry records agents but does not authorize their actions.
-      > Fact: Agent 365 and Entra Agent ID address complementary management and identity roles.
-      > Fact: Discovery evidence can reveal gaps in the owned inventory.
-      > An inventory becomes useful when an operational identity is associated with a purpose, accountable owner, approved permissions, and lifecycle state. A registry entry alone does not establish that the use is acceptable, that its behavior is safe, or that identity protections are active. Supported onboarding is necessary before expecting a particular identity control to apply.
+      > Message: An owned agent inventory makes permissions, risk decisions and retirement manageable at scale.
+      > Fact: Agent records connect purpose, business owner and operational identity to the permissions an agent needs.
+      > Fact: Discovery reconciliation identifies unknown activity and ownership gaps for investigation or onboarding.
+      > Fact: Microsoft Agent 365 supplies supported registry and lifecycle workflows; Entra Agent ID supplies the identity framework.
+      > Fact: Change and retirement reviews keep access aligned with an agent's current business role.
+      > An agent inventory is useful when administrators can relate a running agent to a responsible owner, an approved task and its access. Discovery records show observed activity; registry records represent management and publishing lifecycle. Comparing them identifies agents that need an owner, an approval decision or a supported integration.
       >
-      > Agent 365 management workflows differ from Entra Agent ID authentication and access protections. Reconciling network and endpoint discoveries with those records makes unmanaged activity visible for a decision. Material changes in purpose or data access require renewed review rather than treating initial registration as permanent risk approval.
+      > Microsoft Agent 365 brings registry and governance experiences together, while Entra Agent ID provides purpose-built agent identities and supported access protections. Risk approval remains an organizational decision informed by data access and intended actions. Material changes in tools, ownership or purpose should trigger review, and retirement should remove the associated access rather than merely hide the record.
       > Source: [Microsoft Agent 365 overview](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)
       > Source: [Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 
       - Microsoft Agent 365 {#agent-365}
-        > Message: Microsoft Agent 365 manages supported agent inventory and governance, not every agent automatically.
-        > Fact: Its registry resides in the Microsoft 365 admin center.
-        > Fact: Microsoft and third-party coverage depends on connected supported sources.
-        > Fact: Agent 365 is distinct from Entra Agent ID and Azure Agent Grid.
-        > Agent 365 brings supported inventory, governance, security, and observability experiences together around managed agent records. The registry can help connect an observed agent with ownership, availability, and permissions. What administrators can see or control depends on the connected platform, available permissions, and licensed features, rather than a universal discovery guarantee.
+        > Message: Microsoft Agent 365 gives teams a shared management view for governing agent adoption.
+        > Fact: The agent registry exposes ownership, usage and lifecycle status in the Microsoft 365 admin center.
+        > Fact: Governance workflows support approval, access decisions and attention to ownerless agents.
+        > Fact: Connected Entra, Purview and Defender signals help teams prioritize agent risks in supported scenarios.
+        > Fact: Microsoft and third-party platform integrations extend the management view beyond a single agent builder.
+        > Agent 365 combines agent management, governance, security and business-value visibility. Its registry helps administrators relate agents to owners, usage and publishing lifecycle, making it easier to decide which agents need approval, restriction or an ownership correction. Connected security signals contribute context rather than replacing the underlying identity and data controls.
         >
-        > Three distinct roles must remain separate: Agent 365 management, Entra Agent ID identity protections, and Agent Grid network security for enrolled workloads. Finding an unmanaged agent does not mean identity controls already apply. An apparently unified management view therefore still needs evidence about source coverage and the agent’s actual onboarding state.
+        > Registry rows can represent different publishing states of the same Copilot Studio agent, so inventory review should consider publisher and lifecycle rather than treating every row as a distinct runtime. Available management actions and visibility depend on the agent type and connected platform. Entra Agent ID is the complementary identity framework; Azure Agent Grid is a separate network-security offering.
         > Source: [Microsoft Agent 365 overview](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)
         > Source: [Agent registry](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview)
 
     - Agent traffic containment {#agent-traffic-containment}
-      > Message: Network containment limits reachable destinations independently of model instructions.
-      > Fact: Global Secure Access and Agent Grid protect different supported paths.
-      > Fact: Agent Grid requires explicit enrollment of supported Azure workloads.
-      > Fact: An allowed destination still needs backend authorization and action approval.
-      > A network boundary can stop an agent reaching an unapproved destination even when its generated instructions say otherwise. It cannot determine whether every operation at an allowed business service is appropriate. Destination containment therefore complements resource authorization and approvals for consequential tools; network reachability is not permission.
+      > Message: Network containment limits an agent's reach even when its generated instructions go wrong.
+      > Fact: Destination policies restrict which external services and tool endpoints an agent can reach.
+      > Fact: Global Secure Access applies network controls to supported Copilot Studio connector traffic.
+      > Fact: Azure Agent Grid (limited preview) enforces policies outside explicitly enrolled supported Azure workloads.
+      > Fact: Resource authorization and tool approvals control what an agent may do after a connection is allowed.
+      > An agent can be influenced by retrieved content or a tool response. Network restrictions create an additional boundary outside its prompt, limiting data destinations and reachable tools. For example, an agent allowed to read an approved support service need not be allowed to contact arbitrary upload sites.
       >
-      > For the documented Copilot Studio integration, selected connector traffic follows an enforcement path with exclusions; the documented path uses a baseline security profile rather than Conditional-Access-linked profiles. Agent Grid instead protects explicitly enrolled supported Azure workloads. Neither boundary automatically captures every shadow agent, local exchange, or alternative tool path.
+      > The Copilot Studio Global Secure Access integration requires traffic forwarding and uses the tenant baseline security profile, not Conditional-Access-linked profiles. Its documented exclusions include model calls, several knowledge paths and custom tool types. Agent Grid covers explicitly enrolled workloads on its supported limited-preview compute paths. Application authorization and consequential-tool approvals remain necessary at destinations that the network policy permits.
       > Source: [Global Secure Access for Copilot Studio agents](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-secure-web-ai-gateway-agents)
+      > Source: [Agent Grid enrollment and preview scope](https://learn.microsoft.com/en-us/azure/agent-grid/overview)
 
       - Azure Agent Grid (limited preview) {#agent-grid}
-        > Message: Azure Agent Grid protects enrolled workloads within a limited-preview network boundary.
-        > Fact: The documented scope includes supported ACI sandboxes and AKS deployments.
-        > Fact: SPIFFE and mTLS workload identities are distinct from Entra Agent ID.
-        > Fact: Supported external inspection can use a customer-owned Content Safety resource.
-        > Agent Grid applies identity-based network, destination, MCP-tool, and supported inspection policies outside an enrolled workload. It is not a general employee Shadow AI discovery service. Limited-preview scope and explicit enrollment govern supported ACI and AKS hosting, so a workload’s mere presence in Azure is not evidence that these protections apply.
+        > Message: Azure Agent Grid places identity-based network controls outside enrolled agent workloads.
+        > Fact: Explicit enrollment defines the protected workloads on supported ACI sandboxes and AKS deployments in limited preview.
+        > Fact: SPIFFE workload identities let network policies follow workloads rather than changing IP addresses.
+        > Fact: Destination and MCP-tool policies restrict reachable services and supported tool calls outside the agent sandbox.
+        > Fact: Customer-owned Azure AI Content Safety supplies supported Prompt Shields inspection; flow logs explain policy decisions.
+        > Agent Grid adds a network enforcement boundary outside enrolled workloads. It issues short-lived workload identities based on SPIFFE, an open workload-identity standard, and carries traffic over mutually authenticated encrypted tunnels. Policies can select workload identities and allow, block or inspect their traffic. Attaching compute makes workloads available for enrollment; protection applies to enrolled members.
         >
-        > Its SPIFFE and mTLS identity model is not connected to Entra Agent ID in the documented preview. A supported relationship with a customer-owned Content Safety resource concerns external inspection, not identity integration. Preview admission, hosting compatibility, region, and configuration remain prerequisites to establish before relying on coverage.
+        > The limited preview supports specified Azure Container Instances (ACI) sandbox and Azure Kubernetes Service (AKS) configurations. Other hosts, including Foundry hosted agents, Container Apps and Copilot Studio, are outside this preview. Prompt Shields inspection uses a connected customer-owned Content Safety resource. Grid workload identities are not connected to Entra Agent ID in this preview; region and hosting requirements remain material design constraints.
         > Source: [Azure Agent Grid scope, identity, and preview limitations](https://learn.microsoft.com/en-us/azure/agent-grid/overview)
 
   - Copilot data readiness {#copilot-readiness}
-    > Message: Copilot readiness begins with trustworthy content access, not a model setting.
-    > Fact: Existing permissions and oversharing shape what AI can surface.
-    > Fact: Ownership, classification, and stale-content review support readiness.
-    > Fact: Data-risk dashboards inform prioritization but do not prove complete coverage.
-    > Copilot can make an existing permission problem more visible by finding information that was previously difficult to discover manually. Site access, sensitive content, ownership, and stale information create an ongoing operating responsibility. Correct access remains necessary even when the answer-generation experience is well configured.
+    > Message: Copilot data readiness makes information safer to discover and more useful to reuse.
+    > Fact: Permission and sharing reviews reduce access that has grown beyond a business need.
+    > Fact: Sensitivity classification and data-security insights focus cleanup on exposed information that matters most.
+    > Fact: Content ownership and lifecycle management keep stale material from becoming misleading answer sources.
+    > Fact: SharePoint Advanced Management and supported DSPM insights help organize governance and prioritize follow-up.
+    > Copilot can surface content that a person already has access to but would not previously have found easily. Readiness therefore starts with the information estate: who can access a site, who owns its content and whether the information remains suitable for use. Reducing oversharing improves the access boundary; correcting stale content improves answer quality.
     >
-    > SharePoint Advanced Management can support content governance, while supported DSPM insights can help prioritize exposed data and protection gaps. Those experiences have their own permissions, data-source coverage, and preview constraints. A readiness assessment therefore needs evidence about the content that is actually in scope, alongside accountable decisions about access and lifecycle, rather than a dashboard-only sign-off.
+    > SharePoint Advanced Management supports content governance, while supported Data Security Posture Management (DSPM) insights help prioritize exposure and protection gaps. These are parts of the information-access workstream, not a substitute for broader AI adoption planning. Ownership, access reviews and content lifecycle decisions continue after rollout.
     > Source: [SharePoint content governance and access management](https://learn.microsoft.com/en-us/sharepoint/advanced-management)
     > Source: [Purview controls for AI data security](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
 
     - Sensitive data exposure {#ai-data-exposure}
-      > Message: Sensitive-data protection must follow both retrieval access and outbound disclosure.
-      > Fact: A user or agent may retrieve information through existing permissions.
-      > Fact: Prompts, responses, and connectors create different disclosure paths.
-      > Fact: Labels, permission cleanup, and supported DLP controls are complementary.
-      > AI can make information that was already accessible easier to discover, combine, and reuse. A permission review addresses what a user or agent may retrieve, while disclosure prevention addresses what can leave through a particular prompt, response, or connector action. Finding sensitive content in telemetry does not establish that either boundary stopped it.
+      > Message: Reducing AI data exposure means controlling both what can be retrieved and where it can be disclosed.
+      > Fact: Least privilege and oversharing cleanup limit the sensitive material available to a user or agent.
+      > Fact: Information Protection labels identify sensitivity and apply protection in supported experiences.
+      > Fact: DLP policies audit or restrict supported risky actions across the information journey.
+      > Fact: Prompt, response and connector paths reveal where retrieval becomes reuse or external disclosure.
+      > AI makes information easier to discover, combine and reuse. An access review must therefore consider the identity retrieving content and the paths through which the result is returned or sent to another system. Removing unnecessary access reduces exposure at the source, before information enters a prompt or tool result.
       >
-      > Information Protection classification and protection differ from supported DLP enforcement. A label does not make every interaction safe, and DLP coverage depends on the location and action. For example, an authorized internal retrieval and a later external connector transmission are separate points at which access and data-handling decisions matter.
+      > Microsoft Purview Information Protection supplies classification and supported protection; data loss prevention (DLP) applies policy to supported data-handling actions. These mechanisms complement one another. For example, an internal document may be correctly accessible to an employee while sending its contents to an external AI service is still restricted. Enforcement must match the specific location and action.
       > Source: [Information protection and sensitivity labels](https://learn.microsoft.com/en-us/purview/information-protection)
       > Source: [Data loss prevention coverage and policy design](https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp)
 
     - Content lifecycle {#ai-content-lifecycle}
-      > Message: Content lifecycle governs both AI answer quality and unnecessary exposure.
-      > Fact: Authorized content can still be outdated or misleading.
-      > Fact: Inactive sites and unclear ownership complicate remediation.
-      > Fact: Retention and disposal must respect business and legal requirements.
-      > A document can be correctly permissioned yet obsolete. If an AI assistant retrieves that document, the answer can be grounded in a source that is no longer operationally valid. Lifecycle therefore concerns ownership and meaning, not content cleanup solely as a storage-saving exercise.
+      > Message: Content lifecycle management keeps AI grounded in current information without discarding records that must be retained.
+      > Fact: Content ownership gives someone responsibility for accuracy, access and continued business use.
+      > Fact: Review and correction keep obsolete guidance from shaping operational answers.
+      > Fact: Archival and source-selection decisions separate retained records from information suitable for active AI use.
+      > Fact: Retention and disposal rules reduce unnecessary exposure while respecting legal and business obligations.
+      > Correct permissions do not make an old document a good answer source. An owner should decide whether content remains accurate and useful, needs correction, belongs in an archive or can be deleted. These decisions affect both answer quality and the volume of sensitive information that remains discoverable.
       >
-      > Inactive sites and ownerless information also make it harder to judge whether continued access is justified. Correction, archival, retention, and deletion are different decisions, each needing an accountable owner. Legal or business retention can prevent indiscriminate removal even when information is stale, so lifecycle work must reconcile answer quality with access risk and preservation duties.
+      > Retention and cleanup are related but different. For example, a superseded procedure may need to remain as a legal record while the current procedure becomes the operational AI source. Lifecycle decisions should preserve required records and make the distinction between historical evidence and current guidance clear.
       > Source: [Retention, deletion, and data lifecycle policies](https://learn.microsoft.com/en-us/purview/data-lifecycle-management)
 
   - AI apps & agents {#ai-apps}
-    > Message: An agent is a system of data, tools, identities, and dependencies—not just a model.
-    > Fact: The task and permitted actions define the application boundary.
-    > Fact: Evaluations test representative behavior; runtime controls constrain execution.
-    > Fact: Model, retrieval, identity, and tool failures affect the whole service.
-    > The model is one component alongside knowledge sources, tool APIs, identities, and runtime dependencies. A healthy model endpoint cannot compensate for unavailable retrieval, expired tool credentials, or an unauthorized action. The intended task and permitted operations therefore shape the design before a platform or model is selected.
+    > Message: A production agent is a business application whose decisions and actions need explicit boundaries.
+    > Fact: Task and model design connect the intended outcome to suitable knowledge, tools and acceptable failure behavior.
+    > Fact: Agent identity and runtime guardrails limit data access, tool execution and unsafe content.
+    > Fact: Agent evaluations and version control make behavioral changes testable and releases reversible.
+    > Fact: Threat detection and application resiliency support investigation and recovery across dependent services.
+    > An agent combines models, retrieval, tools and execution identities. The design starts with a task contract: what the service should accomplish, which information it may use, which actions are prohibited and how users recover when it cannot complete the work. Model selection is one part of that system, not its security boundary.
     >
-    > Timeouts, failure isolation, and acceptable degraded behavior make that design usable under dependency failure. A successful demonstration is not evidence that recovery works. Explicit prohibited actions and a user-visible recovery path also matter when the service returns a plausible but wrong result or cannot determine whether a consequential tool operation completed.
+    > Evaluations test representative behavior before a release; guardrails and backend authorization constrain actual execution. Model APIs, data stores, identity services and tools can fail independently. For a consequential action with an uncertain result, recovery should reconcile the backend outcome before retrying, so a transient failure does not duplicate a business operation.
     > Source: [Foundry Agent Service concepts and capabilities](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 
     - Agent evaluations {#agent-evaluations}
-      > Message: Release evidence must test actual identities and tool effects, not only plausible answers.
-      > Fact: Representative cases cover task quality, safety, and tool behavior.
-      > Fact: Backend authorization and approval failures may need separate integration tests.
-      > Fact: Model, policy, identity, tool, or dataset changes can invalidate comparisons.
-      > Fact: Passing selected tests does not establish universal safety.
-      > Copilot Studio test sets can assess supported answers or conversations and expose per-case transcripts and activity maps. Evaluations run as the signed-in user; an administrator’s successful run does not establish an employee’s access. Documented authentication support covers No authentication or Authenticate with Microsoft, not Authenticate manually. Foundry uses agent-targeted datasets, task-specific rubrics, and supported built-in evaluators, with capability-specific region and permission requirements.
+      > Message: Agent evaluations make release decisions depend on repeatable evidence of useful and safe behavior.
+      > Fact: Representative datasets test task success, answer quality and tool behavior against explicit acceptance criteria.
+      > Fact: Foundry rubrics and Copilot Studio test sets provide platform-specific ways to compare candidate releases.
+      > Fact: Identity-aware tests and backend evidence reveal permission failures and consequential effects beyond answer text.
+      > Fact: Versioned results connect model, prompt, retrieval and policy changes to regression and rollback decisions.
+      > An evaluation defines expected behavior and runs representative cases repeatedly. Foundry supports task-specific rubrics alongside built-in evaluators; Copilot Studio supports test sets and per-case transcripts and activity maps. Aggregate scores help compare releases, while individual failures explain what needs repair.
       >
-      > Application tests must also inspect backend effects: denied approval, changed arguments, unauthorized access, moderation failure, and streaming errors cannot be judged from reassuring answer text alone. These are not automatic checks supplied by every evaluator. Results need the agent version, model, policy, tools, dataset, identity, and expected outcome for meaningful comparison and reevaluation.
+      > Identity and execution path are part of the test. Copilot Studio evaluations run as the signed-in user and support specified authentication modes; an administrator's result may not represent an employee's access. Application-level tests should also cover denied approvals, unauthorized backend actions and moderation failures, including legitimate requests that must remain usable. Inspect actual tool effects rather than only the agent's description of them.
+      >
+      > Keep the tested agent version, model, tools, policy, dataset and identity with the result. Evaluations support release gates; runtime authorization and guardrails enforce boundaries on live traffic. These complementary roles explain why a benchmark score alone is not the release contract.
       > Source: [Evaluate Foundry agents](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
       > Source: [Copilot Studio agent evaluations](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-intro)
 
       - Microsoft Foundry evaluations {#foundry-evaluations}
-        > Message: Foundry evaluations compare agent behavior against task-specific evidence.
-        > Fact: Agent-targeted datasets support repeatable comparisons.
-        > Fact: Rubrics can assess tool-use accuracy and application policy.
-        > Fact: Built-in evaluator, region, and permission support varies.
-        > A task-specific rubric explains what success means for the application instead of relying on an answer that merely sounds convincing. Foundry evaluations provide release evidence, not runtime prevention. Representative datasets and consistent criteria allow two agent versions to be compared on the same task and failure cases.
+        > Message: Foundry evaluations turn application-specific expectations into comparable evidence for agent releases.
+        > Fact: Task-specific rubrics express criteria such as policy adherence and tool-use accuracy.
+        > Fact: Built-in quality, agent and safety evaluators add distinct perspectives to the same representative dataset.
+        > Fact: Agent-targeted runs capture responses and tool-call evidence for case-level failure analysis.
+        > Fact: Consistent datasets and criteria expose regressions when an agent or its dependencies change.
+        > Microsoft Foundry can evaluate supported agents against a dataset using a rubric tailored to their task. A rubric describes weighted criteria, rather than judging only whether an answer sounds convincing. Built-in evaluators can add quality, safety and agent-behavior measures alongside those criteria.
         >
-        > Row-level outputs and tool-call evidence help investigate failures, alongside supported built-in quality, agent, and safety evaluators. These mechanisms do not imply that every evaluator automatically checks authorization. Regional and permission requirements differ by capability, and passing selected cases cannot establish complete safety for future requests.
+        > Evaluation evidence should lead back to individual cases and tool calls, so a lower score can be explained and repaired. Runs using the same schema and metrics support meaningful comparisons. Regional restrictions and permissions vary by capability, and backend authorization still needs tests that exercise the application's actual identity and operation path.
         > Source: [Evaluate Foundry agents](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
 
       - Copilot Studio evaluations {#copilot-evaluations}
-        > Message: Copilot Studio results are only representative of the supported harness and test identity.
-        > Fact: Test sets can contain generated, imported, or manually authored cases.
-        > Fact: Evaluations run as the signed-in user, not every production user.
-        > Fact: The documented authentication support excludes Authenticate manually.
-        > Authentication, harness, and environment constrain what a result means. In the documented standard-harness workflow, supported answer or conversation evaluation exposes transcripts and activity maps. Its four documented safety evaluators cover hate/unfairness, sexual content, violence, and self-harm.
+        > Message: Copilot Studio test sets make agent quality checks repeatable as knowledge and behavior evolve.
+        > Fact: Generated, imported or authored test sets exercise individual questions or conversations.
+        > Fact: Multiple test methods assess answer quality and supported content-safety dimensions.
+        > Fact: Per-case transcripts and activity maps explain which resources contributed to a result.
+        > Fact: Signed-in-user execution makes test identity part of the evidence for release decisions.
+        > For agents using the documented standard harness, Copilot Studio evaluations run a test set repeatedly and compare answers with expected responses or quality criteria. The same cases can expose regressions after a knowledge, instruction or tool change. Results include aggregate scores and individual transcripts and activity maps; supported APIs and automation can incorporate runs into release workflows.
         >
-        > Identity changes the evidence. No authentication and Authenticate with Microsoft are documented supported configurations; Authenticate manually is not. A successful administrator run cannot establish what a less-privileged employee can retrieve. Published-channel permissions and consequential tool effects still need appropriate separate tests, particularly where built-in evaluation cannot represent the deployed authentication path.
+        > Evaluations run as the signed-in user. Supported configurations are No authentication and Authenticate with Microsoft; Authenticate manually is not supported. An administrator's successful run may therefore conceal access differences for other users. Unsupported authentication paths and consequential backend effects require an appropriate separate test method.
         > Source: [Copilot Studio agent evaluation](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-intro)
 
     - Runtime guardrails {#guardrails}
-      > Message: Runtime safety needs enforceable action boundaries as well as content checks.
-      > Fact: Moderation does not authorize record access or tool execution.
-      > Fact: Copilot Studio settings depend on harness, node, prompt, and tool configuration.
-      > Fact: Foundry policy assignment differs for prompt and hosted agents.
-      > Fact: Preview tool inspection and streaming/failure behavior limit effective coverage.
-      > Copilot Studio provides managed moderation and threat detection. In the documented standard harness, agent moderation defaults to High, with node and prompt-tool differences; tool confirmation is separate and defaults to No. Execution credentials and Power Platform data policies determine other boundaries. A protection status is not certification that every action is authorized. Foundry instead assigns controls to supported intervention points. For prompt agents without the Microsoft Copilot harness, an explicit agent policy replaces inherited model policy. Hosted-agent boundary moderation is optional through rai_config; model-call filtering remains a separate boundary.
+      > Message: Runtime guardrails keep live agent behavior within content, access and action boundaries.
+      > Fact: Content moderation and prompt-injection checks screen different risks in user input, retrieved material and responses.
+      > Fact: Tool restrictions, least privilege and approvals limit business effects independently of model instructions.
+      > Fact: Copilot Studio combines managed protection with harness-specific moderation, credentials and connector governance.
+      > Fact: Foundry applies explicit policies at supported model, agent and tool boundaries; effective scope depends on the runtime.
+      > A content check asks whether material is acceptable or appears manipulative; authorization asks whether an identity may perform an operation. A support agent issuing a refund needs both. The refund API should enforce order ownership and limits, and a consequential refund may require approval for that exact order and amount. This is an application design example, not an automatic safeguard of either platform.
       >
-      > Foundry agent content-safety and supported tool interception are documented as preview. Hosted-agent toolbox approval metadata must be enforced by the consuming runtime, not assumed to block at the endpoint. Asynchronous output checks can detect a violation after text is released, and a stream can initially return HTTP 200 then end in a filter error. Missing policies, misconfigured Invocations selectors, or some moderation failures can leave content unscreened. Independent backend authorization and exact-action approval remain necessary even when filtering fails.
+      > Copilot Studio provides managed threat detection for published agents. In the standard harness, agent moderation defaults to High, with topic and prompt-tool settings affecting the effective path. Tool confirmation is separately configured and is No by default on supported tools; execution credentials determine whose authority reaches the backend.
+      >
+      > Foundry agent content-safety guardrails are in preview and tool-call/response checks require supported tools. A custom policy on a prompt agent without the Copilot harness replaces the inherited model policy. Hosted agents instead have independent model and optional agent-boundary policies; the latter requires rai_config. Toolbox approval metadata must be enforced by the consuming runtime.
+      >
+      > Failure behavior is part of enforcement. Hosted-agent asynchronous moderation can detect a violation after text is released, and a stream can end with a filter error despite HTTP 200. Missing policies, mismatched Invocations selectors and some moderation failures can leave content unscreened. Test real protocols and retain independent action limits.
       > Source: [Content Safety checks and their scope](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview)
       > Source: [Identity and authorization for AI agents](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
+      > Source: [Copilot Studio moderation and overrides](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-source-settings)
+      > Source: [Foundry policy assignment and runtime scope](https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview)
+      > Source: [Hosted-agent streaming and failure behavior](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-guardrails)
+      > Source: [Tool confirmation and credentials](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent)
+      > Source: [Hosted-agent toolbox approval enforcement](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/use-toolbox-hosted-agent)
 
       - Prompt injection {#prompt-injection}
-        > Message: Untrusted content must never become authority to change agent behavior.
-        > Fact: Direct prompts and retrieved documents create different injection paths.
-        > Fact: Detection reduces risk but does not prove provenance or safety.
-        > Fact: Foundry document-attack protection requires explicit applicable configuration.
-        > Fact: Scoped tools, backend authorization, and approvals contain missed detections.
-        > Prompt injection can arrive through a user message, retrieved page, email, or tool response. Foundry distinguishes user-prompt attacks from document attacks: the documented default enables the former, not the latter. Supported agent tool-response interception is preview and must actually cover the retrieval path. Standalone Prompt Shields returns detections; the application implements rejection, document exclusion, review, or continuation. Trusted system instructions should not be submitted as untrusted user text.
+        > Message: Prompt-injection defenses stop untrusted content from becoming authority over an agent's actions.
+        > Fact: Trust separation treats user text, retrieved documents and tool results as data rather than privileged instructions.
+        > Fact: Prompt Shields distinguishes direct user-prompt attacks from instructions hidden in supplied documents.
+        > Fact: Inspection must cover the real retrieval and tool-response path, not only text entered in chat.
+        > Fact: Scoped tools, backend authorization and consequential-action approvals limit the impact of missed detections.
+        > Prompt injection attempts to redirect an AI system through content it processes. For example, a retrieved support document might instruct an agent to send customer records to another destination. That instruction is part of an untrusted document, not permission to change the workflow or caller's authority.
         >
-        > Copilot Studio provides managed published-agent threat detection and runtime analytics rather than Foundry policy assignment. Neither approach turns a clean classifier result into permission. A retrieved instruction to transmit records must still fail independent destination and backend checks. Spotlighting is a separate preview model Chat Completions technique, not supported agent guardrails. Language and false-positive testing matter, especially because the documented attack models are primarily trained and evaluated in English; benign security material may describe attacks without carrying authority.
+        > Azure AI Content Safety Prompt Shields returns attack detections; standalone callers implement blocking, exclusion or escalation. In Foundry, user-prompt attack detection is enabled by default, while document-attack detection needs explicit configuration. Agent tool-response inspection is preview and limited to supported tools. Copilot Studio provides managed threat detection for published agents through its own protection experience.
+        >
+        > Detection complements least privilege and tool approvals. Test direct and retrieved-content paths separately, including benign documents discussing attacks and the actual application languages. Prompt Shields is primarily trained and evaluated in English, so performance in Japanese should be assessed rather than inferred from English results.
         > Source: [Prompt Shields attack patterns and detection](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection)
+        > Source: [Foundry supported tool boundaries](https://learn.microsoft.com/en-us/azure/foundry/guardrails/intervention-points)
+        > Source: [Copilot Studio managed threat detection](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-agent-runtime-view)
 
       - Harmful content {#harmful-content}
-        > Message: Content moderation controls harmful material, not truth or business permission.
-        > Fact: Input and output checks can have different effective settings.
-        > Fact: Copilot Studio agent, node, and prompt-tool defaults are not identical.
-        > Fact: Foundry blocking level and classified severity are different concepts.
-        > Fact: Grounding, authorization, and harmful-content filtering remain separate.
-        > For Copilot Studio’s documented standard harness, agent and generative-answers moderation default to High; nodes can override the agent. Managed prompt tools default to Moderate, with completion routing affecting precedence. Their slider is unavailable for Anthropic and Azure AI Foundry models selected in the prompt builder. Allow ungrounded responses is a separate setting, not a safety threshold or accuracy guarantee.
+        > Message: Content moderation reduces harmful interactions while keeping legitimate domain work usable.
+        > Fact: Harm categories and thresholds define which input and output content the application should reject.
+        > Fact: Copilot Studio moderation has agent, topic and prompt-tool settings with different defaults and precedence.
+        > Fact: Foundry policies select supported risks, intervention points and blocking levels for the intended boundary.
+        > Fact: Representative permitted and prohibited cases expose false positives, missed harms and unsuitable blocked-response behavior.
+        > Harmful-content filtering addresses risks such as hate, sexual content, self-harm and violence. It is separate from factual grounding and permission checks. A legitimate incident-response article may describe abuse without endorsing it, so stricter thresholds need to be evaluated against the work the application serves.
         >
-        > In Foundry terminology, Low blocking rejects high-severity content; Medium rejects medium and high; High rejects low, medium, and high. Agent guardrails currently use Annotate and block; model controls can also support annotation-only behavior. Tool boundaries are supported only in preview paths, and disabling output harm controls requires the documented approval process. Cross-product labels are not interchangeable standards. Legitimate incident-response content helps reveal false positives, while a blocked-response design must distinguish policy rejection from service failure and account for content already released by asynchronous streaming.
+        > In Copilot Studio's standard harness, agent and generative-answers moderation default to High; topic settings take precedence over agent settings. Managed prompt tools default to Moderate, and their completion routing affects overrides. Their moderation slider is unavailable for Anthropic and Azure AI Foundry models selected in the prompt builder.
+        >
+        > Foundry blocking level and classified severity are different: Low blocks high severity, Medium blocks medium and high, and High blocks low through high. Agent content-safety controls and supported tool boundaries are preview. Plan how blocked responses and service errors appear to users; asynchronous streaming can expose content before a later detection.
         > Source: [Content Safety input and output checks](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview)
+        > Source: [Copilot Studio moderation precedence](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-source-settings)
+        > Source: [Prompt-tool moderation settings](https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompt-model-settings)
+        > Source: [Foundry blocking levels and agent scope](https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview)
 
       - Azure AI Content Safety {#content-safety}
-        > Message: A safety classifier needs an explicit enforcement and failure-handling path.
-        > Fact: Content Safety offers distinct harmful-content and prompt-attack capabilities.
-        > Fact: Standalone API results do not automatically block model or tool calls.
-        > Fact: Foundry integrations and Copilot Studio controls have different configuration boundaries.
-        > Fact: Language, modality, region, and feature lifecycle constrain coverage.
-        > A polite instruction to exfiltrate records may be a prompt attack without containing conventionally harmful language. Content Safety capabilities address different classifications, including harmful material and supported prompt manipulation. With a direct API, the caller must implement what follows a detection or timeout; a classification response does not itself intercept another request or authorize access.
+        > Message: Azure AI Content Safety supplies reusable detection capabilities for application-specific safety controls.
+        > Fact: Text and image analysis classify supported harmful-content categories and severity.
+        > Fact: Prompt Shields detects attempts to redirect model behavior through user input or supplied documents.
+        > Fact: Standalone APIs return evidence for application decisions; Foundry integrates supported classifiers into guardrail policies.
+        > Fact: Feature-specific language, modality and lifecycle scope guide which checks fit the application.
+        > Content Safety supports different questions: harmful-content classification identifies categories such as violence, while Prompt Shields identifies manipulation patterns. A politely worded injection can pass a harm classifier, illustrating why these capabilities should not be treated as interchangeable.
         >
-        > Foundry integrates supported classifiers at assigned model or agent intervention points, while Copilot Studio exposes managed moderation and threat protection through its own settings. Neither implies universal access to every standalone API or custom category. The existing documentation review also records feature-specific preview retirement notices for 2027-04-30, including groundedness detection and rapid custom categories; this is not retirement of the entire service. Lifecycle notices, model/agent support, language, and region need review for the chosen capability before operational reliance.
+        > Standalone API callers decide how to allow, block, review or exclude content and what to do when a check fails. Foundry integrates supported controls at configured boundaries; Copilot Studio exposes its own managed moderation rather than every standalone API through one slider. Resource authorization and tool approvals remain separate action controls.
+        >
+        > Availability varies by feature, language and integration. The documented April 30, 2027 retirements include Groundedness detection and custom categories (rapid), among other listed preview features; they do not retire all Content Safety services or Foundry guardrails. Select and test the specific capability required by the application's real content and languages.
         > Source: [Azure AI Content Safety](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview)
+        > Source: [Prompt Shields behavior and defaults](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection)
 
       - Tool-use approvals {#tool-approvals}
-        > Message: Approval must gate the exact operation in the real execution path.
-        > Fact: Content filtering and conversational confirmation do not establish business authorization.
-        > Fact: Copilot Studio tool confirmation is No by default in the documented standard harness.
-        > Fact: Hosted Foundry toolbox approval metadata requires runtime enforcement.
-        > Fact: Denied, expired, changed, or uncertain operations need explicit handling.
-        > Copilot Studio’s standard-harness tool confirmation is separate from authentication and backend permission. A tool using maker credentials retains that connection’s authority even if a conversational user confirms. An authorized manager’s approval can therefore require a separate workflow and backend enforcement. Explicit topic routing makes orchestration deliberate but does not replace caller, target, and action checks.
+        > Message: Tool approvals put an authorized decision between an agent's proposal and a consequential business action.
+        > Fact: Approval identifies the exact operation, target and material arguments before execution.
+        > Fact: Least privilege limits standing access; an approval gate decides whether a particular permitted action should proceed.
+        > Fact: Copilot Studio tool confirmation is separate from credentials and any required business-approval workflow.
+        > Fact: Foundry approval handling must be enforced in the execution path, including hosted-agent toolbox metadata.
+        > An agent proposing a refund or access change should not authorize its own action. A meaningful approval is bound to the caller, resource and material arguments; changes to the amount or recipient need a new decision. Denied or expired approval must stop execution, and uncertain completion should be reconciled before another attempt. These are application design requirements, not universal confirmation-dialog features.
         >
-        > Foundry MCP can request approval before a pending tool call resumes; hosted-agent toolbox metadata does not itself block direct endpoint invocation. The consuming runtime must enforce the decision. Its documented allowed_tools nonempty list restricts names, while an empty list means all server tools, not deny all. Application approval should bind identity, target, material arguments, scope, and validity; changed arguments need a new decision. Denied or expired actions must not execute. Recording results and reconciling uncertain completion before retries prevents duplicate consequential work. These are design requirements, not universal confirmation-dialog features.
+        > In Copilot Studio's standard harness, supported tools expose Ask the end user before running, set to No by default. User confirmation does not replace a manager's approval or narrow maker-provided credentials. In Foundry MCP integrations, the application handles approval requests and responses. For a hosted agent using a toolbox, require_approval metadata does not make the endpoint block calls: the consuming runtime must pause and enforce the decision for each invocation.
         > Source: [Agent identity, authorization, and governance](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 
     - Agent identity {#agent-identity}
-      > Message: An agent needs identifiable authority that can be audited and revoked independently.
-      > Fact: Delegated user access differs from autonomous application permissions.
-      > Fact: Shared human credentials obscure accountability and revocation.
-      > Fact: Workload identity patterns and agent-specific governance are related but distinct.
-      > Delegated access represents an agent acting for a user, whereas autonomous application permissions can authorize activity without that user’s active session. These imply different authority and audit boundaries. The underlying application-identity and resource-token pattern is distinct from the additional agent-specific identity model.
+      > Message: A distinct agent identity makes access attributable, reviewable and independently revocable.
+      > Fact: Agent-specific principals connect actions to an accountable agent instead of a shared human account.
+      > Fact: Delegated access carries a user's authority; application permissions enable autonomous access with a different scope.
+      > Fact: Workload identity patterns govern authentication and credential handling for machine-to-service calls.
+      > Fact: Entra Agent ID adds a purpose-built agent identity and governance model for supported integrations.
+      > The identity seen by a backend determines which access checks and audit records are possible. A conversation with an employee does not by itself mean the tool uses that employee's authority. Delegated user access and autonomous application permissions therefore need explicit design and testing.
       >
-      > Giving an agent an identifiable principal makes its activity attributable rather than hiding it behind a shared human account. That attribution must be accompanied by appropriately scoped resource permissions, secure credential handling, and a way to remove access. Identity establishes who is acting; it does not establish that every proposed action is acceptable or approved.
+      > Separate identities support attribution, access review and revocation without disabling unrelated users or agents. Resource permissions and credential handling must preserve that separation. Entra Agent ID builds agent-specific capabilities on this foundation; discovery and inventory remain complementary ways to find activity and establish ownership.
       > Source: [Agent ID identities, access, and lifecycle](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 
       - Microsoft Entra Agent ID {#agent-id}
-        > Message: Entra Agent ID protects onboarded agents through supported identity integrations.
-        > Fact: Authentication, authorization, governance, and protection are complementary roles.
-        > Fact: Delegated access and autonomous permissions require different authority models.
-        > Fact: Discovery, integration, and licensing determine which protections actually apply.
-        > Entra Agent ID complements agent inventory and AI governance, rather than substituting for either. An operational record supplies ownership and lifecycle information; identity integration supplies the supported authentication and access boundary. Acceptable purpose and risk remain governance decisions even when an agent can authenticate successfully.
+        > Message: Microsoft Entra Agent ID gives onboarded agents a purpose-built identity and governance foundation.
+        > Fact: Agent identities authenticate and authorize agents as distinct nonhuman principals.
+        > Fact: Agent identity blueprints provide templates for related identities and consistent management.
+        > Fact: Supported integration paths bring Microsoft and non-Microsoft agents into the identity model.
+        > Fact: Ownership, lifecycle and supported access protections connect agent authority to enterprise governance.
+        > Entra Agent ID extends Entra capabilities with agent identities and identity blueprints. An individual identity distinguishes an agent's authority and activity, while a blueprint provides a template for creating related agent identities. This helps manage growing agent populations without relying on broad shared human credentials.
         >
-        > Supported non-Microsoft platforms can participate, but this is not universal discovery or protection for unregistered agents. Each intended protection needs an appropriate onboarded integration and licensing. A user-delegated action and an autonomous application action also need different permission reasoning; a registry elsewhere in the environment does not automatically make either action governed.
+        > Agents must use a supported integration path before identity controls can govern their access. The identity platform, particular security protections and Agent 365 management have distinct prerequisites and licensing. A discovered shadow agent still needs onboarding and a permissions decision. Delegated user authority and autonomous application access should remain explicit in the design.
         > Source: [Microsoft Entra Agent ID and integration requirements](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 
     - Model selection {#llm-selection}
-      > Message: Model choice is a task-level tradeoff, not a single quality ranking.
-      > Fact: Quality, safety, latency, context limits, and cost affect suitability.
-      > Fact: Provider and deployment choices change data-processing constraints.
-      > Fact: Model, configuration, and fallback changes need representative reevaluation.
-      > A model that produces a strong demonstration may still be unsuitable for the task’s response time, context size, data-processing requirements, or total cost. Selection belongs inside system design: Foundry and Copilot Studio are different development and operating contexts, and a model name is not a complete architecture.
+      > Message: Choose the model and platform that meet the task's quality, operating and data requirements together.
+      > Fact: Task evaluations compare useful outcomes, safety and tool behavior instead of relying on model reputation.
+      > Fact: Latency, context limits and total workflow cost determine whether a capable model is practical.
+      > Fact: Deployment and data-processing choices establish where information is handled and under which terms.
+      > Fact: Foundry and Copilot Studio offer different integration and governance contexts; fallback choices need the same evaluation.
+      > Model selection is a system-design tradeoff, not a ranking contest. A model that performs well on general benchmarks may be unsuitable for the application's language, retrieval sources or tool workflow. Representative task cases make those differences visible alongside latency and cost.
       >
-      > Representative evaluations make these tradeoffs concrete by comparing actual tasks and failure cases. Fallback choices matter too: a replacement model can use tools differently or return a different quality of answer even when its API is reachable. Configuration and model changes therefore require new evidence, not an assumption that earlier evaluation results transfer unchanged.
+      > The platform also determines integration responsibilities, identity paths and effective safety controls. Deployment and provider terms matter for the data processed. A fallback model or configuration is another candidate release: it should be assessed on the same important tasks rather than accepted merely because its endpoint is reachable.
       > Source: [Foundry agent models and service capabilities](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
       > Source: [Evaluate a Copilot Studio agent against test cases](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-intro)
 
       - Microsoft Foundry {#foundry}
-        > Message: Foundry supplies AI building blocks; effective safety depends on runtime and policy assignment.
-        > Fact: Models, tools, evaluations, and observability support the application lifecycle.
-        > Fact: Prompt-agent policy replacement differs from hosted-agent boundary policies.
-        > Fact: Hosted moderation is optional and protocol-dependent.
-        > Fact: Content inspection does not replace backend authorization or runtime-enforced approval.
-        > Foundry’s documented preview agent guardrails inspect supported input, output, tool-call, and tool-response boundaries. For prompt agents without the Microsoft Copilot harness, a custom agent policy replaces inherited model policy rather than combining with it. Hosted agents instead have independent model, optional agent, and toolbox boundaries: omitting rai_config leaves agent-boundary moderation absent. Policies do not automatically protect externally registered agents or every connected/BYOM gateway path; provider, model, region, and deployment terms matter.
+        > Message: Microsoft Foundry brings model, tool and runtime choices into one AI application lifecycle.
+        > Fact: Agent Service supports managed prompt agents and hosted custom code for different orchestration needs.
+        > Fact: Models and reusable toolboxes connect task design to supported inference and tool integrations.
+        > Fact: Evaluations and tracing expose task quality and execution behavior before and after release.
+        > Fact: Explicit identity and guardrail configuration lets teams shape boundaries for the selected agent runtime.
+        > Foundry provides building blocks for developing and operating AI applications. Prompt agents express instructions, model selection and tools as configuration; hosted agents run custom agent code with managed hosting. Evaluation and observability connect these choices to evidence about task outcomes and runtime dependencies.
         >
-        > Protocol support also matters: custom Invocations payloads need matching moderation selectors, and the reviewed documentation excludes Invocations WebSocket moderation. Asynchronous filtering may detect after release; terminal stream errors and some fail-open conditions require application handling. Toolbox approval metadata needs consuming-runtime enforcement, while backend access checks still decide authority. These implementation responsibilities distinguish Foundry’s explicit runtime integration choices from Copilot Studio’s more managed experience without establishing that either is universally safer. Evaluations and traces supply evidence, not authorization guarantees.
+        > Safety configuration depends on the runtime. Agent content-safety guardrails are preview and inspect only supported boundaries and tools. For prompt agents without the Copilot harness, a custom agent policy replaces the inherited model policy. Hosted agents instead retain model filtering and optionally add independent agent-boundary moderation through rai_config. Registered agents outside Agent Service do not automatically receive these controls.
+        >
+        > Tool credentials, backend authorization and approval enforcement remain application decisions. Hosted-agent toolbox approval metadata must be consumed by the runtime. Protocol configuration, terminal streaming errors and moderation failure behavior also matter; selecting a policy name is not the same as exercising the deployed control.
         > Source: [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+        > Source: [Foundry policy assignment and runtime scope](https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview)
+        > Source: [Hosted-agent streaming and failure behavior](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agent-guardrails)
 
       - Microsoft Copilot Studio {#copilot-studio}
-        > Message: Low-code authoring still requires explicit governance of data, credentials, and tool effects.
-        > Fact: Managed moderation and threat detection do not certify every answer or action.
-        > Fact: Standard-harness agent/node and prompt-tool moderation defaults differ.
-        > Fact: Tool confirmation, credentials, backend permissions, and data policies are separate controls.
-        > Fact: Harness, model, channel, and evaluation limits affect the deployed behavior.
-        > Copilot Studio provides managed agent experiences and Power Platform governance. In the documented standard harness, agent and generative-answers moderation default to High; managed prompt tools default to Moderate, with node overrides and completion-routing differences. The prompt slider is unavailable for selected Anthropic and Azure AI Foundry models. Allow ungrounded responses governs turns without a source or tool; disabling it does not prove every statement is factual or prevent general knowledge within a sourced response.
+        > Message: Copilot Studio connects low-code agent development to governed knowledge and business tools.
+        > Fact: Topics, knowledge sources and connectors assemble task-specific conversations and actions.
+        > Fact: Power Platform data policies constrain supported connectors, endpoints and publishing capabilities.
+        > Fact: Managed threat detection and configurable moderation provide runtime protection through the platform's own settings.
+        > Fact: Test sets and per-case evidence support quality reviews as agent instructions, knowledge and tools change.
+        > Copilot Studio is useful when an agent should stay close to low-code authoring, managed orchestration and Power Platform administration. Tools extend it into business systems, making connector permissions and publishing authority central design choices rather than implementation details.
         >
-        > Tool confirmation defaults to No. Maker-provided credentials can expose the connection’s authority rather than each user’s permissions; confirmation is not managerial approval or backend authorization. Data policies constrain supported connectors, endpoints, knowledge, channels, HTTP paths, and triggers, not every possible action. Foundry exposes different model/agent/runtime integration choices rather than a universally stronger or weaker safety level. Published channels, execution identities, harness differences, and representative evaluations all matter when determining what the configured agent actually does.
+        > Published agents have managed threat detection. In the standard harness, moderation settings exist at agent, topic and prompt-tool levels, with different defaults and precedence. Allow ungrounded responses is a separate knowledge setting, not a factual-accuracy guarantee. Tool confirmation is separately configured and defaults to No on supported tools.
+        >
+        > A tool using maker-provided credentials can exercise that connection's authority rather than the conversational user's permissions. Sensitive actions therefore need scoped credentials and backend authorization, plus a business-approval workflow where required. Evaluations should cover the relevant user identities and published path. Harness, model and channel differences affect which settings apply.
         > Source: [Copilot Studio evaluation and operational limitations](https://learn.microsoft.com/en-us/microsoft-copilot-studio/analytics-agent-evaluation-intro)
+        > Source: [Knowledge and moderation settings](https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-source-settings)
+        > Source: [Tool confirmation and execution credentials](https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent)
+        > Source: [Published-agent threat detection](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-agent-runtime-view)
 
     - Version & release control {#version-control}
-      > Message: An AI release is the complete combination of code, prompts, models, tools, and knowledge.
-      > Fact: Configuration and retrieval changes can alter behavior without code changes.
-      > Fact: Representative evaluations need a traceable release identity.
-      > Fact: Staged exposure, monitoring, and rollback apply to the whole agent.
-      > A prompt edit, a tool-schema change, or a new retrieval document can change an agent’s behavior even when its executable code is identical. Release identity is therefore broader than a software build number. Reproducibility requires the released combination and awareness of dependencies that can change independently.
+      > Message: Release control makes an agent's behavior traceable and recoverable, not just its code.
+      > Fact: A release record identifies prompts, model versions, retrieval sources, tools, policies and configuration together.
+      > Fact: Representative evaluation gates detect behavioral regressions before wider exposure.
+      > Fact: Staged deployment and operational monitoring reveal effects that test cases miss.
+      > Fact: Rollback criteria and dependency records identify what must be restored when behavior becomes unacceptable.
+      > An agent can change behavior without a code commit: a prompt, model configuration, retrieval source or tool can alter its answers and actions. Release identity must capture that combination and distinguish pinned dependencies from those that can change independently.
       >
-      > Safe deployment practices apply to that whole combination: staged exposure limits the impact of a regression, monitoring reveals whether behavior changed, and evaluations provide repeatable comparisons. A rollback plan must identify the last known acceptable configuration and its dependencies. Restoring binaries alone does not necessarily restore the earlier model, content, policy, or tool behavior.
+      > Safe deployment practices apply to the whole agent. Evaluation evidence supports promotion, staged exposure limits impact, and monitoring checks production behavior. A rollback plan should identify the relevant configuration and dependencies rather than assume restoring an executable alone restores the previous service.
       > Source: [Safe deployment practices and release gates](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments)
       > Source: [Agent evaluation as a regression check](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
 
     - AI threat detection {#ai-threat-detection}
-      > Message: AI threat detection investigates attacks on a running system, not just unsafe text.
-      > Fact: Runtime attack detection differs from moderation and pre-release evaluations.
-      > Fact: AI workloads retain cloud, identity, data-store, and dependency risks.
-      > Fact: Supported protection needs onboarding and useful application investigation context.
-      > A running AI application still exposes conventional cloud configuration, identities, data stores, and tool dependencies. Suspicious AI activity belongs in that wider threat landscape; protection is not equivalent to a content filter. A moderation rejection can be useful evidence without being a complete incident investigation or proof that no backend action occurred.
+      > Message: AI threat detection connects suspicious live activity to an investigation and response path.
+      > Fact: Runtime security monitoring identifies suspicious AI-workload activity beyond pre-release answer testing.
+      > Fact: Cloud posture and workload protection add configuration, identity and dependency context to AI risks.
+      > Fact: Agent version, execution identity and tool traces help locate the affected workflow.
+      > Fact: Alert ownership and response procedures turn detections into containment and corrective action.
+      > A running AI application remains a cloud workload with identities, data stores and external dependencies. Threat detection addresses suspicious activity against that system; content moderation addresses selected material in a request or response. Evaluations, prevention and security monitoring therefore answer different questions.
       >
-      > Defender for Cloud offers supported protection scenarios whose coverage and prerequisites need separate validation. Application observability adds the context needed to interpret an alert: which agent version, identity, request, and tool path were involved. Detection must connect to an operational response; it does not automatically prevent every attack or replace scoped authorization.
+      > Microsoft Defender for Cloud provides supported AI posture and threat-protection scenarios with resource- and plan-specific onboarding. Investigators also need available application evidence to locate the affected agent version, identity and tool path. An accountable alert owner and an explicit response process connect those signals to containment and repair.
       > Source: [Defender for Cloud protection plans and supported workloads](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 
       - Defender for Cloud AI protection {#defender-ai}
-        > Message: Defender for Cloud AI coverage must match the actual provider, resource, and protection plan.
-        > Fact: Supported generative AI workloads can receive posture and threat information.
-        > Fact: A general cloud subscription does not establish every agent’s coverage.
-        > Fact: Identity, data protection, and runtime authorization remain separate responsibilities.
-        > AI posture information concerns the application’s security configuration and exposure, while threat information helps investigate suspicious runtime activity. Both belong within Defender for Cloud’s supported AI scenarios, not a universal control over every agent platform. Provider, resource type, plan, and onboarding define what is actually protected.
+        > Message: Defender for Cloud adds AI-workload risk and attack evidence to cloud security operations.
+        > Fact: AI security posture capabilities discover supported workloads and identify exposure in their cloud context.
+        > Fact: AI threat protection produces alerts for suspicious generative-AI activity using supported signals.
+        > Fact: Defender XDR integration lets security teams correlate AI-workload alerts with a broader incident.
+        > Fact: Resource-specific onboarding and an assigned response owner connect supported protection to operational action.
+        > Defender for Cloud includes AI posture and threat-protection capabilities, serving different purposes. Posture work identifies and prioritizes weaknesses; threat protection monitors supported generative-AI activity and supplies security alerts. Defender XDR integration helps analysts correlate these alerts with other activity during an investigation.
         >
-        > Enabling a relevant protection plan does not make an agent’s tool permissions safe or establish who owns incident response. Scoped identities, data-handling controls, and backend authorization are still required. Evidence of coverage needs to be tied to the deployed workload and its supported onboarding state, alongside a clear route from alerts to investigation and remediation.
+        > The documented AI threat-protection scope covers supported Azure OpenAI and Azure AI Model Inference models and scans text tokens, not image or audio tokens. Coverage and onboarding depend on the resource and relevant plan. Alert ownership, agent context and a response procedure are needed to turn that coverage into effective operation; identity authorization and application guardrails remain complementary controls.
         > Source: [Defender for Cloud AI capabilities](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
+        > Source: [AI threat-protection scope and incident correlation](https://learn.microsoft.com/en-us/azure/defender-for-cloud/ai-threat-protection)
 
   - AI gateway {#ai-gateway}
-    > Message: An AI gateway centralizes shared traffic policy, not every business decision.
-    > Fact: Policies only govern model and tool traffic routed through the gateway.
-    > Fact: Authentication, routing, usage limits, and telemetry can share an entry point.
-    > Fact: Resource authorization and acceptable tool actions remain application responsibilities.
-    > A gateway provides a common place to apply selected policies rather than duplicating them in every model client. That role connects API Management, fairness controls, backend routing, and usage economics. Its boundary is the traffic that actually traverses it, not every AI request in the organization.
+    > Message: An AI gateway gives shared model and tool traffic consistent access, capacity and usage policies.
+    > Fact: API Management centralizes authentication and selected policies for supported traffic routed through the gateway.
+    > Fact: Token quotas allocate shared consumption between consumers and reduce noisy-neighbor impact.
+    > Fact: Routing and fallback distribute calls across compatible backends with defined failure behavior.
+    > Fact: Token economics and showback connect usage evidence to business value and financial accountability.
+    > A gateway creates a common policy point between consumers and supported model or tool APIs. It is useful when many applications share backends and need consistent access rules, consumer identification and usage evidence. Azure API Management supplies AI gateway capabilities as part of its existing gateway, not as a separate product.
     >
-    > A common entry point can establish which consumer is making a call and apply supported usage policy. It cannot infer all business rules inside the target application. For example, a valid model API request does not establish entitlement to a particular customer record or permission to complete a consequential tool operation.
+    > Quotas help distribute capacity, while routing and circuit breakers manage backend selection and failure. Those policies need a broader design: fallback models must be evaluated, data-processing constraints must remain acceptable, and cost reports must be reconciled with billing. The gateway governs the traffic brought through it; backend authorization still determines whether a business action is permitted.
     > Source: [API Management generative AI gateway capabilities](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 
     - Azure API Management {#api-management}
-      > Message: AI gateway is an API Management capability, not a separate product.
-      > Fact: Supported AI policies cover model APIs, agents, and tools.
-      > Fact: Consumer identity enables meaningful authentication, limits, and telemetry.
-      > Fact: Backend routing and token controls only affect routed supported traffic.
-      > API Management implements the AI gateway role using supported gateway and policy capabilities. A model or tool consumer sends a request through that boundary, where configured authentication, usage, routing, and telemetry policies can apply. This implementation is distinct from the broader architectural role and from API protection as a security concern.
+      > Message: Azure API Management applies reusable API policies to shared AI backends and consumers.
+      > Fact: Gateway authentication and supported backend credentials establish controlled access to model and tool APIs.
+      > Fact: Token-limit policies allocate consumption using explicit consumer counter keys.
+      > Fact: Backend pools and circuit breakers distribute load and avoid repeatedly calling unhealthy endpoints.
+      > Fact: Token metrics and Application Insights integration explain consumption and operational behavior by consumer.
+      > AI gateway is a set of API Management capabilities, not a separate product. It extends the existing API gateway to supported model APIs, remote Model Context Protocol (MCP) servers and agent APIs. A shared entry point lets teams apply access, rate and monitoring policy consistently across their consumers.
       >
-      > That distinction prevents a product label from becoming a blanket coverage claim. An agent’s calls only receive the relevant gateway policy if its traffic is routed through the supported path. The identity used to group consumers also determines whether usage limits and reports reflect the intended teams, applications, or tenants.
+      > Token policies can use a consumer-specific counter key, while backend pools and circuit breakers manage routing and failure handling. Token metrics can include dimensions for application or consumer analysis in Application Insights. Capability availability depends on tier and API schema; backend capacity, business authorization and financial reconciliation remain separate design responsibilities.
       > Source: [AI gateway in Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 
     - Token quotas & fairness {#selective-throttling}
-      > Message: Token limits distribute shared capacity; they do not increase model capacity.
-      > Fact: Per-consumer token or request limits reduce noisy-neighbor impact.
-      > Fact: Reliable caller identity is necessary for meaningful allocation.
-      > Fact: Allowance exhaustion and backend saturation are different operating conditions.
-      > A caller with a large context or many generated tokens can consume disproportionate shared capacity even when request counts look modest. Supported gateway token and request policies depend on reliably identified consumers. Such limits can protect a team’s allowance or distribute access, provided the relevant traffic actually follows the gateway path.
+      > Message: Per-consumer limits keep one workload from consuming everyone else's AI capacity or budget.
+      > Fact: Reliable consumer identity makes request and token limits attributable to the right application or team.
+      > Fact: Token rate limits control short-term pressure; period quotas allocate a longer-term usage allowance.
+      > Fact: API Management policies enforce supported limits on model traffic routed through the gateway.
+      > Fact: Clear rejection, bounded retry and degraded behavior keep exhausted allowances from amplifying load.
+      > Request counts alone treat a short question and a large document analysis alike. Token-aware controls account for that difference, while per-consumer keys let a shared service distribute allowances. API Management supports token-per-minute limits and quotas over configured periods for supported model APIs.
       >
-      > A consumer exhausting its allowance is different from the upstream model running out of capacity. Raising a gateway quota cannot create new backend capacity. The application still needs defined handling for rejected requests and saturation, with bounded retry or degraded behavior so that repeated calls do not amplify contention or obscure the reason for refusal.
+      > Consumer allowance exhaustion and backend capacity saturation are different failures. Increasing a gateway quota does not add model capacity. Applications should handle rejection predictably and bound retries so a constrained service is not flooded with repeated attempts; fairness policies should protect useful access for other consumers.
       > Source: [AI gateway token controls and monitoring](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 
     - Routing & fallback {#ai-routing}
-      > Message: Fallback is a change in behavior and data handling, not merely a second URL.
-      > Fact: Backends need compatible APIs, credentials, and usable capacity.
-      > Fact: A replacement model can change quality and tool behavior.
-      > Fact: Another region can change dependencies and data-processing obligations.
-      > A gateway can centralize supported backend selection and failover, but routing does not make model endpoints interchangeable. API compatibility, credentials, capacity, model behavior, and data-handling constraints all shape the recovery choice. A reachable replacement endpoint can still be an unsuitable recovery choice if it cannot complete the actual task acceptably.
+      > Message: Routing improves AI availability only when fallback backends are ready to do the same acceptable work.
+      > Fact: Backend selection distributes calls across compatible endpoints with a defined priority or balancing strategy.
+      > Fact: Circuit breakers and bounded failure handling avoid repeatedly sending work to an unhealthy backend.
+      > Fact: Fallback evaluations check task quality, tool behavior, credentials and usable capacity before an outage.
+      > Fact: Multi-region recovery includes data-processing constraints and dependencies as well as a second endpoint.
+      > A gateway can centralize backend selection and failure policies. API Management supports backend pools and circuit breakers, helping distribute work and temporarily avoid unavailable services. These mechanisms improve routing, but a second endpoint must also have suitable capacity and behavior.
       >
-      > Multi-region recovery adds regional dependencies and processing obligations to that assessment. Failure conditions also need to be explicit: an unavailable service and an application-level refusal are not necessarily reasons for the same rerouting decision. Representative fallback tests should cover task quality, tool behavior, and capacity, rather than only verifying that a second endpoint returns a response.
+      > A different model or region may change answers, tool use or data-processing obligations. Recovery design should define which failures justify rerouting and test representative tasks against the fallback. An application refusal is not automatically an outage to bypass, and an uncertain consequential tool result needs reconciliation rather than an indiscriminate retry elsewhere.
       > Source: [AI gateway routing, balancing, and resilience](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 
     - FinOps & token economics {#finops-tokenomics}
-      > Message: The meaningful AI cost metric is cost per useful outcome, not token price alone.
-      > Fact: Input/output tokens, tools, retries, evaluations, and operations all contribute cost.
-      > Fact: Gateway usage signals are not a complete accounting system.
-      > Fact: Quality and latency tradeoffs affect the economics of completed work.
-      > A low token price can coexist with poor economics when an agent needs repeated attempts, expensive tools, or substantial operating effort to finish a task. Consumption signals support showback and chargeback, but tools, evaluations, retries, and operational work belong in the wider cost model. Request counts alone can miss important consumption differences.
+      > Message: AI cost optimization should reduce the cost of a useful outcome, not merely the price of a token.
+      > Fact: Outcome-based unit economics compares spending with correctly completed business tasks.
+      > Fact: Workflow accounting includes input/output tokens, tools, retries, evaluations and operational overhead.
+      > Fact: Quality and latency comparisons expose cheap configurations that create more unsuccessful work.
+      > Fact: Gateway consumption telemetry and billing reconciliation support budgets and showback decisions.
+      > A low token price can be misleading if the workflow needs longer prompts, repeated attempts or more tool calls to complete a task. Define the useful outcome first, such as a correctly resolved request, and compare total consumption and operational effort against that denominator.
       >
-      > Gateway token telemetry and limits help explain and constrain supported traffic; actual billing and relevant pricing remain necessary for financial interpretation. A useful outcome denominator also needs an explicit definition, such as a correctly resolved request rather than any generated answer. Otherwise a cheaper but less effective configuration can appear more efficient than it is.
+      > API Management can supply supported token telemetry and usage limits for gateway traffic. Combine those signals with model pricing, actual billing and non-model costs. This makes the tradeoff between quality, latency and repeat work visible, while showback assigns the resulting consumption to the teams or applications driving it.
       > Source: [AI gateway usage controls and token observability](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 
     - Showback & chargeback {#chargeback}
-      > Message: Usage attribution becomes chargeback only through an agreed financial allocation process.
-      > Fact: Showback explains consumption; chargeback assigns financial responsibility.
-      > Fact: Consumer identity and telemetry need deliberate dimensions.
-      > Fact: Billing reconciliation and shared-cost rules are not generated automatically by a gateway.
-      > A tenant, application, or consumer identifier can connect AI consumption to the party that caused it, provided instrumentation preserves that dimension. This technical attribution differs from financial responsibility: telemetry does not automatically produce an accurate invoice. Unsuccessful work and shared services can also contribute costs that token counts omit.
+      > Message: Showback makes AI consumption visible; chargeback assigns cost responsibility through agreed allocation rules.
+      > Fact: Consumer identity and application dimensions connect usage to the team or service creating it.
+      > Fact: Showback reports explain consumption and cost drivers before money is transferred.
+      > Fact: Chargeback rules allocate direct and shared costs under an agreed finance process.
+      > Fact: Billing reconciliation accounts for pricing, shared services and unsuccessful work beyond raw token totals.
+      > Showback answers who used the service and what drove spending. Chargeback goes further by assigning financial responsibility. Both need consistent consumer identities and an allocation model that explains shared infrastructure, tools and operational work rather than treating every token as the entire cost.
       >
-      > Showback can make those patterns visible before an organization assigns charges. Chargeback additionally needs trusted reporting, reconciliation with billing, and finance-owned decisions about shared costs and exceptions. Application Insights may contribute useful dimensions, but its presence is not evidence that the full cost model or allocation rules have been implemented.
+      > Application Insights can contribute application and consumer dimensions when instrumentation supplies them. Usage reports should be reconciled with billing and the agreed shared-cost rules. A telemetry dimension supports attribution; the financial process determines how that attributed consumption becomes a charge.
       > Source: [AI gateway consumer and usage telemetry](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
       > Source: [Azure cost allocation rules](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/allocate-costs)
 
   - AI observability {#ai-observability}
-    > Message: AI observability connects task outcomes to the identities, tools, and dependencies behind them.
-    > Fact: Quality, latency, errors, token use, and tool execution need combined interpretation.
-    > Fact: Production findings can become privacy-reviewed regression cases.
-    > Fact: Prompt and response logging creates data-protection responsibilities.
-    > A final answer does not explain whether a tool failed, a dependency was slow, or an agent used excessive tokens before completing the task. Connecting task behavior with traces and application dependencies makes operational evidence useful for a real diagnosis. Metrics should describe useful outcomes as well as infrastructure health.
+    > Message: AI observability explains how a user task became a result, a failure or a business action.
+    > Fact: Correlated traces connect the request to retrieval, model calls, tools and dependent services.
+    > Fact: Quality, latency, errors and token usage reveal different causes of poor user outcomes.
+    > Fact: Privacy-aware telemetry limits sensitive prompt and response collection and controls access and retention.
+    > Fact: Production findings become regression cases that improve future agent evaluations and releases.
+    > A slow or incorrect answer can originate in retrieval, a tool, a model call or an application dependency. Observability connects those steps to the user task so operators can investigate a specific execution instead of relying only on aggregate request counts. Application Insights supplies supported instrumentation within the wider Azure Monitor platform.
     >
-    > Production requests can expose edge cases missing from an evaluation dataset. Suitable examples can improve regression tests after privacy review, rather than being copied indiscriminately from logs. Collecting every prompt and response is not a default observability strategy: sensitive payload access, retention, and the minimum detail required for investigation remain explicit design decisions.
+    > Collect the evidence needed to understand quality, cost and failures without logging every sensitive payload by default. Access, retention and payload handling are explicit design choices. Suitable production examples should be privacy-reviewed and turned into evaluation cases, closing the loop between real incidents and future release checks.
     > Source: [Azure Monitor telemetry and analysis](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
     > Source: [Use agent evaluations to investigate quality](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
 
     - Application Insights {#application-insights}
-      > Message: Application Insights reveals agent behavior only where instrumentation provides evidence.
-      > Fact: Application Insights is application monitoring within Azure Monitor.
-      > Fact: Supported AI telemetry depends on instrumentation and platform integration.
-      > Fact: Trace access, retention, and sensitive-payload handling need explicit controls.
-      > Application Insights can relate a slow agent request to its application and tool dependencies rather than showing only a final error or response time. This application-focused evidence belongs within the broader Azure Monitor platform. Infrastructure and application telemetry describe different parts of the same operational chain, not disconnected monitoring products.
+      > Message: Application Insights connects AI application performance to the dependencies behind each execution.
+      > Fact: Application telemetry relates requests, failures and dependency calls to a shared execution context.
+      > Fact: Supported AI instrumentation adds model and tool evidence needed to investigate agent behavior.
+      > Fact: Application and consumer dimensions support usage analysis and financial attribution.
+      > Fact: Azure Monitor context connects application symptoms to wider service health and operational investigation.
+      > Application Insights is Azure Monitor's application performance monitoring capability. With suitable instrumentation, operators can follow a slow agent request into model calls, retrieval or tools and relate the application symptom to dependent services. The available detail depends on the SDK and platform integration actually used.
       >
-      > Useful evidence depends on what the application instruments and which integrations are supported. Consumer and application dimensions can also support usage analysis, but do not constitute a complete financial allocation process. Access to traces, retention periods, and sensitive content handling need deliberate decisions so that diagnosing an AI request does not create a new uncontrolled data repository.
+      > Dimensions for application, agent version or consumer make telemetry more useful for investigation and usage analysis. They must be designed and collected appropriately; they do not supply a financial allocation model by themselves. Sensitive prompt and response handling, trace access and retention should be selected deliberately for the operating purpose.
       > Source: [Azure Monitor and AI-agent monitoring](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
+      > Source: [Foundry agent instrumentation and integration](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
 
 - Governance & compliance {#governance-compliance}
-  > Message: Governance assigns decisions and evidence; compliance requires an obligation-specific assessment.
-  > Fact: Ownership, policies, evidence, and accepted risk are organizational responsibilities.
-  > Fact: Technical control coverage differs from legal interpretation.
-  > Fact: Products support compliance work but do not confer compliance automatically.
-  > Governance establishes who has authority to make decisions, own controls, and accept risk. Compliance evaluates applicable obligations in the organization’s actual context. A configured control may contribute evidence, but its technical result is not the same as a legal interpretation or proof that operating procedures are effective.
+  > Message: Governance makes risk decisions accountable and turns obligations into controls people can operate and explain.
+  > Fact: Security foundations and the governance lifecycle connect shared responsibility to owned, tested and maintained controls.
+  > Fact: Regulations and audit evidence connect applicable duties to documented decisions, operating records and investigation processes.
+  > Fact: Data stewardship and AI governance establish who can approve information use, evaluate outcomes and respond when risks change.
+  > Governance establishes decision rights: who owns a service or dataset, approves a control, accepts an exception and funds improvement. Shared responsibility separates provider and customer duties, while the governance lifecycle carries a requirement through design, testing, operation and retirement. This makes security repeatable as teams and services grow.
   >
-  > Security foundations and a maintained governance lifecycle turn principles into owned controls. Regulations, investigation requirements, data stewardship, and AI governance then introduce different evidence and decision needs. Microsoft Purview can support relevant governance and compliance work, but those areas do not collapse into one universal product checklist or remove accountability for how the controls are operated.
+  > Compliance adds an obligation-specific view of those arrangements. Privacy, AI and operational-resilience requirements call for different evidence and processes, such as a personal-data request workflow, an AI evaluation record or a recovery exercise. Audit and investigation preserve the records needed to explain what happened. Data stewards and AI owners provide the business context that a technical configuration cannot supply. Legal applicability depends on the activity, organizational role and jurisdiction; specialists interpret those boundaries while control owners maintain the supporting evidence.
   > Source: [Microsoft Purview governance and compliance](https://learn.microsoft.com/en-us/purview/purview)
 
   - Security foundations {#security-foundations}
-    > Message: Shared responsibility and Zero Trust are operating principles, not a product purchase.
-    > Fact: Zero Trust combines explicit verification, least privilege, and assumed breach.
-    > Fact: Platform and workload responsibilities need clear ownership.
-    > Fact: Landing zones and Well-Architected guidance address different design levels.
-    > Security foundations establish the trust assumptions and responsibilities behind individual controls. Explicit verification, least privilege, and assumed breach guide decisions across identities, data, and applications rather than belonging to a single product. Shared responsibility makes clear which protections the platform supplies and which remain with the organization or workload team.
+    > Message: Shared responsibility and Zero Trust give platform and workload teams a common basis for security decisions.
+    > Fact: Shared responsibility identifies which protections the cloud provider supplies and which the organization must design and operate.
+    > Fact: Zero Trust combines explicit verification, least privilege and assume-breach design to limit access and contain compromise.
+    > Fact: Azure landing zones establish shared platform foundations; the Well-Architected Framework tests workload-specific choices against business needs.
+    > Shared responsibility starts with the service model and the actual division of operational duties. A managed service can shift infrastructure operation to the provider while the customer still governs identities, data use and application configuration. Named owners make gaps and handoffs visible before controls are selected.
     >
-    > Azure landing zones organize common platform decisions, while the Azure Well-Architected Framework examines workload-specific tradeoffs. A platform baseline therefore does not automatically settle every application security or recovery question. Undocumented boundaries between platform and workload ownership can leave gaps even when each team believes a control has been addressed by the other.
+    > Zero Trust is a design approach: verify requests using relevant evidence, give only the access needed and design for the possibility that a component is already compromised. Least privilege reduces what an identity can do; segmentation and monitoring help contain and detect misuse. Azure landing zones apply common platform decisions consistently, while the Azure Well-Architected Framework examines the individual workload's security, reliability and other tradeoffs. Together they connect organization-wide baselines to the application's actual risks.
     > Source: [Landing zone security design decisions](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/security)
 
     - Azure landing zones {#azure-landing-zone}
-      > Message: Landing zones create a repeatable platform foundation without guaranteeing individual workload security or recovery.
-      > Fact: Identity, networking, management, and governance are shared architecture concerns.
-      > Fact: Landing zones are reference architecture and implementation guidance, not a standalone product.
-      > Fact: Azure Policy can assess or enforce supported baseline requirements.
-      > Fact: Assignments and exemptions need controlled rollout.
-      > Azure landing zones organize shared platform responsibilities before individual workloads arrive. They establish common identity, network topology, management, ownership, and governance decisions. That consistency helps workload teams inherit a known foundation, but it does not establish that every application traffic path is secure or that a service can meet its recovery objectives.
+      > Message: Azure landing zones give workloads a repeatable platform with clear security boundaries and operating responsibilities.
+      > Fact: Identity, subscriptions and management groups organize ownership and the scopes at which platform standards apply.
+      > Fact: Shared networking and security operations establish traffic boundaries and a common foundation for monitoring and response.
+      > Fact: Azure Policy turns supported configuration standards into repeatable assessments and guardrails as workloads are onboarded.
+      > An Azure landing zone is reference architecture and implementation guidance for organizing the cloud platform. Shared identity, connectivity, management and governance decisions reduce the need for each workload team to invent its own foundations. Subscription and management-group structure also determine where common controls are assigned and which teams operate them.
       >
-      > Azure Policy initiatives can make supported resource standards repeatable at the appropriate scope. Assignments and exemptions need staged, understood rollout because baseline enforcement can unexpectedly block legitimate deployment. Workload-specific design still needs its own assessment, including the tradeoffs examined by the Azure Well-Architected Framework rather than assuming platform adoption completes the architecture review.
+      > Network topology and traffic boundaries must support the workload's communication needs, while policy initiatives can assess or enforce supported resource requirements at the appropriate scope. Stage assignments, test representative deployments and document exemptions so baseline changes can be introduced safely. Workload teams build application-specific authorization, recovery and traffic controls on top of that platform; Well-Architected reviews help evaluate those remaining design choices.
       > Source: [Security in Azure landing zones](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/security)
+      > Source: [Azure Policy definitions, assignments and effects](https://learn.microsoft.com/en-us/azure/governance/policy/overview)
 
     - Azure Well-Architected Framework {#well-architected}
-      > Message: Well-Architected review turns workload tradeoffs into an owned improvement backlog.
-      > Fact: The framework covers reliability, security, cost, operations, and performance.
-      > Fact: Recovery time and acceptable data loss are business decisions.
-      > Fact: Assessment is guidance and an improvement process, not a software entitlement.
-      > The Azure Well-Architected Framework helps reason about competing workload qualities rather than providing a product license or a guarantee of good architecture. Security, reliability, cost, operational excellence, and performance can impose different pressures. An assessment is useful when it exposes those tradeoffs and leads to accountable improvements rather than only a completed checklist.
+      > Message: The Azure Well-Architected Framework turns business priorities into explicit workload design tradeoffs and improvements.
+      > Fact: Reliability and Security connect availability, recovery and protection choices to the consequences of failure or compromise.
+      > Fact: Cost Optimization and Performance Efficiency balance resource spending with demand, throughput and response-time needs.
+      > Fact: Operational Excellence makes designs sustainable through observability, safe changes and an owned improvement backlog.
+      > The framework organizes workload review around five pillars: Reliability, Security, Cost Optimization, Operational Excellence and Performance Efficiency. Its principles and assessment tools help teams explain why a design fits their business priorities. A platform baseline provides a starting point; the workload review examines the application's own dependencies, users and failure modes.
       >
-      > Recovery objectives make reliability decisions concrete: acceptable downtime and data loss influence redundancy, backup, recovery design, and cost. Proposed arrangements still need evidence that they can meet those objectives. Shared platform guidance supports the workload, but its own requirements and an owned, measurable improvement backlog remain necessary.
+      > For example, shorter recovery-time and lower data-loss targets may require additional redundancy, backups or operational readiness, with corresponding cost and complexity. Reviewing those choices together exposes tradeoffs that a single-pillar checklist can miss. Record the decision, assign improvement owners and validate outcomes through measurement and exercises so the review produces a maintained architecture rather than a one-time score.
       > Source: [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/)
 
   - Governance lifecycle {#governance-lifecycle}
-    > Message: A control stays effective through ownership, safe change, evidence review, and eventual retirement.
-    > Fact: Requirements and accountable owners precede technical enforcement.
-    > Fact: Testing, approval, staged rollout, and rollback manage change risk.
-    > Fact: Exceptions and changing obligations need reassessment.
-    > Fact: Policy-as-code supports delivery but does not replace risk decisions.
-    > A governance control moves from a business requirement through design, testing, approval, and deployment into ongoing operation. Enforcement is only one stage: a deny policy still needs an owner, monitored results, exception handling, and a decision about when to change or retire it. Unsafe changes can affect service availability as well as policy compliance.
+    > Message: A governance lifecycle keeps controls useful as business risks, systems and obligations change.
+    > Fact: Requirements and ownership translate risk and obligations into a control with a purpose, accountable owner and acceptance criteria.
+    > Fact: Policy-as-code and staged rollout make technical changes reviewable, testable and reversible before broad enforcement.
+    > Fact: Monitoring and exception review use operating evidence to improve controls, renew risk decisions or retire obsolete requirements.
+    > A control begins with a requirement and a decision about who owns its outcome. Design defines the intended behavior and evidence, testing checks representative cases, and approval establishes when it is safe to deploy. Policy-as-code makes the technical delivery repeatable through versioned definitions and validation gates, while the lifecycle also governs people and risk decisions.
     >
-    > Regulations and internal standards supply requirements, while the lifecycle translates them into maintained controls and evidence. Reassessment is necessary when business use or obligations change; an old technical compliance result is not perpetual legal assurance. Policy-as-code makes technical changes repeatable without replacing accountable acceptance of risk or recovery from a harmful rollout.
+    > For example, a rule restricting deployment regions should be tested against permitted and prohibited deployments before enforcement expands. Its owner needs a known approved version and an authorized rollback path if the change blocks legitimate operations. After rollout, monitoring shows actual results and exceptions identify requirements needing adjustment. Periodic review considers changed regulations, business use and evidence so an exception expires or is renewed deliberately and an obsolete control can be retired.
     > Source: [Monitor governance and continuously improve controls](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/monitor-cloud-governance)
     > Source: [Policy-as-code workflow and validation gates](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-as-code)
 
     - Policy-as-code {#policy-as-code}
-      > Message: Policy-as-code makes guardrail delivery reviewable and repeatable; Azure Policy remains the enforcement engine.
-      > Fact: Definitions, initiatives, assignments, parameters, and exemptions belong in versioned change control.
-      > Fact: Tests need compliant, noncompliant, and edge-case resources plus remediation checks.
-      > Fact: GitHub Actions or Azure Pipelines can deliver reviewed changes.
-      > Fact: Pipeline scope, production approval, and configuration drift remain governance concerns.
-      > Policy-as-code applies software-delivery discipline to supported policy resources: version control, review, representative tests, and staged promotion. A definition stored in Git is not an active guardrail, and deploying it does not automatically repair existing resources. Azure Policy evaluates and enforces the deployed resources; the pipeline is a delivery mechanism rather than a second policy engine.
+      > Message: Policy-as-code makes guardrail changes traceable and safer to deliver across environments.
+      > Fact: Version control captures definitions, initiatives, assignments and exceptions so reviewers can understand and approve each change.
+      > Fact: DevSecOps testing checks compliant, noncompliant and edge-case resources before a guardrail can affect production.
+      > Fact: GitHub Actions or Azure Pipelines promote approved policy resources in stages; drift checks compare deployed controls with the approved version.
+      > Policy-as-code applies software-delivery discipline to technical governance. Versioned policy resources record what changed and why; peer review and automated validation help catch a rule that would block legitimate deployments or modify resources unexpectedly. Test remediation separately from evaluation because those behaviors have different operational consequences.
       >
-      > GitHub Actions or Azure Pipelines can orchestrate validation and deployment without requiring one repository template. Their deployment identities need limited scope, with validation separate from production approval. Tests cover compliant, noncompliant, and edge-case resources, including remediation behavior, while comparison with the approved configuration reveals manual drift. Governance ownership and accepted risk remain outside what a successful pipeline run can prove.
+      > GitHub Actions or Azure Pipelines can run scripted checks and deploy supported Azure Policy resources using a scoped identity and approval gates. Azure Policy evaluates the deployed assignments; the pipeline controls how they reach each environment. Staged promotion, a known approved version and a rollback decision support safe recovery from a bad rollout. Comparing live definitions, assignments and exemptions with the approved version also detects manual drift that a passing deployment run would miss.
       > Source: [Design Azure Policy as Code workflows](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-as-code)
 
   - Policy enforcement {#policy-enforcement}
-    > Message: Enforcement translates an approved standard into supported behavior, remediation, and governed exceptions.
-    > Fact: Denying, auditing, remediating, and accepting deviations are different decisions.
-    > Fact: Assignments determine the context of a compliance result.
-    > Fact: Owners remain responsible for exceptions, review, and retirement.
-    > Policy enforcement turns a standard into technical behavior that a supported control can actually evaluate or apply. The choice between auditing, denying, remediating, or explicitly accepting a deviation changes both risk and operational impact. A denied deployment is not inherently a successful business outcome without understanding what the assignment was intended to achieve.
+    > Message: Policy enforcement makes approved standards consistent by choosing how systems should respond to deviations.
+    > Fact: Audit and deny serve different purposes: auditing exposes deviations, while denial blocks matching changes.
+    > Fact: Supported remediation addresses existing noncompliance through controlled changes with explicit ownership and permissions.
+    > Fact: Azure Policy assignments and governed exceptions target guardrails to the right resources while preserving accountable risk decisions.
+    > An approved standard becomes operational when its response is explicit. Auditing is useful for understanding current exposure and rollout impact; denial prevents a matching noncompliant change. Supported modification or deployment effects can correct particular configurations. Each control therefore needs a defined outcome, scope and owner rather than a generic instruction to enforce policy.
     >
-    > Azure Policy supplies resource-configuration mechanisms, while the governance lifecycle supplies ownership and the authority to change or retire controls. Remediation and exceptions need accountable decisions rather than being left implicit in a compliance dashboard. Evidence about an assigned control must therefore be interpreted in its actual scope and business context.
+    > Azure Policy implements these choices for supported resource requirements. Existing resources need a deliberate remediation plan, including the permissions and operational approval for changes. An exception records why a requirement is waived for a particular scope, who accepts the risk and when the decision should be reviewed. Monitoring feeds these results back into the governance lifecycle so the standard remains practical and effective.
     > Source: [Azure Policy evaluation, effects, and remediation](https://learn.microsoft.com/en-us/azure/governance/policy/overview)
 
     - Azure Policy {#azure-policy}
-      > Message: Azure Policy evaluates assigned technical configurations, not an organization’s legal compliance.
-      > Fact: Supported resource requirements can be assessed or enforced at scale.
-      > Fact: Definitions, initiatives, scope, and effects shape the result.
-      > Fact: Policy-as-code delivers resources but is not the evaluation engine.
-      > Fact: Existing noncompliance and exemptions need accountable handling.
-      > Azure Policy evaluates and enforces supported resource-configuration requirements through deployed definitions and assignments. Initiatives group requirements, while assignment scope and policy effects determine the relevant behavior. A compliance report therefore describes the assigned technical checks rather than certifying an organization against a law or proving every security risk has been addressed.
+      > Message: Azure Policy scales resource guardrails by evaluating configuration rules at the scopes an organization manages.
+      > Fact: Definitions and initiatives express requirements once; assignments apply them to management groups, subscriptions or smaller resource scopes.
+      > Fact: Audit identifies deviations and deny blocks matching changes, allowing visibility-first rollout before preventive enforcement.
+      > Fact: Modify and deployIfNotExists support targeted correction; remediation tasks address eligible existing resources using an authorized managed identity.
+      > Azure Policy compares supported resource properties with rules expressed in policy definitions. An initiative groups related definitions, and an assignment selects the scope and parameters. This makes standards such as allowed deployment regions or required diagnostic settings repeatable across teams. Compliance results show which assigned requirements resources satisfy and help owners prioritize action.
       >
-      > Policy-as-code governs review and delivery of those resources, and cloud posture findings may motivate which requirements deserve attention. Neither supplies the ownership decisions around exceptions or existing noncompliance. Assignment design, exemption approval, and remediation responsibility remain part of the governance lifecycle rather than automatic consequences of a favorable compliance score.
+      > Effects determine the response. Audit reports deviations; deny blocks matching changes; modify and deployIfNotExists can change or deploy supported configurations. Existing eligible resources are handled through remediation tasks, and the assignment's managed identity needs appropriate permissions for those changes. Scope, exemptions and operational ownership are therefore part of control design. Policy-as-code provides the review and rollout workflow, while cloud-posture findings can help identify which resource risks deserve new or revised guardrails.
       > Source: [Azure Policy overview](https://learn.microsoft.com/en-us/azure/governance/policy/overview)
 
   - Regulations & standards {#regulations}
-    > Message: Regulatory applicability and sufficient evidence depend on context, not a product checklist.
-    > Fact: Organization, activity, sector, and jurisdiction affect applicable obligations.
-    > Fact: GDPR, the EU AI Act, and NIS2/DORA address different concerns.
-    > Fact: Technical controls and assessment scores are not legal determinations.
-    > Regulations and standards introduce requirements whose applicability depends on the organization, its activities, and the relevant jurisdiction. Privacy, AI, cybersecurity, and operational-resilience obligations overlap but do not impose one identical set of duties on every entity or system. Legal and compliance interpretation is therefore separate from selecting a technical control.
+    > Message: Understanding the applicable rules helps teams prioritize the controls and evidence that protect people and sustain important services.
+    > Fact: GDPR connects personal-data use to lawful purposes, individual rights and accountable handling throughout the data lifecycle.
+    > Fact: The EU AI Act connects an AI system's use and organizational role to risk management, transparency and oversight obligations.
+    > Fact: NIS2 and DORA address cyber-risk and operational resilience; Compliance Manager helps organize scoped assessments, actions and evidence.
+    > Regulations impose legal duties within a defined scope; standards provide structured requirements that may also become contractual or regulatory expectations. Applicability depends on the entity, activity, jurisdiction and role. A useful assessment starts with that scope and maps relevant obligations to owners, operational processes and evidence, rather than beginning with a product checklist.
     >
-    > Microsoft compliance guidance and Purview Compliance Manager can help organize assessment and evidence work. They do not determine the organization’s legal role or establish that a score is sufficient proof. Operating procedures, accountable decisions, and contractual or other nontechnical requirements may remain necessary even when the mapped technical controls are implemented and report compliant results.
+    > These examples solve different problems. GDPR addresses personal-data processing and rights; the EU AI Act uses risk- and role-based obligations for AI; NIS2 concerns cybersecurity across covered sectors and national implementing law; DORA addresses digital operational resilience in the financial sector. Their detailed requirements, exceptions and application dates need current specialist interpretation. Microsoft Purview Compliance Manager can structure assessment and improvement work, including customer and provider responsibilities, while evidence from actual operations supports the organization's conclusions.
     > Source: [Microsoft compliance offerings and responsibility boundaries](https://learn.microsoft.com/en-us/compliance/regulatory/offering-home)
+    > Source: [European Commission GDPR principles](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en)
+    > Source: [European Commission AI Act framework and implementation](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+    > Source: [European Commission NIS2 scope and requirements](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive)
+    > Source: [ESMA DORA scope and resilience pillars](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/digital-operational-resilience-act-dora)
+    > Source: [Compliance Manager assessments, actions and responsibilities](https://learn.microsoft.com/en-us/purview/compliance-manager)
 
     - GDPR {#gdpr}
-      > Message: GDPR accountability follows personal-data processing beyond the configuration of security tools.
-      > Fact: Purpose, access, retention, and data-subject obligations belong to the same lifecycle.
-      > Fact: Technical protection supports but does not replace organizational processes.
-      > Fact: Compliance Manager can organize actions and evidence, not certify GDPR compliance.
-      > GDPR-related work connects the processing of personal data to its purpose, permitted access, retention, and accountability. Security controls contribute protection and evidence, but they do not supply the legal interpretation of the organization’s processing or complete its obligations toward data subjects. Those questions require organizational decisions and processes as well as technology.
+      > Message: GDPR makes personal-data use accountable by connecting business purposes to people's rights and proportionate safeguards.
+      > Fact: Lawfulness and purpose limitation establish why personal data is processed and how that use is explained to individuals.
+      > Fact: Data minimisation and storage limitation reduce unnecessary collection and retention, alongside accuracy and appropriate security.
+      > Fact: Data-subject rights and accountability require owned response processes, risk assessments and evidence of how data is handled.
+      > The General Data Protection Regulation (GDPR) governs personal-data processing within its material and territorial scope. A controller determines the purposes and means of processing; a processor acts on the controller's behalf. Those roles matter because responsibilities differ. Scope, lawful basis, international transfers and any applicable exceptions need assessment for the actual processing, not just the location of a database.
       >
-      > Microsoft Purview Compliance Manager can organize relevant assessment actions and supporting records. The value lies in maintained evidence tied to real operations, rather than a completed assessment being treated as certification. Access controls and deletion settings remain useful mechanisms, while responsibility for applicable duties and the adequacy of the evidence stays with the organization.
+      > Purpose limitation connects collection to a defined use, data minimisation limits what is needed, and storage limitation constrains how long it is retained. For example, a service can document why it needs contact information, restrict access to relevant staff and define its retention decision. Data-subject requests, breach handling and data protection impact assessments for processing likely to create high risk need accountable procedures. Compliance Manager can organize related improvement actions and evidence, while data-protection controls implement parts of the operational safeguards.
       > Source: [Microsoft GDPR compliance offering and supporting guidance](https://learn.microsoft.com/en-us/compliance/regulatory/gdpr)
+      > Source: [European Commission GDPR principles](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en)
 
     - EU AI Act {#eu-ai-act}
-      > Message: AI Act obligations depend on organizational role and actual system use, not the deployment of an AI product.
-      > Fact: Role, use case, and risk classification affect applicable obligations.
-      > Fact: Evaluation, documentation, oversight, and data governance may support evidence.
-      > Fact: Legal interpretation remains separate from technical deployment and evaluation.
-      > EU AI Act considerations depend on the organization’s role and the actual use and classification of the AI system. Treating every system as having identical duties obscures the decisions that matter. Applicable obligations and the sufficiency of evidence therefore need legal interpretation rather than an assumption based on the AI platform selected.
+      > Message: The EU AI Act ties AI obligations to intended use and organizational role so governance addresses risks to people.
+      > Fact: Risk-based classification distinguishes prohibited practices, high-risk uses and transparency duties instead of treating all AI alike.
+      > Fact: Provider and deployer roles determine responsibilities for documentation, risk management, human oversight and monitoring.
+      > Fact: AI governance connects the applicable duties to accountable owners, evaluation evidence and review when a system's use changes.
+      > The EU AI Act is a risk-based framework for AI, with obligations depending on system use, organizational role and legal scope. Provider and deployer are different roles, and general-purpose AI models have their own obligations. Intended purpose and the way a system is put into service matter more than a generic label such as chatbot or agent. Specific prohibitions, transparency requirements and high-risk rules must be assessed against the applicable legal provisions.
       >
-      > AI governance connects ownership to evaluation and oversight processes. Repeatable evaluations, documentation, and data-governance records may contribute evidence for that work, but they do not independently establish legal compliance. Deploying a Microsoft product does not determine the organization’s role or prove that the system’s intended use satisfies every applicable requirement.
+      > Governance makes the relevant requirements operational through an inventory, classification rationale, ownership, documentation and appropriate human oversight. Agent evaluations can contribute repeatable evidence about behavior; material changes to data, actions or intended use can require renewed assessment. Application is phased and the Commission's current guidance reflects evolving implementation and amendments, so the applicable provisions and dates need current legal review for the actual system. This overview does not prescribe a classification for an individual deployment.
       > Source: [Microsoft responsible AI resources](https://www.microsoft.com/ai/responsible-ai)
+      > Source: [European Commission AI Act framework and implementation](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
 
     - NIS2 & DORA {#nis2-dora}
-      > Message: Cyber-risk and operational-resilience obligations require entity-specific interpretation and operational evidence.
-      > Fact: NIS2 and DORA do not have interchangeable scopes or duties.
-      > Fact: Entity, sector, jurisdiction, and implementing requirements affect applicability.
-      > Fact: Recovery plans and exercises can contribute evidence, not legal certification.
-      > NIS2 and DORA introduce cyber-risk and operational-resilience considerations whose applicability depends on the relevant entity, sector, jurisdiction, and implementing requirements. Their names should not be used as interchangeable labels for one technology checklist. Interpretation, reporting processes, and evidence ownership remain organizational responsibilities rather than outcomes of deploying a security product.
+      > Message: NIS2 and DORA connect cyber-risk governance to the ability to keep important services operating through disruption.
+      > Fact: NIS2 links covered sectors to cybersecurity risk management, management accountability and significant-incident reporting.
+      > Fact: DORA focuses the financial sector on ICT risk, incident handling, resilience testing and third-party dependencies.
+      > Fact: Business continuity and recovery exercises turn resilience plans into evidence about service restoration and operational readiness.
+      > NIS2 is an EU directive covering specified sectors and entities, implemented through national law. DORA is an EU regulation for digital operational resilience in the financial sector. Information and communication technology (ICT) dependencies can spread disruption across organizations, which makes supplier risk, incident coordination and management ownership important alongside technical controls.
       >
-      > Governance and resilience intersect when an incident disrupts an important service. Business continuity arrangements, recovery plans, and exercises can provide evidence of operational capability, but a written plan alone does not establish that recovery works. Legal scope and the evidence required for a particular obligation still need separate assessment from the technical architecture.
+      > The two frameworks have different scopes and legal mechanisms. Entity type, sector, jurisdiction, national implementing requirements and relevant sector-specific rules determine the applicable duties and their interaction; they should not be treated as two interchangeable checklists. Recovery plans and exercises can show whether teams can restore an important service and manage dependencies. Owners also need applicable reporting procedures and evidence handling, because recovery performance and regulatory notification answer different operational questions.
       > Source: [Microsoft regulatory compliance offerings](https://learn.microsoft.com/en-us/compliance/regulatory/offering-home)
       > Source: [Business continuity, availability, and disaster recovery](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery)
+      > Source: [European Commission NIS2 scope and requirements](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive)
+      > Source: [ESMA DORA scope and resilience pillars](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/digital-operational-resilience-act-dora)
 
     - Microsoft Purview Compliance Manager {#compliance-manager}
-      > Message: Compliance Manager organizes assessment work and evidence without guaranteeing legal compliance.
-      > Fact: Assessments and improvement actions support accountable compliance work.
-      > Fact: Evidence needs validation against actual operating procedures.
-      > Fact: A favorable score or completed assessment is not certification.
-      > Microsoft Purview Compliance Manager organizes assessments, improvement actions, and supporting evidence. It can help turn broad obligations into a maintained body of work with accountable owners. Its value depends on whether the evidence reflects actual operations and whether the action’s scope matches what the organization needs to substantiate.
+      > Message: Microsoft Purview Compliance Manager turns assessment requirements into assigned improvement work and reviewable evidence.
+      > Fact: Assessments group controls for a regulation, standard or policy, including the services and responsibilities in scope.
+      > Fact: Improvement actions connect implementation and testing to an owner, status, notes and supporting evidence.
+      > Fact: A risk-based compliance score helps prioritize work, while Microsoft-managed, customer and shared controls clarify who must act.
+      > Compliance Manager provides prebuilt and custom assessments so teams can organize requirements consistently instead of managing disconnected checklists. An assessment identifies its services and groups controls, including those managed by Microsoft, those implemented by the customer and shared responsibilities. Available regulatory templates depend on the organization's licensing agreement.
       >
-      > Assessment completion and favorable scores are management evidence rather than legal advice, certification, or a compliance guarantee. Applicable obligations still need interpretation, and operating procedures can remain necessary beyond the technical settings represented in an assessment. Evidence validation and continued ownership keep the assessment meaningful when systems, responsibilities, or business processes change.
+      > Improvement actions provide implementation guidance and a place to assign work, record testing and retain evidence. For example, an owner can document a privacy procedure, attach its operating records and record the result of a test. Evidence should identify the systems, scope and period it supports and be refreshed when operations change. The compliance score summarizes progress through weighted actions to help prioritize effort; legal interpretation and the effectiveness of operating procedures still require contextual assessment.
       > Source: [Purview compliance solutions](https://learn.microsoft.com/en-us/purview/purview)
+      > Source: [Compliance Manager assessments, actions and responsibilities](https://learn.microsoft.com/en-us/purview/compliance-manager)
 
   - Audit & investigation {#audit-investigation}
-    > Message: Audit, security investigation, and legal discovery use related evidence for different purposes.
-    > Fact: Evidence retention and reviewer authority need explicit boundaries.
-    > Fact: SIEM hunting addresses security questions using selected supported records.
-    > Fact: Purview Audit and eDiscovery serve different audit and legal workflows.
-    > Audit and investigation preserve and interpret activity evidence under controlled permissions. Security teams may use selected records in a SIEM to answer incident questions, while legal matters can require preservation and review processes with different authority and handling rules. Evidence useful in both settings does not make the tools interchangeable.
+    > Message: Audit and investigation make activity explainable and preserve relevant information for security, internal and legal inquiries.
+    > Fact: Microsoft Purview Audit supplies supported activity records to reconstruct who did what and when.
+    > Fact: Microsoft Purview eDiscovery organizes cases, preservation and content search, with review capabilities matched to the case and licensing.
+    > Fact: Evidence handling connects retention, controlled investigator access and documented collection to a defensible investigation.
+    > Activity records and business content answer different questions. Audit records help reconstruct events such as access or administrative changes; eDiscovery identifies and preserves relevant information for a defined investigation or legal matter. Planning the question first clarifies which records, content locations and time periods matter and who should be allowed to examine them.
     >
-    > Microsoft Purview Audit supplies supported activity records, and eDiscovery supports relevant preservation and legal workflows. The records retained, the duration, and the people allowed to use them depend on purpose and supported coverage. Sending a record to a SIEM is not a substitute for legal preservation, just as a legal collection is not a complete security-detection strategy.
+    > Retention and preservation need deliberate design so relevant evidence remains available when an inquiry starts. Documenting collection scope, handling and reviewer permissions makes findings easier to explain and reproduce. Selected audit events can also feed security information and event management (SIEM) and hunting workflows for correlation with other telemetry. That security workflow has its own supported connectors and retention choices; legal cases use their own preservation and review processes. Purview's current eDiscovery experience is case-centered, with premium review features dependent on licensing.
     > Source: [Purview Audit capabilities and retention](https://learn.microsoft.com/en-us/purview/audit-solutions-overview)
     > Source: [Purview eDiscovery workflows](https://learn.microsoft.com/en-us/purview/ediscovery)
+    > Source: [Current Microsoft Purview eDiscovery experience](https://learn.microsoft.com/en-us/purview/edisc)
 
     - Microsoft Purview Audit {#purview-audit}
-      > Message: Purview Audit provides supported activity evidence, not a complete explanation of every incident.
-      > Fact: Supported workloads supply searchable audit activity.
-      > Fact: Events, retention, and investigation features depend on licensing and configuration.
-      > Fact: An event documents observed activity rather than proving intent.
-      > Fact: SIEM use depends on connector, retention, and permission design.
-      > Microsoft Purview Audit supplies activity records from supported workloads for audit and investigation. The available event types, retention period, and investigation features depend on licensing and configuration. An incident timeline can only be reconstructed from evidence that the relevant workload actually produced and that remains available within the configured boundary.
+      > Message: Microsoft Purview Audit helps investigators reconstruct activity across supported Microsoft services from searchable audit records.
+      > Fact: Unified audit records bring supported user and administrator operations into a common search experience.
+      > Fact: Activity, user and date filters narrow an investigation; exports and supported APIs enable further analysis.
+      > Fact: Audit Standard and Premium offer different retention and investigation capabilities, so evidence coverage must match the inquiry's time horizon.
+      > Purview Audit captures supported user and administrative operations and makes them searchable by authorized investigators. Filtering by activity, user and period helps build an incident timeline, while exporting records or using supported APIs enables further analysis. For example, an investigator can examine the recorded access and administrative changes around a suspicious event before correlating them with other evidence.
       >
-      > A recorded event describes an observed activity; it is not necessarily a complete explanation of intent or every preceding action. Some records can also support SIEM investigation, subject to connector, retention, and permission design. Useful coverage therefore concerns the specific incident evidence required, not the general existence of an audit search interface.
+      > The required activity must be produced by the workload and remain within its applicable retention period. Audit Premium adds capabilities such as retention policies, longer retention for eligible records and intelligent insights; exact entitlements and retention behavior depend on licensing, record type and configuration. Validate a representative timeline rather than assuming every preceding action is recorded. Audit access should be controlled, and any SIEM use needs a supported collection path and deliberate retention design.
       > Source: [Purview compliance solutions](https://learn.microsoft.com/en-us/purview/purview)
+      > Source: [Microsoft Purview Audit capabilities and retention](https://learn.microsoft.com/en-us/purview/audit-solutions-overview)
 
     - Microsoft Purview eDiscovery {#ediscovery}
-      > Message: eDiscovery connects scoped preservation, collection, and review to controlled legal workflows.
-      > Fact: Supported information can be preserved, searched, collected, and reviewed.
-      > Fact: Case authority and reviewer permissions define access to sensitive evidence.
-      > Fact: Preservation requirements can affect retention and disposal decisions.
-      > Microsoft Purview eDiscovery supports preservation and review of supported information for investigations and legal workflows. A case connects the matter under examination to relevant sources, collection, and authorized review. The usefulness and defensibility of that process depend on case scope, supported locations, and controlled handling rather than merely obtaining search results.
+      > Message: Microsoft Purview eDiscovery organizes relevant electronic information into controlled cases for investigations and legal matters.
+      > Fact: Case management scopes the matter, data locations and authorized investigators so sensitive review work stays controlled.
+      > Fact: Holds, search and export identify and preserve relevant content from supported Microsoft 365 services.
+      > Fact: Premium review sets, filtering and analytics help reviewers reduce and analyze collected information when the case warrants deeper review.
+      > Electronic discovery identifies and delivers electronically stored information relevant to an investigation or legal case. In the current Purview experience, the case is the organizing unit for searches, holds and exports. Supported content includes information in Exchange Online, SharePoint, OneDrive, Teams and other documented Microsoft 365 locations. Case permissions limit access to the people conducting the inquiry.
       >
-      > Preservation can change whether information may be disposed of, so eDiscovery intersects retention and cleanup decisions. Case authorization and reviewer permissions also protect sensitive information gathered for the matter. A general-purpose security search is not a substitute for the legal workflow, and an eDiscovery case does not imply that every organizational data source is supported or included.
+      > Preservation requirements can change normal retention and disposal decisions, so the case owner must coordinate holds with the organization's legal process. Premium features such as review sets, filtering and analytics support deeper analysis and depend on licensing. For example, an authorized team can scope relevant mailboxes and sites, preserve them, refine the search and review responsive material while documenting its handling. Classic experiences were retired in 2025 outside the documented 21Vianet exception; implementation should follow the current eDiscovery guidance.
       > Source: [Purview compliance solutions](https://learn.microsoft.com/en-us/purview/purview)
+      > Source: [Current Microsoft Purview eDiscovery experience](https://learn.microsoft.com/en-us/purview/edisc)
 
   - Data ownership & catalog {#data-governance}
-    > Message: Data governance makes information findable and understandable without granting permission to use it.
-    > Fact: Owners define meaning, quality expectations, and stewardship responsibilities.
-    > Fact: A catalog supports discovery rather than replacing source access controls.
-    > Fact: Classification and permission review address different protection questions.
-    > Data governance assigns meaning, ownership, and quality expectations to information so that people can find and interpret important datasets. An inventory alone does not explain whether a dataset is appropriate for a business purpose or whom to contact when it is misleading. Stewardship connects discovery to accountable understanding and maintenance.
+    > Message: Data ownership and a maintained catalog help people find information they can understand, trust and use responsibly.
+    > Fact: Data owners and stewards connect business accountability to definitions, intended uses and quality expectations.
+    > Fact: Catalog metadata and lineage show what data means, where it comes from and how changes affect downstream use.
+    > Fact: Federated governance combines shared standards with domain expertise, while classification and access controls govern sensitive-data handling.
+    > A catalog turns a technical asset list into usable business knowledge through descriptions, ownership, definitions and lineage. Data owners are accountable for appropriate use and quality; stewards maintain the context that helps consumers choose suitable data. For example, two datasets labeled revenue may have different calculation rules or freshness, and those distinctions affect reporting and AI outputs.
     >
-    > Microsoft Purview Unified Catalog supports relevant discovery and governance workflows for supported assets. Classification identifies sensitivity, while access review addresses excessive permissions. A catalog can make an asset visible and understandable without being the mechanism that authorizes use of its underlying data, so discoverability and actual access remain distinct parts of the information lifecycle.
+    > Federated governance gives business domains responsibility within shared organizational standards. Discovery and classification identify assets and sensitivity, while underlying access controls determine who can read or change the data. A catalog permission is not a data-source permission. For product planning, Microsoft has announced retirement of Purview Unified Catalog and classic data-governance capabilities: new data-governance accounts can no longer be created, and existing capabilities remain in maintenance mode through November 12, 2027 as governance consolidates in Fabric. Purview data security and compliance are unaffected. Existing estates need a transition assessment that preserves ownership, metadata and source-specific requirements.
     > Source: [Purview data governance overview](https://learn.microsoft.com/en-us/purview/data-governance-overview)
+    > Source: [Microsoft data governance strategy and retirement announcement](https://aka.ms/DG-Deprecation)
 
     - Microsoft Purview Unified Catalog {#unified-catalog}
-      > Message: Unified Catalog value depends on supported connections and maintained stewardship, not an inventory alone.
-      > Fact: Supported assets and data products can be discovered and governed.
-      > Fact: Owners, meaningful descriptions, and maintained connections keep entries useful.
-      > Fact: Catalog discoverability does not grant access to underlying data.
-      > Microsoft Purview Unified Catalog supports discovery and governance of assets and data products across supported sources. A useful entry relates the asset to an owner, meaningful descriptions, and a maintained source connection. Connector coverage and governance workflows need deliberate onboarding rather than an assumption that all organizational information appears automatically.
+      > Message: Existing Purview Unified Catalog estates organize trusted data use, while its announced retirement makes transition planning essential.
+      > Fact: Governance domains and data products group assets by business purpose so consumers can find relevant information and accountable owners.
+      > Fact: Curated metadata, quality and lineage help stewards explain trust and trace the impact of changes across supported assets.
+      > Fact: Retirement planning preserves governance knowledge as Microsoft consolidates data governance in Fabric; existing capabilities remain in maintenance mode through November 12, 2027.
+      > Microsoft Purview Unified Catalog connects technical assets with business context using governance domains, data products, owners and curated metadata. A data product groups assets for a use case; quality and lineage help consumers judge suitability and understand dependencies. Coverage depends on onboarded sources and maintained metadata. Catalog roles do not themselves grant access to underlying data.
       >
-      > Catalog usefulness also depends on continuing stewardship as datasets and their purposes change. Stale metadata can undermine understanding even when an asset is technically discoverable. Data protection and source-system authorization remain separate responsibilities: finding a data product in the catalog does not establish that the reader may access its underlying records or use them for every purpose.
+      > Microsoft has announced retirement of Unified Catalog and classic Purview data-governance capabilities. New data-governance accounts can no longer be created; existing capabilities remain in maintenance mode through November 12, 2027 as Microsoft consolidates governance in Fabric. This announcement does not retire Purview data security or compliance. Existing users should assess how ownership, descriptions, quality practices, lineage and source coverage will be carried forward. The transition requires checking actual requirements against the target design rather than assuming automatic migration or complete feature equivalence.
       > Source: [Purview data governance solutions](https://learn.microsoft.com/en-us/purview/purview)
+      > Source: [Unified Catalog capabilities and retirement notice](https://learn.microsoft.com/en-us/purview/unified-catalog)
+      > Source: [Microsoft data governance strategy and retirement announcement](https://aka.ms/DG-Deprecation)
 
   - AI governance {#ai-governance}
-    > Message: AI governance connects each use case to accountable ownership, measurable evidence, and permitted actions.
-    > Fact: Inventories record owners, risk decisions, evaluation evidence, and approval boundaries.
-    > Fact: Policy goals need measurable acceptance criteria and representative evaluations.
-    > Fact: Supported Agent ID integrations provide identity controls, not behavioral approval.
-    > Fact: Material changes can alter the basis of an earlier approval.
-    > AI governance connects a use case and its owner to data boundaries, accepted risk, and evidence. A goal such as grounded answers needs measurable acceptance criteria and representative evaluation cases rather than only a policy statement. Repeatable evaluations inform approval; business owners remain responsible for deciding what evidence and risk are acceptable.
+    > Message: AI governance makes adoption accountable by connecting each use case to an owner, evidence and clear operating boundaries.
+    > Fact: An AI inventory records purpose, ownership, data and permitted actions so approval decisions follow the actual use case.
+    > Fact: Agent evaluations and human oversight turn risk expectations into acceptance criteria, release evidence and review after material changes.
+    > Fact: Identity controls and Power Platform data policies apply access and connector boundaries where supported, linking approved intent to operation.
+    > AI governance begins with what a system is meant to do, who is accountable and which risks are acceptable. An inventory connects the use case to data sources, identities, permitted actions and approval status. Agent-registry records can help with supported environments, while legal assessment, including any EU AI Act obligations, depends on the system's actual use and organizational role.
     >
-    > Operational inventories maintain ownership and lifecycle records, while supported Microsoft Entra Agent ID integrations can link an agent to permitted resources. Neither identity enrollment nor inventory presence approves the agent’s purpose or behavior. Approval authority for new agents and material changes remains an organizational decision, and legal obligations need their own interpretation alongside technical governance.
+    > A principle such as grounded answers becomes useful when translated into representative test cases and acceptance criteria. Evaluations support the release decision; human oversight and review address consequential use and changing conditions. Material changes to purpose, data access or actions can invalidate earlier evidence and need renewed approval. Entra Agent ID provides identity controls through supported integration paths. Power Platform data policies constrain supported connector combinations and agent capabilities in scoped environments; backend authorization and action approvals complete different parts of the boundary.
     > Source: [Govern and protect AI data with Purview](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
     > Source: [Agent inventory ownership and lifecycle](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview)
+    > Source: [Entra Agent ID and supported identity integration](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
+    > Source: [Foundry agent evaluation evidence](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
+    > Source: [Copilot Studio data-policy controls and enforcement](https://learn.microsoft.com/microsoft-copilot-studio/admin-data-loss-prevention)
 
     - Power Platform data policies {#power-platform-policies}
-      > Message: Power Platform data policies govern supported connector and capability boundaries, not every payload or backend permission.
-      > Fact: Business, Non-business, and Blocked classify connectors rather than record sensitivity.
-      > Fact: Copilot Studio policies can govern supported knowledge, HTTP, channels, triggers, and unauthenticated chat.
-      > Fact: Endpoint filtering and environment or tenant scope depend on supported controls.
-      > Fact: Backend authorization, action approval, and content-aware Purview DLP remain separate.
-      > Power Platform data policies separate Business and Non-business connector combinations and can block connector use; these groups do not classify each returned record. In Copilot Studio, supported controls also cover knowledge sources, HTTP requests, publishing channels, event triggers, and unauthenticated chat. Blocking the capability for chat without Microsoft Entra ID authentication constrains publishing that bypasses required sign-in. Supported endpoint filtering can restrict HTTP destinations and supported SharePoint or public-website knowledge sources, but not every connector supports it.
+      > Message: Power Platform data policies reduce risky data paths by controlling supported connector combinations and agent capabilities.
+      > Fact: Business, Non-business and Blocked groups separate supported connector combinations or prevent connector use.
+      > Fact: Copilot Studio policy controls can require authentication and restrict supported HTTP requests, knowledge sources, channels and triggers.
+      > Fact: Supported endpoint filtering narrows destinations, while environment scope and enforcement testing show which apps and agents the policy actually affects.
+      > Data policies govern how Power Platform apps, flows and Copilot Studio agents connect to services. Business and Non-business groups separate supported combinations; Blocked prevents use where blocking is supported. These labels classify connectors for governance, not the sensitivity of each returned record. In Copilot Studio, blocking the 'Chat without Microsoft Entra ID authentication in Copilot Studio' connector prevents publishing an agent without the required authentication configuration.
       >
-      > Violations can appear as configuration or publishing errors. Effective coverage depends on the applicable environment or tenant scope and supported capabilities, not only the administrator’s connector list. An approved CRM connector still uses credentials and backend authorization that determine record access; a refund or external message can separately require confirmation or approval. Content moderation and content-aware Purview DLP solve different problems. These policies neither inspect every payload nor universally govern arbitrary Foundry code or tool calls.
+      > For example, a support agent can use approved business connectors, restrict supported HTTP destinations and require sign-in, while backend authorization separately limits access to each customer's records. Refunds or external messages can still require action approval. Endpoint filtering depends on the connector and capability; it is not universal payload inspection. Content-aware Purview data loss prevention (DLP) addresses a different layer. Advanced connector policies have their own coverage and do not support virtual connectors; Copilot Studio virtual controls are evolving into dedicated governance rules, so implementation must follow the relevant policy type rather than assume identical coverage.
       > Source: [Power Platform data policies](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention)
+      > Source: [Copilot Studio data-policy controls and enforcement](https://learn.microsoft.com/microsoft-copilot-studio/admin-data-loss-prevention)
 
 - Business continuity {#business-continuity}
-  > Message: Continuity protects the complete business service, not just its infrastructure.
-  > Fact: Downtime and data-loss limits guide recovery design.
-  > Fact: Data, identity, infrastructure, and people are recovery dependencies.
-  > Fact: Backup, resilience, and disaster recovery address different failures.
-  > Business continuity connects an important outcome, such as completing orders, to the resources and people needed to deliver it. A redundant server cannot sustain that outcome if authentication, data access, or an external dependency remains unavailable. Human error and cyber incidents also require different responses from a datacenter outage.
+  > Message: Business continuity limits disruption by keeping critical business services running—or restoring them within agreed recovery targets.
+  > Fact: Recovery objectives (RTO/RPO): define acceptable downtime and data loss for each critical service.
+  > Fact: Resilience and disaster recovery (DR): withstand failures and restore services after major disruption.
+  > Fact: Backup and cyber recovery: recover data and services after loss, corruption, or compromise.
+  > Fact: Recovery exercises: rehearse technical recovery and the decisions needed to resume business.
+  > Business continuity starts with the business activity that must continue: taking orders, delivering care, or processing payments. It includes people, processes, suppliers, communications, and technology. For an online retailer, restoring the website is one part of recovery; customers also need authentication, payment processing, and access to their orders.
   >
-  > Historical restoration, identity recovery, application resilience, and disaster recovery address different failure modes rather than substituting for one another. Azure's continuity concepts provide an implementation framework, but individual service commitments do not establish end-to-end recoverability. Recovery objectives and accountable operating ownership determine whether the combined design is adequate.
+  > Recovery time objective (RTO) defines the acceptable time to restore service. Recovery point objective (RPO) defines acceptable data loss, measured in time. For example, a service might require recovery within two hours while tolerating the loss of no more than fifteen minutes of recent updates. These business requirements guide architecture, recovery priorities, and investment.
+  >
+  > Resilience helps a service continue operating through failures—for example, by distributing components across availability zones. Disaster recovery provides a planned restoration or failover path for larger disruptions. Backups preserve earlier data states for scenarios such as deletion or corruption. After a cyberattack, cyber recovery additionally establishes trusted administrative access, validates recovered systems, and controls reconnection. These mechanisms address different disruption scenarios.
+  >
+  > Recovery exercises bring those capabilities together. Teams rehearse dependencies, recovery sequences, communications, and approval to resume operations, measuring the time until the business service is usable. Microsoft implementations include Azure Backup for supported backup and restore scenarios and Azure Site Recovery for supported replication and failover scenarios.
   > Source: [Business continuity, HA, and DR](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery)
 
   - Recovery objectives {#recovery-objectives}
-    > Message: Recovery targets become credible through end-to-end measurement.
-    > Fact: RTO limits acceptable recovery time.
-    > Fact: RPO limits acceptable loss of recent data.
-    > Fact: Component SLAs do not establish business-service recovery.
-    > Recovery time objective and recovery point objective describe different business tolerances. An application can return quickly while losing too much recent data, or recover all required data too slowly. Criticality and dependencies therefore influence both architecture and the order in which services are restored.
+    > Message: Recovery objectives turn business tolerance for disruption into concrete architecture and recovery priorities.
+    > Fact: Recovery time objective (RTO): set how long the business can wait for usable service.
+    > Fact: Recovery point objective (RPO): set how much recent data the business can afford to lose.
+    > Fact: Service dependencies: align identity, data and supplier recovery with the critical business outcome.
+    > Fact: Measured recovery: compare exercises with targets to guide investment and improvement.
+    > Recovery time objective (RTO) is the target time for restoring service after disruption. Recovery point objective (RPO) describes acceptable data loss as a time interval. For example, a two-hour RTO and fifteen-minute RPO mean restoring usable service within two hours with no more than fifteen minutes of lost updates. They constrain different design choices: faster restoration and more frequent recoverable data states.
     >
-    > These objectives guide backup and disaster-recovery design, including the cost, complexity, and reliability tradeoffs addressed by Azure Well-Architected. Evidence comes from an exercise covering detection, decisions, restoration, and usable service, not merely a component availability percentage. Dependencies that recover later can dominate elapsed time even when the main application meets its own target.
+    > The target applies to the business service, including authentication, networks, data and external dependencies. Detection, decisions, restoration and validation all consume recovery time. An availability percentage describes a different measurement and cannot specify that recovery sequence. Exercises reveal whether the architecture and operating process meet the agreed targets, and where tighter objectives would require additional cost or complexity.
     > Source: [Recovery objectives and disaster recovery design](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery)
 
   - Portability & exit strategies {#portability-exit}
-    > Message: Selective portability preserves valuable options without promising instant recovery.
-    > Fact: Planned exit and emergency recovery have different timescales.
-    > Fact: A workable alternative needs an owner and tested deployment paths.
-    > Fact: Cloud-native benefits can justify documented migration work.
-    > Portability is an option maintained for a defined commercial, regulatory, or operational need. A workable transition needs business ownership, decision triggers, and tested environment-specific delivery paths alongside portable application and data assets. Source code or a container image alone does not provide an alternative operating service.
+    > Message: Portability and exit planning preserve a practical choice to move important services when business requirements change.
+    > Fact: Application and data portability: reduce target-specific rebuild work and preserve usable information.
+    > Fact: Tested exit plans: join deployment, data transfer and operating readiness into a workable transition.
+    > Fact: Selective platform dependence: balance migration effort against the value of cloud-native capabilities.
+    > Fact: Governance and DevSecOps: keep exit ownership, decision triggers and alternative deployments current.
+    > An exit strategy gives a business an actionable alternative when contracts, regulation, provider suitability or operating needs change. Application portability addresses deployment and platform bindings; data portability addresses usable transfer, including schema, meaning and access. A tested exit plan joins them with target capacity, identities, keys, routing and operating responsibility.
     >
-    > A lowest-common-denominator design can sacrifice useful managed capabilities while still leaving identity, data, and operational dependencies. Selective portability weighs those costs against future migration effort. An exit path taking months may satisfy a planned transition objective but cannot establish a short outage recovery time without separate readiness and recovery evidence.
+    > Portability is selective. Avoiding every provider-specific feature can impose current cost and complexity greater than the future migration effort it saves. An accepted migration task can be a better choice than a lowest-common-denominator design. Governance maintains the owner, decision triggers and transition timeframe; DevSecOps keeps target-specific artifacts and security controls reproducible.
+    >
+    > Planned exit and emergency recovery have different timescales. A transition that takes months may still be a useful commercial option, but only a separately exercised, sufficiently independent path can support a short recovery target during provider unavailability.
     > Source: [Risk-based portability and continuity planning, illustrated with Microsoft Sovereign Cloud](https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/sovereign-business-continuity/overview)
     > Source: [Adaptive applications and portability tradeoffs](https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/adaptive-apps)
 
     - Application portability {#application-portability}
-      > Message: Portable packaging is only one part of a movable application.
-      > Fact: Application contracts can separate platform-specific implementations.
-      > Fact: Data, identity, networking, and operations remain dependencies.
-      > Fact: Target deployment and user transactions need validation.
-      > A container can move executable packaging without reproducing the services around it. Running the complete service elsewhere requires reproducible delivery, state transfer, and a tested exit rather than merely moving executable packaging. A transaction can still depend on a particular identity authority, database behavior, message service, or platform API.
+      > Message: Application portability reduces the rebuilding needed to run a service in a different environment.
+      > Fact: Application contracts: separate business behavior from platform-specific implementations.
+      > Fact: Containers and open protocols: standardize packaging and communication where they reduce migration effort.
+      > Fact: Target-specific adapters: make identity, networking and managed-service bindings explicit.
+      > Fact: Reproducible deployment: test the complete application and operating dependencies on the destination.
+      > Moving source code or a container image is only part of moving a working service. Application portability separates the behavior the application needs from the environment that provides it. Containers can standardize runtime packaging; open protocols and explicit adapters can reduce the amount of application code tied to one implementation.
       >
-      > Azure's adaptive application guidance provides an existing reference for contracts and target-specific implementations. Explicit adapters and deployment configuration make remaining bindings visible rather than pretending they disappear. The amount of abstraction is a design tradeoff: useful managed-service behavior can be retained when future migration work is understood and accepted.
+      > State, identity, network access, platform APIs and operational tooling still need a working destination design. For example, the same container may start elsewhere but fail because its database endpoint or authentication method is unavailable. Reproducible target-specific deployments and service tests expose these bindings. Data portability handles transferred state, while a tested exit plan establishes whether the combined service and operating model are usable; packaging alone is not ready-made cross-cloud failover.
       > Source: [Build portable applications with adaptive apps](https://learn.microsoft.com/en-us/azure/architecture/solution-ideas/articles/adaptive-apps)
       > Source: [Cloud-native design, external configuration, and backing-service boundaries](https://learn.microsoft.com/en-us/dotnet/architecture/cloud-native/definition)
 
     - Data portability {#data-portability}
-      > Message: Data is portable only when the target can use it correctly and safely.
-      > Fact: Export format alone does not establish a usable import.
-      > Fact: Schema, metadata, permissions, and keys affect usability.
-      > Fact: Transfer time, consistency, and cost affect transition feasibility.
-      > An exported dataset can be readable yet incomplete for the intended application. Data ownership and meaning, encryption dependencies, and target validation determine whether the transferred information can support the intended service. Relationships, permissions, and service configuration may need separate reconstruction even when the customer-data export itself completes successfully.
+      > Message: Data portability preserves the ability to use business information after moving it to another platform.
+      > Fact: Export and import formats: preserve schema, metadata and the meaning of records.
+      > Fact: Permissions and encryption: retain authorized access and the keys needed to read transferred data.
+      > Fact: Consistent transfer: reconcile changes made during migration and validate the imported result.
+      > Fact: Transition feasibility: account for transfer duration, cost and destination behavior.
+      > An export file is useful only if the destination can interpret and operate on it. Data portability includes schema, relationships, metadata and business meaning as well as bytes. A catalogue and accountable data owners help identify which information belongs together and what correctness means after import.
       >
-      > The existing Microsoft export guidance describes capabilities and exclusions, not equivalent behavior on every destination. A representative import provides evidence about authorized access, application interpretation, and reconciliation needs. Data volume and change rate also influence transfer duration and downtime, so portability planning belongs with a timed exit plan rather than a file-format checklist alone.
+      > For example, transferring order records without customer identifiers or required decryption keys can leave the destination unusable. Permissions and encryption dependencies must survive the transition, and updates during the copy need an agreed consistency and reconciliation approach. Transfer time and cost constrain the transition window. Customer-data export may exclude service configuration, so the tested exit plan must validate both imported data and the destination application's behavior.
       > Source: [Microsoft customer-data export capabilities and exclusions](https://learn.microsoft.com/en-us/compliance/assurance/assurance-exporting-customer-data)
       > Source: [Continuity dependency and target-readiness checklist](https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/sovereign-business-continuity/overview)
 
     - Tested exit plans {#tested-exit-plans}
-      > Message: An exit plan is credible when the intended service works at the destination.
-      > Fact: Ownership and decision triggers connect planning to execution.
-      > Fact: Artifacts, data, identities, keys, capacity, and routing need readiness.
-      > Fact: A months-long exit is not evidence of short-RTO recovery.
-      > A tested exit connects a transition decision to an operating destination, rather than only documenting export commands. Application and data portability need governance ownership, while emergency recovery objectives require their own assessment of readiness and achievable transition time. A successful rehearsal includes the minimum useful service and the operating team that will sustain it.
+      > Message: A tested exit plan turns the option to leave a platform into an owned, rehearsed business transition.
+      > Fact: Decision triggers and ownership: establish who initiates exit and what conditions justify it.
+      > Fact: Destination readiness: join application deployment, data transfer, identity, keys and capacity.
+      > Fact: Transition rehearsal: verify routing, operating procedures and a rollback or return path.
+      > Fact: Independent recovery path: test access to essential artifacts when provider unavailability is part of the scenario.
+      > A tested exit plan connects a business decision to a destination that can actually serve users. It coordinates application and data portability with capacity, authorization, key access, routing and the team that will operate the target. Rehearsal validates the intended service outcome and the procedure for returning or rolling back if the transition fails.
       >
-      > Availability of deployment artifacts, identities, keys, and DNS matters when the original provider is impaired. Timing a transition exposes assumptions about transfer, capacity, and remaining dependencies; return or rollback arrangements address an unsuccessful cutover. Material changes can invalidate prior evidence, so a historical rehearsal is not a permanent guarantee.
+      > The plan needs an owner, activation conditions and revalidation after material changes. A planned contract exit may allow months; an emergency recovery requirement may allow hours. If provider unavailability is in scope, deployment artifacts, DNS, identities and keys must remain reachable through an independent path. Recovery time objective (RTO) testing then determines whether that path is fast enough, separately from whether the planned exit is feasible.
       > Source: [Continuity activation, return, readiness, and validation evidence](https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/sovereign-business-continuity/overview)
       > Source: [Reliability testing strategy and realistic validation](https://learn.microsoft.com/en-us/azure/well-architected/reliability/testing-strategy)
 
   - Backups & restore {#backups}
-    > Message: A backup matters when it restores a usable business service.
-    > Fact: Backups preserve recoverable historical states.
-    > Fact: Replication can propagate deletion or corruption.
-    > Fact: Retention, recycle bins, and versions are not equivalent backup coverage.
-    > A successful backup job and successful business recovery answer different questions. The first establishes a protection operation; the second depends on restored data integrity, access, application dependencies, and elapsed recovery time. Current replicas differ from historical recovery points because unwanted changes can reach every replica, leaving no unaffected current copy for restoration.
+    > Message: Backups preserve earlier data states so services can recover from deletion, corruption and compromise.
+    > Fact: Historical recovery points: recover an earlier state when current replicas contain unwanted changes.
+    > Fact: Azure Backup and Microsoft 365 Backup: protect different supported workloads with appropriate restore methods.
+    > Fact: Protected recovery history: combine immutability and administrative controls to keep recovery options available.
+    > Fact: Restore validation: recover usable data, permissions and dependencies against business recovery targets.
+    > A backup preserves a historical state that can be restored after data loss or unwanted change. Replication serves another purpose: keeping a current copy available, potentially including the same corruption or deletion. Version history, retention and recycle bins address narrower needs and should be evaluated alongside the failure scenarios the backup strategy must cover.
     >
-    > Azure Backup and Microsoft 365 Backup address supported workloads rather than every part of a business service. Protected history also needs authorized operators and a trustworthy recovery environment. Restore exercises provide the missing evidence that the required service, not just individual files, can return within its recovery objectives.
+    > Azure Backup supports cloud and on-premises workload scenarios; Microsoft 365 Backup supports Microsoft 365 data scenarios. Their restore destinations and prerequisites differ. Protection includes keeping recovery history available and retaining authorized access when production administration is disrupted.
+    >
+    > After an attack, a point before visible encryption can still contain an earlier compromise. Cyber recovery therefore adds investigation-informed recovery-point selection, suitable isolation, integrity checks and controlled reconnection. A restore exercise measures whether data, permissions and service dependencies are usable in time; backup products do not themselves provide a universal clean-room environment or prove attacker eviction.
     > Source: [Azure Backup recovery capabilities and responsibilities](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
     > Source: [Microsoft 365 Backup scope](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
 
     - Azure Backup {#azure-backup}
-      > Message: Azure Backup coverage must match both the workload and the recovery procedure.
-      > Fact: Policies protect supported cloud and on-premises workloads.
-      > Fact: Retention and vault protection are deliberate design choices.
-      > Fact: Job success does not prove complete service recovery.
-      > Azure Backup provides workload-specific protection and restoration mechanisms inside a broader backup strategy. Immutable recovery points help protect backup history, while measured recovery exercises establish whether the supported restore path can meet business needs. These controls answer different questions: whether history survives destructive change, and whether an authorized team can use that history to restore service.
+      > Message: Azure Backup centralizes policy-based protection and restoration for supported Azure and on-premises workloads.
+      > Fact: Backup policies: align recovery-point creation and retention with workload recovery needs.
+      > Fact: Workload-aware restore: recover supported data or workloads using the relevant recovery procedure.
+      > Fact: Vault protection: restrict destructive changes with supported immutability and access controls.
+      > Fact: Recovery operations: rehearse authorized restore access, integrity checks and service recovery time.
+      > Azure Backup provides centrally managed backup and restore rather than failover orchestration. Policies govern how protected workloads create and retain recoverable states. Workload support and restore granularity determine whether a particular data-loss scenario can be addressed, so recovery procedures must match the protected resource.
       >
-      > Workload support, retention, vault controls, and the actual restore path determine effective coverage. Recovering a supported dataset does not automatically reconstruct every application or identity dependency. A compromise of normal production administration can also affect the people and credentials used for recovery, making independent recovery access an important part of the operating design.
+      > Vault protection and narrowly scoped administration help preserve recovery history. Immutable-vault behavior and irreversible locking need deliberate configuration; operational backups have different protection boundaries. Recovery procedures also need a trusted access path if normal production administration is compromised. A useful exercise restores data and validates permissions, integrity and dependencies against service recovery targets. Azure Site Recovery addresses supported replication and failover scenarios separately.
       > Source: [Azure Backup](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
 
     - Microsoft 365 Backup {#m365-backup}
-      > Message: Microsoft 365 recovery needs explicit protected scope and restore expectations.
-      > Fact: Supported scenarios include SharePoint, OneDrive, and Exchange data.
-      > Fact: Restore granularity and protected scope shape recovery.
-      > Fact: Version history and retention serve different purposes.
-      > Microsoft 365 Backup belongs within a service recovery plan rather than standing in for every Microsoft 365 protection feature. Backup, item version history, and Purview lifecycle retention provide distinct protection and recovery capabilities with different scopes and purposes. Those capabilities can coexist while preserving different states and addressing different operational or compliance needs.
+      > Message: Microsoft 365 Backup helps restore protected collaboration and email data after large-scale loss or unwanted changes.
+      > Fact: Protected scope: select SharePoint sites, OneDrive accounts and Exchange Online mailboxes for backup.
+      > Fact: Point-in-time recovery: return supported data to a selected earlier state.
+      > Fact: Workload-specific restoration: align site, account and mailbox-item recovery with the business scenario.
+      > Fact: Recovery planning: pair protected data with usable access, validation and service recovery targets.
+      > Microsoft 365 Backup provides backup and recovery within supported Microsoft 365 workloads. It is useful when deletion, overwrite or ransomware affects substantial collaboration or email data. The selected protection scope determines which sites, accounts and mailboxes have recovery coverage.
       >
-      > Recovery planning depends on which supported content is protected, how much must return, and what the intended restore operation actually restores. A small accidental change and a widespread destructive incident create different recovery demands. Business recovery targets and content dependencies determine sequencing; a supported product scope is not a promise that every tenant setting or workload is covered.
+      > Restore behavior differs across workloads. SharePoint site and OneDrive account recovery can roll back content, while Exchange recovery supports mailbox items; restore destinations and available recovery points need to match the incident. Version history and Purview retention have different purposes and recovery scopes. Microsoft Entra Backup and Recovery Premium is also enabled through Microsoft 365 Backup but remains a separate directory-recovery capability with its own limits. Business recovery still includes authorized access, data validation and dependent services.
       > Source: [Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
 
     - Immutable recovery points {#immutable-backups}
-      > Message: Protected history must survive destructive change and remain recoverable.
-      > Fact: Immutability restricts supported destructive changes.
-      > Fact: Soft-delete and administrative controls are distinct protections.
-      > Fact: Workload support and irreversible settings require careful treatment.
-      > An attacker or mistaken administrator can destroy recovery options by deleting backup history. Immutable recovery points belong with backup protection and least privilege because preserving history and controlling recovery authority address related but distinct risks. Authorized access still matters: protected data is not useful if nobody can safely recover it.
+      > Message: Immutable recovery points preserve restoration options by restricting destructive changes to protected backup history.
+      > Fact: Protected history: block operations that would remove recovery points during their protected period.
+      > Fact: Azure Backup immutable vaults: apply supported vault-level protection to recovery data.
+      > Fact: Irreversible locking: prevent later disabling of immutability after its operating impact is understood.
+      > Fact: Recovery access controls: combine preserved copies with trusted identities authorized to restore them.
+      > An attacker or mistaken administrator can undermine recovery by deleting its history. Immutability restricts destructive operations for a defined protection period. Soft delete addresses recovery after deletion and is a complementary mechanism, not the same control.
       >
-      > Azure Backup immutable-vault controls have defined support and locking behavior. Immutability, soft-delete, and administrative separation therefore cannot be assumed to provide identical protection or apply to every workload. Irreversible settings affect future operations, while a preserved recovery point still needs a tested restore procedure and validation of usable service.
+      > Azure Backup vault immutability can be enabled and then locked; locking is irreversible. The protection can follow policy retention or a configured duration. Operational backups are outside this vault-immutability scope, and write-once storage backing has region and workload distinctions even when locked protection is enforced by the service. These details belong in design decisions, alongside capacity and retention needs. Trusted identity access remains necessary to restore preserved data.
       > Source: [Immutable vault protection and locking behavior](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept)
 
     - Version history {#versioning}
-      > Message: Item history is useful recovery protection, not an independent disaster-recovery strategy.
-      > Fact: Supported applications can restore earlier item states.
-      > Fact: History availability depends on configured limits and access.
-      > Fact: Backup and retention address different requirements.
-      > Version history helps reverse an unwanted change to an individual item when a suitable earlier version remains available. Shared access boundaries, retention limits, and service dependencies can affect whether an earlier version remains available and usable for that recovery. History inside the affected service is not automatically an independent copy of the complete business environment.
+      > Message: Version history makes everyday content recovery easier by retaining earlier states of individual items.
+      > Fact: Item history: inspect earlier versions to understand how content changed.
+      > Fact: Previous-version restore: undo unwanted edits without rebuilding the entire service.
+      > Fact: SharePoint and OneDrive: use supported item or file history for operational recovery.
+      > Fact: Layered protection: combine version limits and retention decisions with broader backup needs.
+      > Version history records earlier states of an item or file. Users can inspect a previous version or restore it when an edit was mistaken or content was damaged. In SharePoint and OneDrive, restoring an earlier version makes that version the current one, supporting focused recovery rather than a whole-site rollback.
       >
-      > SharePoint version history is an existing implementation example, while Microsoft 365 Backup provides a separate recovery scope. Recovering one document and restoring service after a broad incident are different outcomes. Neither item history nor a retention rule alone establishes recovery of configuration, identity, dependencies, and all required business data.
+      > Available history depends on configured version limits and the item's continued accessibility. Shared permissions, service dependencies and retention behavior affect what can be recovered. Backup planning addresses broader loss scenarios and recovery scope, while retention policies address how long information must remain. These mechanisms complement item-level history rather than being interchangeable.
       > Source: [SharePoint version history scope and limits](https://learn.microsoft.com/en-us/sharepoint/version-overview)
       > Source: [Compare with Microsoft 365 Backup recovery scope](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
 
   - Identity recovery {#identity-recovery}
-    > Message: Service recovery depends on regaining safe identity access.
-    > Fact: Restored data is insufficient without usable authentication.
-    > Fact: Emergency access and configuration recovery solve different needs.
-    > Fact: Recovery tooling can depend on the impaired identity system.
-    > Identity is part of the recovery path, not merely an application feature restored afterward. A circular dependency can arise when recovery tools require the same authentication system affected by the incident, blocking the very operations needed for restoration. Restoring data without usable administrative access or required decryption access can leave the business service unavailable.
+    > Message: Identity recovery restores the trusted access that administrators and dependent services need to recover safely.
+    > Fact: Emergency access: retain a usable administrative path when normal authentication is impaired.
+    > Fact: Directory configuration recovery: restore supported objects, properties and access relationships.
+    > Fact: Trusted administration: establish safe identities and credentials when production access is compromised.
+    > Fact: Dependency exercises: test recovery-tool permissions and service authentication before reconnection.
+    > Application data cannot support recovery if administrators cannot authenticate or services cannot obtain the access they need. Identity recovery covers both an emergency operating path and restoration of relevant identity configuration. The recovery tools themselves may depend on the identity system affected by the incident, creating a circular dependency unless an alternative is prepared.
     >
-    > Microsoft Entra Backup and Recovery contributes supported directory restoration, while incident runbooks define authority and emergency access procedures. Directory recovery and emergency access are complementary rather than interchangeable. The useful outcome is safe access to the recovered service with the required identity configuration, not simply a completed object restoration operation.
+    > After compromise, the team must establish trusted administrative identities and credentials rather than reuse an unsafe access path. Microsoft Entra Backup and Recovery contributes restoration of supported directory objects and properties, not the entire tenant, all credentials or every workload setting. Exercises test actual permissions, identity dependencies and approvals. Restoring an object is one step toward cyber recovery; trusted operation and authorized reconnection require separate validation.
     > Source: [Entra Backup and Recovery scope and limitations](https://learn.microsoft.com/en-us/entra/backup/overview)
 
     - Microsoft Entra Backup and Recovery {#entra-backup}
-      > Message: Directory recovery scope is narrower than complete tenant recovery.
-      > Fact: Recovery applies to supported Entra directory objects.
-      > Fact: Standard and Premium capabilities differ.
-      > Fact: Previously documented Premium preview status is not a current availability guarantee.
-      > Microsoft Entra Backup and Recovery contributes to identity recovery by restoring supported directory objects to a prior state. Protection is limited to the supported directory objects and capabilities; it does not extend to every tenant setting or workload configuration. A restored directory object is only part of returning a dependent service to use.
+      > Message: Microsoft Entra Backup and Recovery helps reverse damaging directory changes by restoring supported identity objects to an earlier state.
+      > Fact: Automatic directory backups: retain earlier states of supported Entra objects and properties.
+      > Fact: Difference reports: compare current configuration with a backup before choosing recovery scope.
+      > Fact: Selective recovery: restore supported object types or specific objects and review recovery history.
+      > Fact: Standard and Premium plans: choose recovery history and performance appropriate to identity recovery needs.
+      > The service restores supported Microsoft Entra directory objects after accidental changes or compromise. Difference reports identify changed attributes and links so an administrator can decide which objects to recover. Supported scope includes selected identity and policy objects; it is not a full tenant or workload backup.
       >
-      > Standard and Premium capabilities differ; Premium's previously documented preview status is not a current availability guarantee, and its constraints affect the intended recovery process. Recovery access, permissions, dependent applications, and emergency procedures still need consideration. An exercise establishes whether the supported directory operation results in the intended safe administrative and service access.
+      > Standard is included with Entra ID P1 or P2 and retains up to seven days of daily backups. Premium, documented as preview, is consumption-based, retains up to thirty days and reduces initial report and recovery preparation time. Workforce tenants, appropriate roles and plan prerequisites apply. Hard-deleted objects cannot be recreated through this recovery capability, and objects managed in on-premises Active Directory require a separate recovery approach. Trusted emergency access and service validation remain part of the wider identity recovery plan.
       > Source: [Entra Backup and Recovery](https://learn.microsoft.com/en-us/entra/backup/overview)
 
   - Cyber recovery {#cyber-recovery}
-    > Message: Recovery after a cyberattack is a trust decision, not just a restore.
-    > Fact: Containment evidence informs a human decision to begin recovery.
-    > Fact: Trusted administration and a suitably isolated recovery path are prerequisites.
-    > Fact: Recovery points, data, and service behavior need validation.
-    > Fact: Reconnection needs rehearsed security and business approval against RTO.
-    > Cyber recovery coordinates investigation, identity recovery, protected backups, and service validation after malicious compromise. A technically successful restore can reintroduce a compromised identity, unsafe configuration, or attacker persistence. Trusted administrative access and a suitably isolated recovery environment reduce that risk; isolation does not itself establish that a backup or restored service is clean.
+    > Message: Cyber recovery restores a usable business service while rebuilding trust after malicious compromise.
+    > Fact: Investigation and containment: establish incident scope and preserve evidence before deciding how to recover.
+    > Fact: Trusted administration: recover through safe identities, credentials and an operating path separate from compromised production.
+    > Fact: Isolated restoration and validation: select recovery points, check data and application behavior, and control reconnection.
+    > Fact: Rehearsed business recovery: name security and business approvers and measure the complete path against RTO.
+    > Cyber recovery differs from routine outage recovery because an earlier state may contain attacker access or persistence. Security operations supplies investigation and containment evidence; available Defender XDR incident context and Sentinel telemetry help establish scope only within onboarded coverage and retained records. Secure coordination and evidence preservation support the authorized responders and service owners who decide when recovery can begin.
     >
-    > Defender XDR and Microsoft Sentinel provide available investigation context, not recovery approval. Entra Backup and Recovery restores supported directory objects, not the entire environment. Azure Backup and Microsoft 365 Backup protect different supported workloads; restore destinations and isolation options depend on the workload. Authorized security and business owners decide when to reconnect, using integrity checks, remaining-risk evidence, and measured end-to-end recovery time against the service's RTO (recovery time objective).
+    > Trusted administrative access is a prerequisite. The recovery team needs safe identities, credentials and necessary identity configuration when normal administrators or production systems are compromised. Entra Backup and Recovery can restore supported directory objects and properties, not the whole tenant or a guarantee of trusted permissions. Recovery-point selection also uses incident evidence: a point before observed encryption can still contain an earlier compromise.
+    >
+    > Azure Backup and Microsoft 365 Backup provide different supported recovery mechanisms, destinations and prerequisites. A suitably isolated recovery environment, data integrity checks and application validation must be designed separately; neither product supplies a universal clean room or certifies attacker eviction. Named security and business owners assess residual risk, required access and dependencies before controlled reconnection, followed by monitoring for renewed compromise.
+    >
+    > Exercises rehearse investigation-informed decisions, trusted administration, restoration, validation, reconnection and business approval. Recovery time objective (RTO) comparison uses elapsed time from the agreed service-disruption start to approved usable service, including investigation, containment and decision delays during that interval—not just restore-job duration.
     > Source: [Microsoft ransomware response and recovery guidance](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
     > Source: [Entra directory recovery scope](https://learn.microsoft.com/en-us/entra/backup/overview)
     > Source: [Azure Backup workload scope](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
     > Source: [Microsoft 365 Backup workload scope](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
 
   - Disaster recovery {#disaster-recovery}
-    > Message: Disaster recovery restores the service through an owned, ordered recovery path.
-    > Fact: Failover and failback require separate preparation.
-    > Fact: Identity, networking, state, and capacity affect recovery.
-    > Fact: Detection and decision delays count toward business disruption.
-    > Disaster recovery addresses disruption that normal application resilience cannot absorb. A credible plan compares detection, decision, restoration, and achievable data recovery with business objectives rather than relying on a failover diagram alone. Dependencies outside the primary application can prevent useful service even after its compute resources return.
+    > Message: Disaster recovery provides an ordered path back to usable service when normal resilience cannot absorb a disruption.
+    > Fact: Business recovery targets: design restoration around acceptable downtime and data loss.
+    > Fact: Replication and restoration: use Site Recovery or service-native data recovery where each is supported.
+    > Fact: Dependency sequencing: prepare identity, networking, state and destination capacity together.
+    > Fact: Failover and failback: rehearse activation, service validation and the controlled return to normal operation.
+    > Disaster recovery addresses disruption beyond the service's normal ability to continue operating. Recovery time objective (RTO) sets the restoration-time target; recovery point objective (RPO) sets acceptable data loss. Detection and decision time consume the same recovery window as technical restoration, so the complete service sequence matters.
     >
-    > Azure Site Recovery and service-native PaaS replication can implement supported portions of the plan, not the entire business outcome automatically. Recovery order and operational authority join those mechanisms into a usable sequence. Failback also needs attention because returning to normal operation can introduce further state, routing, and consistency problems.
+    > Azure Site Recovery can replicate and orchestrate failover for supported infrastructure, while managed data services use their own replication and recovery mechanisms. The destination also needs authentication, network paths, capacity and usable application state. Failback—the return to the normal operating location—requires its own data and routing decisions. Exercises validate these dependencies and business acceptance rather than only showing that a secondary component starts.
     > Source: [Plan disaster recovery against business objectives](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery)
 
     - Azure Site Recovery {#site-recovery}
-      > Message: Infrastructure replication supports recovery but does not recover every application dependency.
-      > Fact: Azure Site Recovery covers supported infrastructure scenarios.
-      > Fact: Replication health is not proof of application recovery.
-      > Fact: PaaS dependencies need their own recovery arrangements.
-      > Azure Site Recovery replicates and orchestrates failover for supported machine and infrastructure scenarios. Healthy replication and a working recovered application are different outcomes; the replicated infrastructure can be available while the business service remains unusable. Application state, network access, identity, and routing can still prevent business transactions when the replicated machines themselves are available.
+      > Message: Azure Site Recovery prepares supported infrastructure to run from a recovery location when the primary location fails.
+      > Fact: Continuous replication: maintain recovery copies for supported virtual-machine and infrastructure scenarios.
+      > Fact: Recovery orchestration: coordinate failover and the sequence in which dependent workloads return.
+      > Fact: Test failover: validate recovery behavior and dependencies without treating replication health as application readiness.
+      > Fact: Failback planning: prepare the controlled return of workloads and traffic to normal operation.
+      > Azure Site Recovery supports disaster recovery through replication, failover and failback for documented infrastructure scenarios, including supported Azure and on-premises machines. Its role differs from Azure Backup: replication prepares an alternate execution path, while backups preserve historical recovery states.
       >
-      > The supported replication scenario therefore sits inside a broader disaster-recovery plan. Managed data services and other PaaS dependencies may require separate service-native mechanisms rather than Site Recovery protection. Recovery exercises establish application behavior after failover and the route back to normal operation; neither a configured replication relationship nor an infrastructure-only test establishes complete business recovery.
+      > A recovery plan must account for application state, identity, network connectivity and destination capacity. Test failover validates whether recovered workloads can actually serve the application, using a test design that protects production. The result is measured against service recovery time and data-loss objectives. Managed PaaS services require their own documented recovery capabilities; Site Recovery is not a universal failover layer for every Azure service.
       > Source: [Azure Site Recovery](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview)
 
     - PaaS data replication {#data-replication}
-      > Message: Replication supports continuity; historical recovery still needs separate protection.
-      > Fact: Managed services provide their own supported replication mechanisms.
-      > Fact: Replication lag can affect recoverable data.
-      > Fact: Deletion or corruption can propagate to current replicas.
-      > PaaS replication keeps supported copies aligned and may provide a service-native failover path. Replication lag, failover decisions, and the risk that every current replica receives an unwanted change all affect whether replication can meet the intended recovery need. These characteristics differ from restoring a historical backup taken before the problem occurred.
+      > Message: PaaS data replication keeps an alternate data copy ready so applications can continue or recover after a data-service failure.
+      > Fact: Service-native replication: use the managed data service's supported redundancy and failover model.
+      > Fact: Consistency and replication lag: understand which updates the recovery copy contains.
+      > Fact: Application reconnection: restore endpoints, authorization and usable transactions after failover.
+      > Fact: Historical backups: retain earlier states for corruption or deletion that replication may propagate.
+      > Platform as a service (PaaS) data services manage replication differently, so the recovery design starts with the selected service's supported behavior. Replication keeps copies aligned; its consistency model and lag determine which writes may be present after failover and therefore influence the recovery point objective.
       >
-      > A usable failover also depends on the application reaching and using the selected data copy. Connection behavior, access, and consistency expectations belong in the recovery plan rather than being inferred from replica status. Exact guarantees depend on the managed service and configuration, so the presence of replication alone establishes neither zero data loss nor transparent application recovery.
+      > The application must connect to the selected copy with valid authorization and compatible consistency expectations. For example, a healthy replica cannot restore order processing if the application still points at the unavailable endpoint. Exercises validate the actual transaction path. Because replication may also copy unwanted deletion or corruption, historical backups provide a complementary recovery path rather than another name for the same mechanism.
       > Source: [Replication, availability, and recovery distinctions](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery)
 
     - Recovery exercises {#recovery-exercises}
-      > Message: Recovery exercises measure usable service, not just successful technical steps.
-      > Fact: Restoration and failover test different recovery mechanisms.
-      > Fact: Data integrity, access, and dependencies affect the result.
-      > Fact: RTO, RPO, and return to normal operation are acceptance criteria.
-      > A created recovery point is not an actual restore, and replication health is not proof of post-failover application behavior or usable service. A recovery exercise combines technical execution with evidence that authorized users can perform the intended business activity using sufficiently complete data. The measured outcome is compared with agreed recovery objectives.
+      > Message: Recovery exercises show whether people, dependencies and recovery tools can restore an accepted business service in time.
+      > Fact: Restore and failover rehearsal: test backup restoration and disaster-recovery activation as distinct paths.
+      > Fact: Business-service validation: check data integrity, identity, networking and usable application behavior.
+      > Fact: Cyber-recovery decisions: rehearse trusted administration, isolation, reconnection and security/business approval.
+      > Fact: Measured improvement: compare elapsed recovery and data loss with objectives and close owned findings.
+      > A recovery exercise starts with a disruption scenario and an observable business outcome. Backup restoration tests historical data recovery; Site Recovery test failover tests a supported alternate infrastructure path. Both need permissions, dependencies, application checks and a planned return to normal operation, with safeguards that keep the exercise from disrupting production.
       >
-      > Azure Backup restore exercises and supported Site Recovery tests examine different paths. Both need safe boundaries so validation does not create an avoidable production incident. Results also expose failed assumptions about identity, networking, or return to normal operations; those gaps need accountable follow-up before the same recovery claim is relied on again.
+      > Recovery time objective (RTO) and recovery point objective (RPO) provide acceptance targets for time and data loss. Cyber recovery additionally rehearses investigation-informed recovery-point selection, trusted administration, isolated restoration, validation and controlled reconnection with named security and business approvers. The clock runs from the agreed service-disruption start to approved usable service, including investigation, containment and decision delays during that interval.
+      >
+      > Findings become improvements when owners resolve failed assumptions and demonstrate the correction. Runbooks, access arrangements and recovery plans need those lessons before the next exercise, rather than a test-completed record alone.
       > Source: [Reliability testing and recovery validation](https://learn.microsoft.com/en-us/azure/well-architected/reliability/testing-strategy)
 
   - Application resiliency {#application-resiliency}
-    > Message: Resilience contains expected failures while preserving useful service.
-    > Fact: Redundancy is a mechanism, not end-to-end availability.
-    > Fact: Graceful degradation can preserve critical functions.
-    > Fact: Identity and security dependencies can remain in the request path.
-    > Application resiliency addresses the failures a workload is designed to absorb during normal operation. Zone placement, multi-region design, health-based routing, and retry isolation contain different failure modes and need to work together across the request path. Additional instances do not help when they all depend on the same failed data or authentication service.
+    > Message: Application resiliency contains expected failures so users can keep completing important work.
+    > Fact: Availability zones and multi-region design: separate failures at the scale justified by business criticality.
+    > Fact: Health-based routing: send new traffic to destinations able to serve the intended work.
+    > Fact: Retry, circuit breakers and isolation: absorb transient faults without spreading dependency failures.
+    > Fact: Resilience testing: verify continued service or predictable degradation across the complete workload.
+    > Resiliency starts with the user outcome that must survive a failure. Zone distribution addresses failures within a region; multi-region design addresses larger location failures with additional state, capacity and operating complexity. Health-based routing helps only when the alternate application and its dependencies are ready.
     >
-    > Business criticality determines which functions must remain available and which can degrade predictably. Azure reliability principles provide a reference for these design choices, but useful behavior must be evaluated across the complete request path. Controlled resilience testing checks those assumptions rather than inferring customer experience from the redundancy of an individual component.
+    > Application-level controls also matter. Bounded retries may absorb temporary faults, while circuit breakers stop repeated calls to a failing dependency and isolation limits the resources it can consume. Graceful degradation preserves essential functions when optional ones fail. For example, an ordering service might continue checkout while recommendations are unavailable. Tests need to include identity and security dependencies in the real request path, not only individual infrastructure resources.
     > Source: [Reliability design principles](https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles)
 
     - Availability zones {#availability-zones}
-      > Message: Zone resilience requires aligned service configurations within a region.
-      > Fact: Availability zones separate supported resources within one region.
-      > Fact: Zonal placement differs from zone redundancy.
-      > Fact: Service, tier, state, and dependency support determine protection.
-      > Placing a resource in one availability zone does not by itself distribute that resource across zones. Zonal deployment and zone-redundant service configuration provide different placement and resilience behavior, with support dependent on the selected service and tier. Application state and dependencies determine whether a zone failure remains contained.
+      > Message: Availability zones reduce the impact of a datacenter failure by separating supported workload components within a region.
+      > Fact: Fault separation: distribute service components across distinct locations in one Azure region.
+      > Fact: Zonal placement: select a zone for resources whose placement and redundancy the workload manages.
+      > Fact: Zone redundancy: use supported service configurations that distribute resources across zones.
+      > Fact: End-to-end availability: align application state, dependencies and failover behavior with the zone design.
+      > Availability zones provide separation within an Azure region. Their purpose is to keep a local datacenter problem from removing every instance of a critical component. The outcome depends on the chosen service and configuration, not simply on the region having zones.
       >
-      > Compute distributed across zones can still rely on a dependency that lacks equivalent protection. Azure zone support therefore has to be understood as part of the workload design rather than a universal switch. Zones address separation within a region; regional failure is a different scenario requiring its own business case and recovery design.
+      > A zonal resource is placed in a particular zone; a zone-redundant service configuration distributes across zones according to that service's design. Application replicas, data availability and dependent identity or networking paths must fit the arrangement. Service and tier support differ. Regional failure remains a separate scenario for multi-region design, while recovery exercises establish whether the complete service behaves as intended after a zone failure.
       > Source: [Availability zone architecture and service support](https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview)
 
     - Multi-region design {#multi-regional-deployments}
-      > Message: A second region protects service only when it is ready to do useful work.
-      > Fact: Regional protection adds cost and operating complexity.
-      > Fact: State, identity, capacity, and routing need coordinated design.
-      > Fact: A healthy endpoint does not prove a usable regional service.
-      > Multi-region design addresses a failure boundary larger than an availability zone. State, identity, capacity, and operations must be prepared together for a second region to serve the workload rather than merely host its components. A secondary deployment that answers a probe can still lack current data, dependent services, or the capacity needed for real customer traffic.
+      > Message: Multi-region design gives a critical service another operating location when a regional disruption exceeds local resilience.
+      > Fact: Regional failure separation: place usable service capacity beyond one region's failure boundary.
+      > Fact: State and identity readiness: prepare data, authorization and dependencies in the destination.
+      > Fact: Global routing: direct users to ready regional applications with mechanisms such as Azure Front Door.
+      > Fact: Recovery tradeoffs: balance activation time, data loss, cost and operating complexity through exercises.
+      > A second region is useful when it can perform the business work lost in the first. That requires more than duplicated compute: data state, identities, network paths and sufficient capacity must be available together. The required recovery speed determines how much readiness must exist before disruption and how much activation work can remain.
       >
-      > Azure Front Door can route supported HTTP traffic to healthy origins, but cannot create backend readiness. AI-related routing can also have model and processing constraints rather than equivalent behavior everywhere. Recovery exercises establish useful service after a regional transition, while consistency requirements and ongoing operating cost determine whether the additional complexity is justified.
+      > Azure Front Door can route supported HTTP traffic using origin health, but it does not recover the backend's stateful dependencies. A healthy endpoint that cannot authenticate users or process transactions is not a ready regional service. Exercises measure user-visible recovery, including failover decisions and dependencies. For AI workloads, alternate routing may also change model behavior or processing constraints, so regional readiness includes those application requirements.
       > Source: [Multi-region architecture tradeoffs](https://learn.microsoft.com/en-us/azure/well-architected/reliability/regions-availability-zones)
 
     - Health-based routing {#health-routing}
-      > Message: Routing is only as useful as its definition of service health.
-      > Fact: Probes influence which instances receive new traffic.
-      > Fact: Regional routing and global failover address different scopes.
-      > Fact: The selected backend still needs usable state and dependencies.
-      > A process can respond while the transaction users need is failing. Health-based routing requires an explicit service-health decision, while Azure Front Door and Azure Traffic Manager implement different routing mechanisms and client interactions. A meaningful probe represents the service outcome without assuming that a responding page proves every dependency works.
+      > Message: Health-based routing keeps users away from failed destinations by turning meaningful service checks into traffic decisions.
+      > Fact: Readiness probes: measure whether a destination can perform the intended service, not just answer a request.
+      > Fact: Alternate capacity: keep another destination ready with working state and dependencies.
+      > Fact: Azure Front Door: use HTTP(S) origin routing for supported web applications.
+      > Fact: Azure Traffic Manager: use DNS-based endpoint selection with client caching in the recovery model.
+      > Health-based routing directs new traffic according to an explicit health signal. A process can respond while its required database or authentication path is failing, so a useful probe represents readiness to serve the relevant work. The alternate destination must not simply share the same failed dependency.
       >
-      > Rerouting is useful only when the alternate backend can serve the intended request. If both destinations share a failed dependency, moving traffic does not restore service. Probe design, client behavior, and the intended failure boundary therefore determine observed recovery, alongside the readiness of the backend's application and state.
+      > Azure Front Door and Azure Traffic Manager implement different routing mechanisms. Front Door is an HTTP(S) entry point that routes requests to origins; Traffic Manager returns DNS-based endpoint choices. DNS time to live and client caching affect how quickly clients change destinations. Neither mechanism creates recoverable application state. Tests therefore combine probe behavior, destination readiness and observed user recovery.
       > Source: [Front Door routing and origin health](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview)
       > Source: [Traffic Manager DNS routing and endpoint health](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview)
 
       - Azure Front Door {#front-door}
-        > Message: Front Door routes web traffic; backend recovery remains a separate responsibility.
-        > Fact: Azure Front Door is a global HTTP(S) entry point.
-        > Fact: Origin health informs supported routing decisions.
-        > Fact: Optional WAF protection covers traffic that traverses its path.
-        > Azure Front Door provides an application entry point and origin routing rather than recovery of application state. Multi-region routing needs meaningful health signals, while WAF protection addresses inspection of supported requests rather than recovery of the backend service. An alternate origin still needs usable data, capacity, identity, and application behavior when traffic arrives.
+        > Message: Azure Front Door provides a global web entry point that helps users reach healthy application origins.
+        > Fact: Global HTTP(S) delivery: provide a common entry point for distributed web applications and content.
+        > Fact: Origin health and routing: steer supported requests toward available application destinations.
+        > Fact: Web Application Firewall (WAF): apply web-request inspection on the Front Door path.
+        > Fact: Backend readiness: coordinate origin access, application authorization and data recovery with routing.
+        > Azure Front Door is a global HTTP(S) application delivery service using Microsoft's edge network. It gives distributed web applications a common entry point and uses origin health in routing decisions. The origin is the application destination that handles a request, so meaningful health checks must reflect the service users need.
         >
-        > A Front Door WAF policy can inspect supported web requests on that path, but it does not replace application authorization or independent origin protection. A healthy page is also insufficient evidence that critical dependencies work. Routing, web protection, and backend readiness are complementary controls with different responsibilities, not one universal availability or security capability.
+        > A Front Door Web Application Firewall (WAF) policy can inspect supported requests passing through that entry path. Origin access controls and application authorization remain separate responsibilities. Likewise, routing to another region cannot reconstruct database state or supply missing identity dependencies. Multi-region design must prepare the backend and its stateful services before directing users there.
         > Source: [Azure network security and load balancing](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
 
       - Azure Traffic Manager {#traffic-manager}
-        > Message: DNS-based failover is experienced through client resolution and caching.
-        > Fact: Traffic Manager distributes traffic through DNS answers.
-        > Fact: It is not an HTTP reverse proxy.
-        > Fact: Client caching and TTLs affect observed recovery time.
-        > Azure Traffic Manager makes DNS-based routing decisions rather than carrying HTTP requests as a reverse proxy. Unlike Azure Front Door, its DNS-based mechanism makes observed client recovery depend on name resolution and caching rather than proxy routing alone. Endpoint-health detection and a changed DNS answer do not mean every client immediately uses the new destination.
+        > Message: Azure Traffic Manager uses DNS to direct clients toward available service endpoints across locations.
+        > Fact: DNS-based selection: return an endpoint according to the configured traffic-routing method.
+        > Fact: Endpoint monitoring: use health checks to avoid selecting failed destinations.
+        > Fact: Azure and external endpoints: support distributed applications beyond a single hosting location.
+        > Fact: Client-aware recovery: account for DNS caching, time to live and ready alternate services.
+        > Traffic Manager is a DNS-based traffic distribution service. It selects a public-facing endpoint during name resolution; clients then connect to that destination. Health monitoring and routing methods influence the answer. Unlike Azure Front Door, it is not an HTTP reverse proxy carrying each application request.
         >
-        > Caching and name-resolution behavior can extend the time users continue reaching an old endpoint. TTL choices therefore interact with client behavior and the business recovery objective rather than defining a universal failover guarantee. The selected endpoint must still be able to serve the application; DNS routing does not restore its data or dependencies.
+        > This mechanism makes client behavior part of failover timing. A resolver or client can retain an earlier DNS answer until its cache expires, and an established connection may continue using its existing endpoint. Recovery testing therefore observes actual client access, not only the probe interval. The selected destination still needs application capacity, state and authorization to provide useful service.
         > Source: [Azure network security and load balancing](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
+        > Source: [Traffic Manager DNS routing and endpoint health](https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-overview)
 
     - Retry & isolation {#retry-isolation}
-      > Message: Bounded retries and isolation contain failures instead of multiplying them.
-      > Fact: Timeouts and retry limits bound dependency waits.
-      > Fact: Circuit breakers and isolation restrict failure propagation.
-      > Fact: Retried operations need duplicate-safe behavior.
-      > Transient failures can justify another attempt, but retrying every failure without limits adds load precisely when a dependency is struggling. Attempts, timeouts, and concurrency need explicit limits so dependency failures do not produce unbounded waiting, repeated work, or escalating resource consumption. Isolation and circuit breakers address propagation differently from a retry, helping keep one impaired dependency from consuming the entire application's resources.
+      > Message: Retry and isolation patterns absorb temporary faults without turning one failing dependency into a wider outage.
+      > Fact: Timeouts and bounded retries: limit waiting and retry effort within the user's response budget.
+      > Fact: Backoff and circuit breakers: reduce repeated pressure on a dependency that needs time to recover.
+      > Fact: Resource isolation: limit the concurrency and capacity a failing dependency can consume.
+      > Fact: Duplicate-safe operations: reconcile uncertain outcomes before repeating consequential work.
+      > A transient fault is a temporary failure that may succeed on a later attempt. Retries help only when the number of attempts, elapsed time and load are bounded. Backoff spaces attempts; a circuit breaker temporarily stops calls to a persistently failing dependency. Isolation limits the resources that dependency can exhaust, allowing unrelated work to continue.
       >
-      > A timeout can leave the outcome of an earlier request uncertain, so another attempt must account for duplicate work rather than assume the first did nothing. AI fallback adds another distinction: a successful response from an alternate model may not have equivalent behavior. Transport success alone establishes neither safe replay nor semantic equivalence.
+      > A timeout means the caller did not receive a result, not necessarily that the operation failed. For example, a payment could complete before its response is lost. Repeating it safely requires duplicate-safe semantics, such as a stable operation identifier, or reconciliation of the uncertain outcome. Alternate routing also needs compatible behavior: a successful response from another service or model is not automatically equivalent to the original result.
       > Source: [Transient fault handling, retries, and dependency failures](https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults)
 
     - Resilience testing {#resilience-testing}
-      > Message: A useful fault test validates a service hypothesis within safe boundaries.
-      > Fact: Approved scope and abort criteria constrain the experiment.
-      > Fact: Observed service behavior determines whether the hypothesis holds.
-      > Fact: Fault injection does not replace restore testing.
-      > Resilience testing examines an expected failure and the service behavior that should follow. Azure Chaos Studio fault injection and recovery exercises validate different mechanisms: tolerance of an injected failure versus actual restoration of the required service. Causing a fault is only the test input; evidence about user impact, degradation, and recovery determines whether the design behaved as intended.
+      > Message: Resilience testing reveals whether a service keeps its promised behavior when components or dependencies fail.
+      > Fact: Failure hypotheses: state which user outcome should survive a specific fault.
+      > Fact: Controlled fault injection: introduce approved failures with clear scope, abort criteria and rollback.
+      > Fact: Service observability: measure transactions and degradation rather than just fault execution.
+      > Fact: Recovery learning: turn failed assumptions into owned changes and separate restore exercises.
+      > A resilience test asks a specific question, such as whether checkout remains usable when an optional dependency fails. Its acceptance criteria describe observable service behavior: successful transactions, bounded latency or predictable degradation. Telemetry establishes the result; completing the fault-injection command is only evidence that the stimulus ran.
       >
-      > An approved scope, accountable decisions, and explicit abort conditions limit the chance that the experiment becomes an uncontrolled outage. Incident runbooks supply operating boundaries and recovery arrangements. A workload can tolerate an injected component failure yet remain unable to restore historical data, which is why resilience experiments and restore exercises answer different assurance questions.
+      > Approved scope, safety boundaries, abort criteria and rollback protect the environment under test. Azure Chaos Studio supplies supported fault-injection mechanisms, while runbooks define operating authority and response. Resilience tests examine behavior through faults; backup restoration and disaster-recovery activation still need their own recovery exercises. Findings feed architecture and operating improvements with named owners.
       > Source: [Chaos Studio experiments and fault injection](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview)
 
       - Azure Chaos Studio {#chaos-studio}
-        > Message: Chaos Studio provides fault injection, not automatic proof of resilience.
-        > Fact: Fault support depends on the Azure resource and scenario.
-        > Fact: Experiments need a hypothesis and measurable service outcome.
-        > Fact: Approval, impact monitoring, and stop authority are operating controls.
-        > Azure Chaos Studio supplies supported faults for controlled resilience experiments. An experiment needs a specific service hypothesis; generating a fault successfully does not by itself establish the intended resilience outcome. Service observability provides evidence about how the workload behaves, while incident runbooks define the boundaries within which the experiment can proceed.
+        > Message: Azure Chaos Studio makes controlled failure scenarios repeatable so teams can evaluate application resilience.
+        > Fact: Managed fault injection: simulate supported resource and dependency failures.
+        > Fact: Workspaces and Scenarios: scope resources and run outage patterns with the current resource model.
+        > Fact: Scenario reports and monitoring: compare injected faults with the application's actual service behavior.
+        > Fact: Controlled execution: constrain permissions, blast radius and stopping conditions for each test.
+        > Azure Chaos Studio is a managed resilience-testing service. Its current Workspaces resource model discovers resources in a defined scope and runs Scenarios representing outage patterns. Scenario reports record what happened, while application monitoring establishes whether the service met its acceptance criteria.
         >
-        > A useful experiment can reveal that a supposedly isolated dependency causes broad user impact, even when the injection itself runs successfully. Resource support and the chosen fault constrain what was actually tested. Approval, monitoring, and the ability to stop and recover remain responsibilities of the operating team rather than consequences of using a managed service.
+        > For example, a zone-failure scenario can test whether a critical transaction continues through the remaining application paths. The test needs an approved environment, appropriate resource permissions, bounded impact and a way to stop and recover. Available scenarios and supported resources determine what can be injected. Experiments (classic) is the legacy resource model being replaced by Workspaces; existing test designs should distinguish these models rather than assume every fault uses the same setup.
         > Source: [Azure Chaos Studio](https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview)
 
   - Operational reliability {#processes}
-    > Message: Reliability depends on everyday operating decisions as well as resilient architecture.
-    > Fact: Observability connects service behavior to accountable response.
-    > Fact: Safe change reduces avoidable disruption.
-    > Fact: Incident learning feeds improvements to design and procedures.
-    > Operational reliability makes architecture usable through measurement, safe releases, and owned incident decisions. SLOs and error budgets connect user-facing reliability targets to observability, delivery decisions, and the runbooks used by accountable responders. Redundant infrastructure does not resolve an alert nobody receives, a change nobody can reverse, or a recovery decision with no authorized owner.
+    > Message: Operational reliability keeps services dependable by connecting user-focused measurement, safe change and accountable response.
+    > Fact: SLOs and error budgets: define acceptable user-facing reliability and use it to balance delivery with stability.
+    > Fact: Service observability: connect metrics, logs and traces to customer impact and investigation.
+    > Fact: Safe releases: limit change-related failures through tested, staged deployment and recovery paths.
+    > Fact: Incident runbooks and learning: give responders clear authority and turn incidents into verified improvements.
+    > Reliable architecture needs a reliable operating process. Service-level objectives (SLOs) express what users should experience; error budgets make the tolerated shortfall explicit. Observability supplies evidence about that experience and helps responders identify which dependencies need attention.
     >
-    > Recurring incidents can therefore indicate an operating gap rather than a need for more infrastructure. Azure operational-excellence principles provide the existing reference for this discipline. Learning is useful when it changes the monitored signals, release controls, procedures, or design that allowed the incident, rather than producing a report without an accountable improvement path.
+    > Safe releases use review, tests and progressive exposure to reduce change risk. When service fails, incident runbooks connect responders to escalation, communication and recovery decisions, including alternatives when normal automation is unavailable. Post-incident learning then changes the design or process and verifies the improvement. Together these practices make redundancy useful in day-to-day service delivery rather than treating availability as an infrastructure purchase.
     > Source: [Operational excellence principles and practices](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/principles)
 
     - SLOs & error budgets {#sre}
-      > Message: User-facing reliability targets make stability and delivery tradeoffs explicit.
-      > Fact: SLIs measure service outcomes users experience.
-      > Fact: SLOs define targets for those measurements.
-      > Fact: Error budgets express the tolerated amount of unreliability.
-      > An uptime percentage can miss failures where a system responds but cannot complete useful work. Service-level indicators instead measure the selected user outcome, such as successful transactions within an acceptable time. Service-level objectives set targets for those measurements, while an error budget expresses the tolerated unreliability used to inform operating and release decisions.
+      > Message: SLOs and error budgets turn user expectations into evidence for balancing new features with service stability.
+      > Fact: Service-level indicators (SLIs): measure successful user outcomes, such as timely completed transactions.
+      > Fact: Service-level objectives (SLOs): set the target and assessment period for those indicators.
+      > Fact: Error budgets: make the permitted shortfall from the target explicit.
+      > Fact: Reliability-led delivery: use budget consumption to prioritize investigation, safer releases or reliability work.
+      > Site reliability engineering (SRE) connects engineering decisions to measurable service behavior. A service-level indicator (SLI) measures a chosen outcome, such as the proportion of checkout requests completed successfully within an agreed time. Its service-level objective (SLO) sets the target over a defined period; the indicator and period give the error budget its meaning.
       >
-      > Safe-release decisions can use the remaining budget to balance feature delivery with stability. The chosen measure and assessment period determine what that budget means; it is not an unlimited license to fail. Recovery time and recovery point objectives address disruption recovery and data loss, so they cannot be inferred directly from an availability objective.
+      > An error budget is the tolerated unreliability associated with that objective. Consuming it quickly signals a need to investigate and reconsider change risk rather than treating every release as equally safe. Observability supplies the measurements and safe-release processes act on them. Recovery time and recovery point objectives address restoration and data loss after disruption, not the same question as an availability or latency SLO.
       > Source: [Reliability targets and business requirements](https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics)
 
     - Service observability {#service-observability}
-      > Message: Telemetry becomes useful when it explains impact and supports a response.
-      > Fact: Metrics, logs, traces, and health signals provide different evidence.
-      > Fact: Dependency behavior can explain user-facing failures.
-      > Fact: Actionable alerts need an accountable responder.
-      > Service observability is the ability to answer operational questions, not simply the presence of stored logs. Telemetry supports diagnosis when it connects user impact and dependency behavior with SLOs and the response decisions defined in operational runbooks. An alert is operationally useful when the team can determine what users cannot do and which decision or investigation follows.
+      > Message: Service observability helps teams explain user impact and find the failing dependency quickly enough to act.
+      > Fact: Metrics, logs and traces: connect service trends, detailed events and the path of a request.
+      > Fact: User-facing signals: measure critical transactions and latency against reliability objectives.
+      > Fact: Azure Monitor and Service Health: combine workload telemetry with relevant platform context.
+      > Fact: Actionable alerts: route meaningful symptoms to responders with a clear investigation and recovery path.
+      > Observability makes internal service behavior understandable from its outputs. Metrics show trends and rates; logs record events; traces connect the steps of a request across dependencies. Together they help distinguish a slow database from an application error or an authentication failure affecting the same user transaction.
       >
-      > Azure Monitor supplies supported collection and analysis capabilities, while Azure Service Health contributes platform-incident context. Those sources complement rather than replace application evidence. A responding process or a platform advisory alone cannot establish the business effect; signal quality and response ownership determine whether telemetry shortens the path from symptom to useful action.
+      > Azure Monitor supports workload telemetry collection and analysis, while Azure Service Health adds relevant Azure incident and maintenance information. Platform context complements, rather than replaces, evidence of actual customer impact. Service-level objectives identify important signals, and runbooks connect alerts to accountable responders. Collection, retention and access choices should support those decisions instead of accumulating telemetry without an operating purpose.
       > Source: [Azure Monitor telemetry, alerts, and investigation](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
 
       - Azure Monitor {#azure-monitor}
-        > Message: Azure Monitor visibility depends on deliberate instrumentation and collection.
-        > Fact: Supported resources and applications can contribute telemetry.
-        > Fact: Application Insights supplies application-observability capabilities.
-        > Fact: Collection, retention, access, and cost need explicit design.
-        > Azure Monitor supports operational investigation across configured resource and application telemetry, including supported AI observability scenarios. Application Insights contributes application observability, but the available coverage depends on instrumentation and collection choices rather than appearing automatically for every resource. A resource's existence does not imply that every useful diagnostic signal has been collected.
+        > Message: Azure Monitor brings application and infrastructure telemetry together to explain service health and guide response.
+        > Fact: Unified telemetry: collect and analyze metrics, logs, traces and events from supported cloud and hybrid environments.
+        > Fact: Application Insights: investigate application requests, performance and dependency behavior.
+        > Fact: Operational analysis: use related telemetry to connect resource symptoms with user-facing problems.
+        > Fact: Alerting and response: turn selected health conditions into notifications and an owned investigation path.
+        > Azure Monitor is Microsoft's observability service for supported cloud and hybrid resources. It brings metrics, logs, traces and events into a common analysis environment. Application Insights supplies application-focused visibility, helping teams relate a slow or failing request to dependencies rather than viewing each resource in isolation.
         >
-        > The intended operational decision determines which data is worth collecting and how long it remains useful. Access controls and retention affect both investigation capability and exposure of sensitive telemetry, while collection choices influence cost. Alerts and accountable response still have to connect the available evidence to the service outcome being protected.
+        > Useful coverage depends on instrumentation and collection configuration. The operating design determines which signals are retained, who can query them, how costs are controlled and which alerts need action. The same discipline applies to AI applications and agents: supported monitoring still needs appropriate telemetry. Service-level objectives and runbooks give the collected evidence a practical response purpose.
         > Source: [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
 
       - Azure Service Health {#service-health}
-        > Message: Platform health adds context but does not establish application health.
-        > Fact: Service Health reports relevant Azure incidents and maintenance.
-        > Fact: Advisories complement workload telemetry.
-        > Fact: Notification recipients and impact decisions need ownership.
-        > Azure Service Health supplies personalized context about relevant Azure service incidents, planned maintenance, and advisories. That information complements Azure Monitor telemetry; platform incident context is not itself proof of the application condition or the impact experienced by users. A platform event can be relevant without explaining every user symptom, and application failures can occur without a matching platform incident.
+        > Message: Azure Service Health gives responders relevant Azure incident and maintenance context for faster operational decisions.
+        > Fact: Personalized service health: identify Azure service issues relevant to the services and regions in use.
+        > Fact: Planned maintenance and advisories: prepare for changes that may affect availability.
+        > Fact: Health alerts: notify the responsible team about relevant platform events.
+        > Fact: Workload correlation: combine platform context with Azure Monitor evidence of actual user impact.
+        > Azure Service Health provides information about current and upcoming Azure issues, including incidents, planned maintenance and advisories. Its personalized service view is more relevant to an organization's Azure use than a global public status page alone. Notifications help the right operating team notice events that may affect service.
         >
-        > Operational value comes from connecting the notification to affected dependencies and the service's own health evidence. An accountable responder determines business impact and the appropriate escalation or recovery path. Platform status therefore informs incident decisions; it does not replace workload monitoring, application diagnosis, or an owned response process.
+        > Platform information is context for an investigation, not a direct measurement of an application's business outcome. A workload can fail for reasons unrelated to a provider incident, or remain usable during one because its resilience works. Combining Service Health with application and resource telemetry helps responders distinguish these cases and choose an appropriate communication or recovery action.
         > Source: [Azure Service Health](https://learn.microsoft.com/en-us/azure/service-health/overview)
 
     - Safe releases {#devops}
-      > Message: Safe releases make harmful changes easier to detect, contain, and reverse.
-      > Fact: Reviews and tests reduce change-related risk.
-      > Fact: Staged deployment limits initial exposure.
-      > Fact: Rollback readiness is part of reliability design.
-      > Safe releases connect delivery practices to the availability of the service being changed. GitHub Actions and Azure Pipelines implement delivery automation, but do not replace the reviews, testing, staged deployment, and rollback practices that control release risk. Security evidence and approval gates complement the evidence that a release behaves correctly.
+      > Message: Safe releases reduce change-related outages by exposing problems early and limiting how many users a faulty change can affect.
+      > Fact: Reviews and automated tests: detect defects before deployment and retain evidence of the approved change.
+      > Fact: Staged deployment: expose a small scope first and expand only when health signals support it.
+      > Fact: Rollback and recovery: prepare a workable response when code, configuration or data changes fail.
+      > Fact: GitHub Actions and Azure Pipelines: automate repeatable delivery with protected deployment authority.
+      > A release changes a running service, so safety includes the path into production and the response if behavior degrades. Reviews and tests reduce known defects; staged deployment limits exposure while telemetry checks the real service outcome. Expansion should follow evidence rather than treating a completed deployment as the success criterion.
       >
-      > For AI-enabled services, release traceability also includes prompts, models, and tools rather than code alone. Early detection and a usable recovery path limit the effect of a bad change. A release platform cannot independently determine whether the restored version, data, and dependencies form a working service; the operating procedure and validation criteria supply that assurance.
+      > Rollback needs a compatible previous state and a plan for data or configuration changes that cannot simply be reversed. GitHub Actions and Azure Pipelines can implement repeatable workflows, while DevSecOps adds security checks and policy evidence. For AI applications, the release boundary also includes prompts, model versions and tools. These practices make change traceable and recoverable rather than equating DevOps with a particular delivery product.
       > Source: [Safe deployments, progressive exposure, and rollback](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments)
 
       - GitHub Actions {#github-actions}
-        > Message: Delivery automation inherits the authority of its workflows, runners, and credentials.
-        > Fact: GitHub Actions automates build, test, and deployment workflows.
-        > Fact: Workflow changes can affect deployment authority.
-        > Fact: Runner isolation, credentials, and approval boundaries need protection.
-        > GitHub Actions can implement the automated steps behind safe releases and policy-as-code. Workflow authority comes from its identities, runner environments, and approval boundaries, which determine what the configured jobs can access and change. Validation of an untrusted change and deployment to production therefore should not casually share the same effective permissions.
+        > Message: GitHub Actions makes repository changes repeatably buildable, testable and deployable through event-driven workflows.
+        > Fact: Repository events: start validation or delivery when relevant changes, pull requests or other events occur.
+        > Fact: Jobs and runners: execute repeatable build, test and deployment work on configured environments.
+        > Fact: Release evidence: connect a source revision to its validation results and deployment workflow.
+        > Fact: Protected authority: separate untrusted validation from credentials and approvals that can change production.
+        > GitHub Actions is a continuous integration and continuous delivery (CI/CD) platform. Workflows respond to repository events and contain jobs that execute on runners. This lets a team validate a pull request consistently and carry an identified source revision through a reviewed release path.
         >
-        > The ability to alter a workflow can be as consequential as access to a deployment credential. Environment protections and review arrangements belong with runner and credential controls, while release procedures still need a working rollback path. A completed workflow establishes execution of configured jobs, not automatically a safe release or a verified return to healthy business service.
+        > A workflow executes with the authority supplied by its identities, runner environment and credentials. Validation of an untrusted change should not acquire production deployment authority. Protected environments, approval boundaries and controlled runner access make automation part of safe release design. The same delivery approach can validate policy-as-code, but deployment safeguards come from the configured workflow and operating controls rather than from automation alone.
         > Source: [Microsoft guidance for safe deployment pipelines](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments)
         > Source: [GitHub Actions](https://docs.github.com/en/actions/about-github-actions/understanding-github-actions)
 
       - Azure Pipelines {#azure-pipelines}
-        > Message: Pipeline safety depends on scoped deployment authority and protected execution.
-        > Fact: Azure Pipelines automates build, test, and release.
-        > Fact: Service connections and agents form security boundaries.
-        > Fact: Approvals do not replace narrowly scoped permissions.
-        > Azure Pipelines supplies delivery workflows in Azure DevOps, including implementations that support safe releases and policy deployment. Service connections, agents, and environment approvals form parts of the trust boundary controlling how build and release workflows obtain authority over target resources. A pipeline can change production only through the authority exposed by those connections and execution environments.
+        > Message: Azure Pipelines automates repeatable build, test and release work within an Azure DevOps delivery process.
+        > Fact: Continuous integration: build and test changes consistently before they reach a running service.
+        > Fact: Release workflows: carry validated artifacts through the required deployment stages.
+        > Fact: Agents and service connections: separate where work executes from the authority used to reach deployment targets.
+        > Fact: Approvals and protected access: constrain production changes to the intended release process.
+        > Azure Pipelines combines continuous integration, testing and delivery in Azure DevOps. A pipeline automates repeatable tasks so a release can use identified artifacts and known validation results rather than manually rebuilding a deployment. It supports applications hosted in the cloud or on-premises and can also deliver reviewed policy-as-code changes.
         >
-        > Broad or shared credentials can make an unintended workflow change consequential beyond its intended scope. Workload-identity design can inform the credential approach, but no universal authentication configuration is implied. Approval controls and secure agent practices complement narrowly scoped deployment permissions; automation still requires evidence that a release produced the intended service outcome.
+        > Agents execute the work; service connections provide access to external targets. Their permissions, credentials and execution environments therefore belong to the release security boundary. Environment approvals and protected connections help separate validation from production authority. Workload identity design can reduce credential exposure where supported, while the pipeline still needs least privilege and an owned response when deployment or validation fails.
         > Source: [Azure Pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines)
 
     - Incident runbooks {#incident-runbooks}
-      > Message: A runbook connects evidence, authority, and recovery when normal assumptions fail.
-      > Fact: Roles, escalation, and communication need explicit ownership.
-      > Fact: Containment can conflict with service restoration.
-      > Fact: Manual alternatives matter when automation or identity is unavailable.
-      > An incident runbook organizes decisions as well as technical steps. Security operations and operational reliability need coordinated decisions because containment can interrupt the access or traffic needed for restoration of the business service. Incident authority, evidence, and business impact determine when a service can safely return rather than leaving those decisions implicit in a script.
+      > Message: Incident runbooks help responders make coordinated decisions when service disruption makes normal working assumptions unreliable.
+      > Fact: Roles and escalation: identify incident command, decision authority and specialist support.
+      > Fact: Evidence and communication: preserve useful observations and keep responders and business owners aligned.
+      > Fact: Containment and recovery: coordinate actions that limit harm with approvals to restore and reconnect service.
+      > Fact: Manual alternatives and learning: retain usable procedures when automation fails and improve them after incidents.
+      > A runbook connects a recognizable incident condition to actions, owners and decision points. It identifies who can declare an incident, authorize consequential changes, communicate impact and approve recovery. Security and service operations need the same command structure when, for example, network isolation protects evidence but blocks restoration traffic.
       >
-      > Normal communications, identity, and automation tools may themselves be unavailable or compromised. Manual alternatives and recovery approvals therefore belong in the plan, not only in exceptional improvisation. Post-incident learning feeds revised procedures and ownership so the next response reflects what actually failed instead of repeating an untested sequence.
+      > Procedures must remain reachable and executable when normal tools are unavailable or compromised. Manual alternatives and secure coordination reduce reliance on the affected service. Recovery decisions include validation and business acceptance, not only restarting components. Exercises and post-incident reviews reveal obsolete assumptions; runbook updates then need verification so future responders inherit a workable process.
       > Source: [Design an incident management process](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/incident-response)
 
 - Security operations {#security-operations}
-  > Message: Security operations turns signals into accountable decisions and verified risk reduction.
-  > Fact: Correlation and hunting develop evidence and context.
-  > Fact: Containment and recovery need coordinated ownership.
-  > Fact: Closed findings require verified remediation or an explicit risk decision.
-  > Security operations joins exposure reduction, investigation, response, and verification into an operating loop. Correlation and hunting develop evidence, while bounded response automation performs selected actions; detecting an incident does not establish that it has already been contained. Findings also need owners beyond the analyst team when service changes are required to reduce risk.
+  > Message: Security operations turns scattered signals into coordinated action that limits attacks and reduces future exposure.
+  > Fact: Attack correlation and SIEM hunting: connect observations across systems to establish incident scope.
+  > Fact: Response automation: make repeatable investigation and containment steps faster under defined authority.
+  > Fact: Exposure prioritization: direct preventive fixes toward the assets and attack opportunities that matter most.
+  > Fact: Analysts and assisted workflows: use AI to accelerate evidence work while retaining incident ownership and recovery decisions.
+  > Security operations links detection, investigation, response and prevention. Correlation connects related alerts into an attack story; security information and event management (SIEM) extends analysis across collected Microsoft and non-Microsoft telemetry, while hunting tests questions that existing detections may not answer. Exposure context directs improvement work before the next incident.
   >
-  > Containment can conflict with restoration, such as when isolation blocks recovery traffic. Incident command, evidence preservation, recovery approval, and communication therefore span security and service teams. AI assistance can accelerate selected tasks, but neither a generated conclusion nor a completed automated action transfers accountability for the resulting business and security outcome.
+  > Automation and AI assistance can accelerate selected tasks, but need scoped permissions, reviewable evidence and accountable owners. Analysts distinguish observations from inferred conclusions and verify that response achieved its intended security state. Products contribute available evidence within their supported, onboarded coverage and retained records.
+  >
+  > Containment and business recovery require coordination: isolating a system can also block restoration. Incident runbooks establish command, evidence preservation, communications and approval to begin recovery. Cyber recovery then adds trusted administration, isolated restoration, validation and a separate authorized reconnection decision. Neither a detection nor a successful restore supplies business approval.
   > Source: [Microsoft Sentinel and Defender XDR](https://learn.microsoft.com/en-us/security/zero-trust/siem-xdr-implement)
 
   - Correlate attacks {#correlate-attacks}
-    > Message: Attack correlation builds one evidence-based narrative across supported signals.
-    > Fact: Related alerts can represent different stages of one compromise.
-    > Fact: XDR and SIEM contribute different supported evidence.
-    > Fact: Connectors, duplication, permissions, and ownership affect investigation quality.
-    > A suspicious email, identity event, and endpoint process may be parts of the same incident rather than unrelated alerts. Defender XDR contributes supported product evidence, while Sentinel can add broader telemetry context to relate the stages and affected assets within an investigation. Correlation is useful when it preserves the relationships needed to understand what happened and which assets may be affected.
+    > Message: Attack correlation connects separate observations so investigators can understand the scope and progression of one compromise.
+    > Fact: Shared entities and timing: relate account, device, email and application observations.
+    > Fact: Incident context: investigate connected activity instead of repeatedly triaging isolated alerts.
+    > Fact: Microsoft Defender XDR: correlate supported evidence across onboarded Defender products.
+    > Fact: Microsoft Sentinel: extend the investigation with broader configured telemetry and clear incident ownership.
+    > An attack can cross systems that generate different alerts. For example, a phishing message, suspicious sign-in and device process may be related stages rather than three independent problems. Correlation uses their shared context to help investigators assess scope, sequence and response priorities; the relationship remains an investigative interpretation supported by evidence.
     >
-    > Supported XDR integration can bring Defender incidents into a SIEM workflow, but it does not create visibility into unconnected systems. Connector coverage and duplication affect the incident view, while permissions and ownership affect whether investigators can follow it. Aggregating more alerts without that context can increase workload without producing a more reliable attack narrative.
+    > Microsoft Defender XDR connects supported Defender signals, while Microsoft Sentinel can add broader Microsoft and non-Microsoft telemetry. Their supported integration links incident work, but connector coverage, permissions and incident ownership need explicit design. Duplicate records can confuse an investigation, and missing sensors leave gaps. The goal is a clearer attack narrative and coordinated action, not simply more alerts in one queue.
     > Source: [SIEM and XDR integration and responsibilities](https://learn.microsoft.com/en-us/security/zero-trust/siem-xdr-implement)
 
     - Microsoft Defender XDR {#defender-xdr}
-      > Message: Defender XDR correlates onboarded evidence; it does not create missing sensor coverage.
-      > Fact: Supported Defender signals contribute to cross-domain incidents.
-      > Fact: Coverage depends on underlying products, sensors, and onboarding.
-      > Fact: Investigation and response depend on available evidence and permissions.
-      > Microsoft Defender XDR can relate supported endpoint, email, identity, and cloud-app evidence within an incident. Phishing, credential theft, device activity, and SaaS access can form connected parts of an attack, with supported product signals supplying evidence about those stages. That narrative helps investigators avoid treating every product alert as an independent event.
+      > Message: Microsoft Defender XDR connects evidence across security domains so teams can investigate and respond to a coordinated attack.
+      > Fact: Cross-domain incidents: relate endpoint, identity, email and application detections into an attack narrative.
+      > Fact: Investigation context: follow affected accounts, devices and activity across supported Defender evidence.
+      > Fact: Coordinated response: use supported investigation and response capabilities within the incident workflow.
+      > Fact: Microsoft Sentinel integration: bring supported Defender incident context into a broader SIEM investigation.
+      > Extended detection and response (XDR) joins security evidence across domains. Microsoft Defender XDR combines supported signals from products including Defender for Endpoint, Defender for Office 365, Defender for Identity and Defender for Cloud Apps. A hypothetical phishing attack may lead to credential misuse, a suspicious device process and access to cloud data; the connected incident helps investigators follow that progression.
       >
-      > The contributing Defender products still determine what is observed. Endpoint onboarding, identity sensors, configuration, and supported application coverage remain necessary; correlation does not mean every organizational device or identity is protected. Coordinated investigation and response use the available evidence and authority, while discovery and access governance remain distinct tasks rather than automatic consequences of an XDR incident.
+      > The contributing products supply different parts of the picture. Endpoint evidence explains device activity; email and collaboration evidence shows delivery and related detections; identity evidence links account behavior; Cloud Apps evidence adds supported software as a service (SaaS) activity. Sensors, configuration and onboarding determine available coverage. Coordinated response uses the supported capabilities and authority for those products, while Microsoft Sentinel extends investigation with other configured sources through security information and event management (SIEM).
       > Source: [Sentinel and Defender XDR integration](https://learn.microsoft.com/en-us/azure/sentinel/microsoft-365-defender-sentinel-integration)
 
   - SIEM & hunting {#siem-hunting}
-    > Message: Hunting depends on evidence coverage, not just the ability to write a query.
-    > Fact: SIEM combines configured Microsoft and non-Microsoft telemetry.
-    > Fact: Analytics and hunting investigate different threat hypotheses.
-    > Fact: Security investigation is not interchangeable with legal eDiscovery.
-    > SIEM and hunting bring heterogeneous observations into detection and investigation. Microsoft Sentinel provides a supported implementation of security analytics and hunting, which remain distinct from audit and eDiscovery requirements for evidence preservation and use. A threat hypothesis can only be evaluated against the events, time range, and detail that have actually been retained.
+    > Message: SIEM and threat hunting reveal suspicious activity across systems by turning retained security events into testable investigations.
+    > Fact: Security information and event management (SIEM): bring heterogeneous telemetry into a common analysis workflow.
+    > Fact: Detection analytics: identify patterns that need investigation across collected events.
+    > Fact: Threat hunting: test hypotheses about activity that existing alerts may have missed.
+    > Fact: Microsoft Sentinel: implement supported collection, analytics and hunting with deliberate coverage and retention.
+    > Security information and event management (SIEM) centralizes security telemetry and analysis across different systems. Analytics look for patterns that warrant investigation. Threat hunting starts with a question or hypothesis and searches for supporting or contradictory evidence, rather than waiting for an existing rule to raise an alert.
     >
-    > Missing telemetry can make an apparently clean result inconclusive rather than exonerating the asset or user. Collection coverage and retention therefore shape which investigations are possible. Legal preservation and audit questions may need additional evidence handling beyond the SIEM workflow; storing security logs does not automatically satisfy every compliance or discovery obligation.
+    > For example, a hunter might examine whether a suspicious account accessed other systems during a defined period. The conclusion depends on which events, details and time range were collected and retained. An empty result can be inconclusive when coverage is missing. Microsoft Sentinel supports these workflows, while audit and legal investigation have additional preservation and evidence requirements; a SIEM is not an interchangeable eDiscovery system.
     > Source: [Sentinel data, analytics, hunting, and response](https://learn.microsoft.com/en-us/azure/sentinel/overview)
 
     - Microsoft Sentinel {#sentinel}
-      > Message: Sentinel's value comes from configured evidence and an owned investigation workflow.
-      > Fact: Microsoft Sentinel provides SIEM analytics, hunting, and response automation.
-      > Fact: Coverage depends on configured data sources and connectors.
-      > Fact: Ingestion, retention, detection quality, and handling need owners.
-      > Microsoft Sentinel connects configured Microsoft and non-Microsoft telemetry with security analytics and investigation. Broader SIEM evidence, supported Defender XDR incident context, and reviewed response playbooks provide complementary capabilities rather than interchangeable evidence and execution functions. Bringing sources together is useful when the resulting detections and incidents answer an operational need rather than merely increase collected volume.
+      > Message: Microsoft Sentinel brings diverse security data into one detection, hunting and response workflow.
+      > Fact: Data connectors: collect configured Microsoft and non-Microsoft security telemetry.
+      > Fact: Security analytics and hunting: find suspicious patterns and investigate hypotheses across retained data.
+      > Fact: Defender XDR context: connect supported cross-domain incidents with the broader SIEM investigation.
+      > Fact: Automation and playbooks: route repeatable response work through configured rules and authorized workflows.
+      > Microsoft Sentinel is a cloud-native security information and event management (SIEM) solution. Connectors bring selected sources into security analytics and hunting. This helps an investigator relate evidence across environments rather than examining each source in a separate tool. The investigation's usefulness depends on source coverage, event detail and retention.
       >
-      > Connector coverage and retention determine what an investigator can establish, while cost and ownership determine whether the capability remains sustainable. Response automation adds another authority boundary rather than guaranteeing that every detection is contained. Day-to-day incident handling and detection-quality review are operating responsibilities alongside the technical collection and analytics configuration.
+      > Supported Defender XDR integration connects incidents and related evidence with broader SIEM work. Automation rules and Azure Logic Apps playbooks can implement selected response steps, with scoped permissions and appropriate approvals. Ingestion, retention, cost and incident ownership are design choices, not incidental settings. Existing telemetry sources, including relevant AI-use signals where configured, contribute only the records actually available.
       > Source: [Sentinel and Defender XDR](https://learn.microsoft.com/en-us/security/zero-trust/siem-xdr-implement)
+      > Source: [Microsoft Sentinel analytics and hunting overview](https://learn.microsoft.com/en-us/azure/sentinel/overview)
 
   - Response automation {#response-automation}
-    > Message: Automated response needs bounded authority and evidence of the intended outcome.
-    > Fact: Repeatable steps can be implemented with rules and playbooks.
-    > Fact: Approvals should reflect possible business impact.
-    > Fact: Workflow completion does not prove successful containment.
-    > Response automation turns repeatable investigation and containment steps into executable workflows. Supported Sentinel triggers and Logic Apps playbooks can implement these steps, with narrowly scoped identities and consequential-action approvals limiting their authority and business impact. A mistaken detection can otherwise produce a wider and faster disruption than a manual response.
+    > Message: Response automation reduces repetitive incident work while making actions, authority and outcomes traceable.
+    > Fact: Repeatable response steps: automate enrichment, routing and supported containment actions.
+    > Fact: Sentinel rules and playbooks: connect incident conditions to reviewed executable workflows.
+    > Fact: Scoped permissions and approvals: separate evidence gathering from consequential changes.
+    > Fact: Outcome verification: record partial success, reconcile uncertain actions and confirm the intended security state.
+    > Response automation turns known investigation and response steps into executable workflows. Microsoft Sentinel automation rules can trigger playbooks, which use Azure Logic Apps workflows and integrations. For example, a workflow can gather incident context and route work to the responsible team before an authorized containment step.
     >
-    > The useful result is the intended security state, not just a successful workflow status. Partial failure can leave some actions completed and others missing, while an uncertain action outcome can make a blind retry unsafe. Execution evidence and explicit verification allow the responder to distinguish successful containment, incomplete response, and an unintended effect that needs recovery.
+    > The workflow's identity should have only the permissions needed, and consequential changes need the appropriate approval boundary. An action can partly succeed or time out after taking effect, so execution evidence must record what changed and what remains uncertain. Recovery before retrying includes reconciling actual state to avoid repeating harmful operations. Verification tests the intended security outcome, while runbooks provide manual alternatives and accountable decisions when automation fails.
     > Source: [Sentinel playbooks and automation rules](https://learn.microsoft.com/en-us/azure/sentinel/automation/automate-responses-with-playbooks)
 
     - Azure Logic Apps {#logic-apps}
-      > Message: A playbook's real authority lies in its connectors, credentials, and actions.
-      > Fact: Azure Logic Apps supplies workflow and connector mechanisms.
-      > Fact: Supported Sentinel playbooks use those mechanisms for response.
-      > Fact: Permissions, secrets, approvals, and failure handling form the boundary.
-      > Azure Logic Apps implements workflows that can support security response and other integrations. Sentinel playbooks are a supported example, but compatibility and authorization remain specific to each connector rather than being universal across every connected system. Each connection contributes the authority and data access with which its configured actions execute.
+      > Message: Azure Logic Apps connects services into executable workflows that can carry security response work across tools.
+      > Fact: Triggers and workflow steps: express when work starts and which actions follow.
+      > Fact: Connectors: exchange context and perform supported actions across configured systems.
+      > Fact: Sentinel playbooks: implement repeatable incident-response workflows using Logic Apps.
+      > Fact: Permission and failure boundaries: control connector authority, approvals and recovery from incomplete execution.
+      > Azure Logic Apps provides workflow and connector mechanisms for integrating services. In Microsoft Sentinel, a playbook uses Logic Apps to execute a sequence of response steps, either manually or through a configured automation rule. This makes repeated handoffs and supported actions executable rather than leaving them as instructions in a document.
       >
-      > A workflow trigger, successful run, and verified security outcome are different forms of evidence. Credential ownership and failure handling matter when a connector loses access or only part of a response completes. The workflow owner remains responsible for confirming the intended effect and arranging recovery from unintended actions rather than treating orchestration status as conclusive proof.
+      > Each connector uses an authenticated connection with its own authority. Credentials, permissions and approvals therefore determine what the workflow can change. Failure handling must distinguish an action that failed before execution from one whose result is uncertain, and preserve evidence of partial success. Operational verification checks the resulting security state, not just whether the workflow run ended.
       > Source: [Sentinel automation playbooks](https://learn.microsoft.com/en-us/azure/sentinel/automation/automate-responses-with-playbooks)
 
   - Exposure prioritization {#exposure-prioritization}
-    > Message: The most important exposure is the one that enables consequential harm.
-    > Fact: Asset importance and attack paths add context to severity.
-    > Fact: Cloud posture and vulnerability evidence contribute different information.
-    > Fact: Accepted risk is not the same as verified remediation.
-    > Exposure prioritization relates technical findings to business assets and plausible ways an attacker could affect them. A severe weakness on an isolated low-impact asset and a reachable weakness on a critical service can have very different business consequences and remediation urgency. The urgency of a finding therefore cannot be determined from its severity label or a posture score alone.
+    > Message: Exposure prioritization directs limited remediation effort toward weaknesses most likely to harm important business services.
+    > Fact: Asset importance: identify the systems and data whose compromise would matter most.
+    > Fact: Reachability and attack paths: connect weaknesses with the access routes that could make them consequential.
+    > Fact: Posture and vulnerability evidence: combine insecure configurations with exploitable software and ownership context.
+    > Fact: Verified improvement: assign feasible fixes and track accepted risk separately from demonstrated remediation.
+    > A large findings list does not tell a team which change will reduce the most risk. Prioritization combines business importance, technical exposure and plausible attacker access. An attack path is a connected route through weaknesses and permissions toward a valuable asset; fixing one part may interrupt that route.
     >
-    > Supported exposure-management context can connect cloud posture and vulnerability evidence, but accountable owners still need feasible improvement work. Resolving a combination of exposures may remove an important path rather than merely increase a score. Closure records must distinguish verified risk reduction from a documented decision to accept the remaining risk.
+    > Cloud security posture management (CSPM) contributes configuration findings, while vulnerability management contributes software weakness evidence. A reachable weakness on a critical service can need different urgency from a severe issue on an isolated low-impact asset. Microsoft Security Exposure Management supports shared context where data is available. Accountable owners then choose feasible improvements, verify their effect and keep explicit risk acceptance distinct from a verified fix.
     > Source: [Security Exposure Management and attack-path context](https://learn.microsoft.com/en-us/security-exposure-management/microsoft-security-exposure-management)
 
     - Microsoft Security Exposure Management {#exposure-management}
-      > Message: Shared exposure context supports prioritization, not automatic remediation.
-      > Fact: Microsoft Security Exposure Management unifies supported exposure information.
-      > Fact: Attack-path context informs improvement priorities.
-      > Fact: Data-source coverage and individual capabilities vary.
-      > Microsoft Security Exposure Management provides supported context about exposures and potential attack paths. That context informs prioritization and owned improvement work, but does not guarantee that every asset, exposure, or relevant relationship is represented in the available data. Missing sources can leave important relationships outside the visible exposure picture.
+      > Message: Microsoft Security Exposure Management links asset and security context so teams can focus improvement work on consequential exposure.
+      > Fact: Unified asset context: relate supported exposure information across workloads and attack surfaces.
+      > Fact: Critical-asset focus: assess weaknesses in relation to the business systems they could affect.
+      > Fact: Attack-path exploration: examine connected access and weaknesses that could lead toward valuable assets.
+      > Fact: Improvement ownership: use shared context to prioritize changes and verify resulting risk reduction.
+      > Microsoft Security Exposure Management brings supported posture and asset information into a shared view. That context helps teams understand how a weakness relates to important systems rather than treating every finding as an independent score item. Potential attack paths connect assets, access and weaknesses to show where an improvement could interrupt risk.
       >
-      > The business value comes when relevant findings reach an accountable owner and the resulting change is checked. An improvement backlog therefore needs evidence of risk reduction and a distinct record for accepted risk. Neither a unified view nor an automatically closed task establishes that the affected service has actually become safer; scope and outcome remain separate questions.
+      > Coverage depends on available data sources and capabilities. The product informs an improvement backlog; the receiving owners still need feasible changes and evidence that the exposure was reduced. Verified fixes and explicit risk acceptance represent different outcomes and should remain separate. Related AI code-security findings likewise need validated scope before they become owned improvement work.
       > Source: [Microsoft Security Exposure Management](https://learn.microsoft.com/en-us/security-exposure-management/microsoft-security-exposure-management)
 
   - AI-assisted analysis {#ai-assisted-analysis}
-    > Message: AI can organize evidence; its answer is not itself an observation.
-    > Fact: Assistance can summarize, investigate, and explain available findings.
-    > Fact: Grounding gaps and unsupported conclusions need analyst checks.
-    > Fact: Decision authority remains with accountable people.
-    > AI-assisted analysis can reduce the effort required to organize a large body of security evidence. An answer differs from an observation: a fluent summary can omit a relevant event or state an inference more strongly than the underlying records justify. Investigation remains grounded in accessible evidence.
+    > Message: AI-assisted analysis reduces the effort of organizing security evidence so analysts can concentrate on the decisions it supports.
+    > Fact: Evidence summaries: condense incident details into an understandable account with traceable sources.
+    > Fact: Investigation assistance: explain relevant activity and help analysts explore follow-up questions.
+    > Fact: Microsoft Security Copilot: provide supported assistance within security workflows and integrations.
+    > Fact: Analyst validation: check grounding, missing evidence and action authority before relying on a conclusion.
+    > AI assistance can organize available incident context, explain technical details and draft a coherent account of findings. This reduces repetitive reading and reporting work. Microsoft Security Copilot provides supported security assistance; its useful context depends on the connected products, available data and the user's permissions.
     >
-    > Microsoft Security Copilot is an existing example of supported assistance, not a universal source of missing telemetry. Audit and hunting workflows supply different parts of the evidence context. Analysts remain responsible for checking sources, gaps, and conclusions, and for separating a useful explanation from the authority to perform a consequential response.
+    > A generated explanation is an interpretation, not a new observation. Analysts compare it with source records, examine gaps and test alternative explanations. For example, a fluent incident summary may omit a period for which no telemetry was retained. The analyst's validated conclusion and the authority to take action remain separate from the model's output. Audit and hunting workflows supply evidence requirements that the assistant must respect.
     > Source: [Security Copilot capabilities and supported experiences](https://learn.microsoft.com/en-us/copilot/security/microsoft-security-copilot)
 
     - Microsoft Security Copilot {#security-copilot}
-      > Message: Security Copilot assistance must be judged against its evidence and permissions.
-      > Fact: Assistance applies to supported security workflows and experiences.
-      > Fact: Grounding and accessible context affect answer quality.
-      > Fact: Consequential actions need their own authority and approval.
-      > Microsoft Security Copilot can assist selected investigation and explanation tasks in supported products and integrations. Useful assistance depends on grounding, permissions, and task context rather than treating a generated answer as an independent or complete view of the incident. An analyst needs to distinguish what the underlying records show from what the generated answer infers or leaves unresolved.
+      > Message: Microsoft Security Copilot helps defenders use natural language to investigate, summarize and explain security information.
+      > Fact: Natural-language assistance: explore security questions without manually assembling every part of the analysis.
+      > Fact: Incident and threat context: summarize supported evidence and help organize investigation findings.
+      > Fact: Standalone and embedded experiences: bring assistance into supported Microsoft security workflows.
+      > Fact: Permission-aware use: validate source grounding and retain approvals for consequential actions.
+      > Security Copilot is a generative AI security assistant supporting scenarios such as incident response, threat hunting, intelligence gathering and posture work. It offers standalone and embedded experiences in supported products, including Defender XDR and Microsoft Sentinel. The benefit is faster interpretation and communication of available security context, not independent proof of an incident.
       >
-      > Supported Sentinel workflows do not imply universal product integration or complete access to security evidence across the environment. Quality checks therefore remain part of the task rather than a one-time platform decision. When assistance moves from summarizing evidence toward changing access or containment state, tool-use approvals and accountable decision ownership define a separate execution boundary.
+      > The usefulness of an answer depends on connected capabilities, permissions and the evidence available for the task. Analysts need to check source grounding and output quality, especially before conclusions lead to changes in access or containment. Tool-use approvals define a separate authority boundary when an assisted investigation becomes an action workflow. The assistant does not turn missing telemetry into observed evidence.
       > Source: [Security Copilot with Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal)
+      > Source: [Microsoft Security Copilot overview and supported experiences](https://learn.microsoft.com/en-us/copilot/security/microsoft-security-copilot)
 
   - Agentic security {#agentic-security}
-    > Message: Security agents delegate bounded work, not unlimited authority or accountability.
-    > Fact: Task scope, permissions, ownership, and verification define the delegation.
-    > Fact: Evidence gathering and consequential execution are separate boundaries.
-    > Fact: More findings do not automatically mean less risk.
-    > Agentic security coordinates selected discovery, investigation, or remediation tasks with supervision. Tools for changing access, isolating devices, or modifying controls can cause business harm even when their use is intended to improve security. Human checkpoints and appropriate authorization separate useful evidence gathering from consequential execution rather than assuming one delegation covers every action.
+    > Message: Agentic security delegates bounded security work so teams can move from evidence to owned, verified outcomes faster.
+    > Fact: Discovery and investigation: use supported agents to gather context and examine exposure or suspicious activity.
+    > Fact: Prioritization and remediation handoffs: route consequential findings to the teams able to act.
+    > Fact: Supervision and approvals: define task scope, tool authority and checkpoints for changes.
+    > Fact: Outcome-based operations: review quality, reconcile incomplete work and verify the resulting risk reduction.
+    > Agentic security goes beyond asking for a summary: it delegates a bounded task that may involve several investigative or workflow steps. Microsoft Perception coordinates supported playbooks and agents across exposure and response work. Discovery, investigation and remediation are related responsibilities, not interchangeable agent permissions.
     >
-    > Speed also changes the workload balance: an agent can enlarge the finding backlog faster than teams can remediate it. Exposure prioritization and accountable owners keep work connected to important risks. Supported platform context, including Microsoft Perception, does not remove the need to verify the result or establish authority for an individual agent's proposed operation.
+    > People choose the objective and scope, authorize consequential actions and verify outcomes. A fast agent can generate findings faster than the organization can resolve them, so business context, receiving owners and accepted handoffs matter. Review quality includes benign conclusions and missing evidence, not just apparent positive findings. Incomplete or uncertain execution remains open for reconciliation rather than being counted as risk reduction.
     > Source: [Plan the operating model for agentic security](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 
     - Microsoft Perception {#perception}
-      > Message: Platform availability and individual security-agent readiness are separate questions.
-      > Fact: Microsoft Perception was formerly Project Perception.
-      > Fact: Platform general availability and individual-agent preview status are distinct.
-      > Fact: Supported workflows retain human oversight and accountable ownership.
-      > Microsoft Perception provides the platform context for supported agentic security workflows. Exposure discovery, detection and investigation, and prioritized remediation are different responsibilities with distinct evidence needs, action boundaries, and accountable operating owners. A platform can coordinate those workflows without making every agent equally mature, suitable for a particular task, or authorized to change the environment.
+      > Message: Microsoft Perception coordinates supported security agents into playbooks that carry investigation and exposure work toward an owned outcome.
+      > Fact: Microsoft-provided playbooks: organize supported agents around a selected security objective.
+      > Fact: Incident and exposure context: begin work from relevant Defender portal items and review agent results in context.
+      > Fact: Defined handoffs: route investigation, detection and remediation follow-up to receiving owners.
+      > Fact: Human supervision: control access, approvals and spend while checking agent quality and completed outcomes.
+      > Microsoft Perception, formerly Project Perception, provides a platform for coordinated agentic security work. Microsoft-provided playbooks organize agent tasks around objectives such as investigating an incident or examining exposure. All agents used by a playbook need setup, and the platform does not currently support creating custom playbooks. Work begins and is reviewed in supported Microsoft Defender portal experiences.
       >
-      > Previously documented platform general availability can coexist with individual agents remaining preview; historical availability does not guarantee current status for a particular agent. Permissions and supervision must be evaluated for the particular workflow. Measurable value comes from a verified discovery, investigation, or remediation outcome with an accountable owner, not simply from enabling an agent.
+      > The operating model connects discovery, investigation and prioritized follow-up, with people choosing scope and verifying results. Setup, run, view and approval rights need deliberate assignment; receiving owners must accept follow-up work. Public documentation describes Perception as generally available, while individual agents can still be preview and have separate licensing and supported-input limits. Platform status therefore does not establish that a particular agent or capability is ready for every environment.
       > Source: [Perception availability and operating model](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 
     - Red: discover exposure {#red-team}
-      > Message: Exposure discovery requires explicit authorization and validated findings.
-      > Fact: Authorized scope bounds assets, methods, and reporting.
-      > Fact: Discovery evidence does not authorize expanded testing.
-      > Fact: Platform availability does not establish every discovery agent's availability.
-      > Exposure discovery identifies possible weaknesses within a defined authorization boundary. Supported agent-assisted discovery informs exposure prioritization, but a finding does not authorize more intrusive activity or expansion beyond the approved assets and methods. Assets, allowed methods, and reporting responsibilities determine the legitimate scope of the work.
+      > Message: Exposure discovery helps defenders find consequential weaknesses before those weaknesses become an incident.
+      > Fact: Authorized discovery: examine assets and exposure within an explicitly agreed scope.
+      > Fact: Validation context: establish what was observed and why it could affect important services.
+      > Fact: Microsoft Perception: use supported agent workflows to assist selected discovery tasks.
+      > Fact: Owned follow-up: send validated findings into risk-based prioritization and accountable remediation.
+      > The red discovery role looks for exposure that defenders need to understand and reduce. Authorization defines which assets and activities are in scope. Findings need enough evidence to establish the observation, affected asset and potential business consequence; discovery is an input to validation and improvement, not an instruction to expand testing.
       >
-      > A discovered exposure still needs validation and an accountable remediation path before it becomes reliable improvement work. Microsoft Perception platform positioning does not establish the maturity, permissions, or availability of every proposed discovery capability. The operating model retains human approval and ownership, and discovery results do not by themselves prove either an active compromise or completed risk reduction.
+      > Microsoft Perception can assist supported discovery workflows within configured permissions. Platform general availability and the status of an individual discovery agent are separate questions, as are the authorization and validation requirements of the task. Exposure prioritization then connects validated findings to business importance and receiving owners so discovery produces useful preventive work rather than an unowned list.
       > Source: [Agentic security roles and operating boundaries](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 
     - Blue: detect & investigate {#blue-team}
-      > Message: Investigation separates observed evidence, agent inference, and authorized response.
-      > Fact: Triage, detection development, and threat intelligence support investigation.
-      > Fact: Coverage gaps can leave false negatives.
-      > Fact: An agent conclusion is not automatically a verified incident.
-      > Detection and investigation assemble evidence about suspicious activity while identifying what might still be missing. Supported Microsoft Perception assistance complements SIEM hunting and attack correlation, bringing available evidence into an investigation without eliminating the underlying visibility gaps. An analyst needs to understand both the observations behind a conclusion and the limits of the available telemetry.
+      > Message: Detection and investigation turn suspicious activity into an evidence-based decision about the incident and the response it needs.
+      > Fact: Alert triage: assess urgency and identify activity that warrants deeper investigation.
+      > Fact: Attack investigation: relate events, entities and threat context to establish scope.
+      > Fact: Detection improvement: use investigation lessons and hunting to close meaningful visibility gaps.
+      > Fact: Agent-assisted evidence work: use supported Perception workflows with analyst confirmation and escalation.
+      > The blue role investigates suspicious activity and improves the ability to detect it. Triage sorts immediate concerns, while investigation relates observations to affected accounts, devices and services. Threat intelligence and hunting can add context or test whether the same behavior appears elsewhere. Detection improvements turn those lessons into future visibility.
       >
-      > An absence of supporting records can reflect a coverage gap rather than an absence of malicious activity. Escalation and confirmation steps therefore remain important before consequential response. Agent assistance can accelerate triage and explanation, but investigation, incident verification, and the authority to contain are separate decisions; a confident generated conclusion does not collapse those boundaries.
+      > Microsoft Perception can assist supported triage and investigation workflows. An analyst still needs to understand the evidence and its gaps, including the risk of a benign conclusion when relevant records are absent. Review and escalation steps distinguish an agent's generated conclusion from a verified incident and an authorized response. Incident ownership remains clear when work moves between agents and people.
       > Source: [Human oversight in agentic security operations](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 
     - Green: prioritize & remediate {#green-team}
-      > Message: Remediation is complete when risk reduction is verified or residual risk is accepted.
-      > Fact: Prioritized findings need accountable owners.
-      > Fact: A closed task does not prove a successful fix.
-      > Fact: Accepted risk needs a distinct documented decision.
-      > Prioritized remediation converts exposure information into owned changes rather than simply distributing findings. Supported Microsoft Perception coordination can connect exposure prioritization to owned remediation work, but verification remains the condition for treating task closure as meaningful risk reduction. A ticket can be closed while the original weakness remains, especially when execution status substitutes for checking the affected control.
+      > Message: Prioritization and remediation turn exposure findings into owned changes that measurably reduce business risk.
+      > Fact: Risk-based priorities: choose improvements using asset importance, attack context and feasibility.
+      > Fact: Accepted handoffs: give each change a receiving owner, scope and expected completion.
+      > Fact: Controlled remediation: plan approvals and validation before changing production controls.
+      > Fact: Verified closure: confirm the improvement and track formal risk acceptance separately from fixes.
+      > The green role connects exposure analysis to the teams that can improve the environment. Prioritization selects consequential, feasible work; a handoff becomes actionable when a receiving owner accepts its scope and expected result. Change approvals and validation criteria make the route from recommendation to production improvement explicit.
       >
-      > An accountable owner needs a clear criterion for whether the change addressed the issue. When remediation is not undertaken, explicit acceptance records a different decision rather than manufacturing evidence of a fix. Agent coordination can help route work, but the verified security outcome and responsibility for residual business risk remain separate from task orchestration.
+      > Microsoft Perception can coordinate supported follow-up workflows, but an agent session ending is different from a completed business outcome. Closure needs evidence that the change addressed the original exposure, or a named risk owner's formal acceptance of residual risk. These are separate outcomes: risk acceptance records a decision rather than demonstrating a technical fix. Rechecking the original condition keeps automation focused on real improvement.
       > Source: [Agentic security ownership and remediation workflows](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 
 ## Connections
@@ -1938,239 +2164,239 @@
   > Why: Enforcement is one stage in a control's life. A deny policy also needs an owner, tested behavior, rollout approval, monitored results, exception handling, and a decision about when to change or retire it.
   > Source: [Governance monitoring and improvement responsibilities](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/monitor-cloud-governance)
 - [Governance lifecycle](#governance-lifecycle) -> [Regulations & standards](#regulations) : Reassess controls when obligations and business risks change
-  > Why: Regulations and internal standards supply requirements, while the lifecycle translates them into owned controls and evidence. Revisit assumptions when obligations or business use change; an old technical compliance result is not perpetual legal assurance.
+  > Why: Regulations and internal standards supply requirements that the lifecycle translates into owned controls and evidence. A review after a legal or business change can alter the control's scope, acceptance criteria or exception decisions.
   > Source: [Reassess governance risks and control effectiveness](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/monitor-cloud-governance)
 - [Policy-as-code](#policy-as-code) -> [Azure Policy](#azure-policy) : Deliver versioned definitions, assignments, and exemptions to the enforcement platform
-  > Why: Policy-as-code governs how policy resources are authored, reviewed, tested, and promoted. Azure Policy evaluates and enforces the deployed resources; storing a JSON file in Git does not by itself activate a guardrail or fix existing resources.
+  > Why: Policy-as-code versions, tests and promotes definitions and assignments. Azure Policy evaluates the deployed assignments and applies their effects, separating safe control delivery from runtime evaluation and remediation.
   > Source: [Azure Policy as Code create, test, remediate, and deploy workflow](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-as-code)
 - [Policy-as-code](#policy-as-code) -> [DevSecOps](#devsecops) : Apply engineering discipline to the guardrails themselves
   > Why: A policy change can block production deployment or modify resources. Version control, peer review, representative tests, and staged promotion reduce that risk, while application pipelines can also evaluate whether their own infrastructure complies.
   > Source: [Integrating policy evaluation with deployment workflows](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-as-code)
 - [Policy-as-code](#policy-as-code) -> [GitHub Actions](#github-actions) : Automate reviewed policy testing and staged deployment
-  > Why: GitHub workflows can run the scripted checks and deployment steps for policy resources after a reviewed change. Give the deployment identity only the required scope and separate validation from production approval; no particular repository template is mandatory.
+  > Why: GitHub workflows can run scripted policy checks and deployment steps after a reviewed change. A scoped deployment identity and separate production approval connect repository review to controlled rollout.
   > Source: [Microsoft guidance for centralized policy deployment workflows](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-as-code)
 - [Policy-as-code](#policy-as-code) -> [Azure Pipelines](#azure-pipelines) : Use CI/CD gates for policy validation, approval, and rollout
-  > Why: Azure Pipelines can orchestrate the same policy-as-code lifecycle with automated checks and promotion gates. The pipeline is the delivery mechanism, not the policy engine, and its identity and approval permissions are part of the governance boundary.
+  > Why: Azure Pipelines can orchestrate policy validation and promotion gates across environments. Its deployment identity and approval permissions govern who can introduce a guardrail, while Azure Policy evaluates the deployed resources.
   > Source: [Policy validation and Azure Pipelines integration](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/policy-as-code)
 - [Context-aware access](#conditional-access) -> [Microsoft Entra ID](#entra-id) : Conditional Access is an Entra ID capability
-  > Why: Authentication establishes who is signing in; Conditional Access decides whether that sign-in may reach a resource under the current conditions. These are parts of one identity control plane, not two unrelated products.
+  > Why: Conditional Access is the resource-access policy engine within Entra ID: authentication establishes identity, then policy evaluates the signals and requirements for reaching the resource. A common identity service makes those decisions consistent across integrated applications.
   > Source: [Conditional Access signals, decisions, and enforcement](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview)
 - [Context-aware access](#conditional-access) -> [Microsoft Intune](#intune) : Device compliance can inform access policy
-  > Why: Intune evaluates managed-device compliance and Entra can use that status in access decisions. A device-management finding becomes an access gate only when the relevant compliance and Conditional Access policies are configured.
+  > Why: Intune assesses device compliance and Conditional Access can require that status when granting access. For example, a device that fails the configured compliance requirements can be prevented from opening a sensitive application when the matching access policy is enforced.
   > Source: [Intune and Conditional Access integration](https://learn.microsoft.com/en-us/intune/intune-service/protect/conditional-access)
 - [Least privilege](#least-privilege) -> [Reduce oversharing](#access) : Apply the principle to data permissions
-  > Why: An assistant can surface content that a user already has permission to read. Reducing excessive content permissions therefore applies least privilege to data, rather than expecting an AI filter to repair the underlying access model.
+  > Why: Content access is an authorization decision just like an administrator role. Removing unnecessary group memberships, broad sharing links and stale grants reduces what a user or an assistant acting with that user's access can retrieve, so oversharing remediation is least privilege applied to information.
   > Source: [SharePoint Advanced Management access governance](https://learn.microsoft.com/en-us/sharepoint/advanced-management)
 - [Workload identities](#workload-identities) -> [Azure Key Vault](#key-vault) : Prefer secretless access where supported; protect remaining secrets
-  > Why: A workload identity can authenticate to a supported resource without an embedded password. Key Vault still protects secrets, keys, or certificates that remain necessary; its own access must also be authorized.
+  > Why: Managed identity or federation can remove an application's stored sign-in secret where supported. Key Vault then protects the credentials, keys and certificates that still have to exist, with authorization controlling which workload can retrieve or use each item.
   > Source: [Key Vault authentication and access model](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
 - [Workload identities](#workload-identities) -> [Microsoft Entra Agent ID](#agent-id) : Distinguish application and purpose-built agent identities
-  > Why: Agents need machine authentication, but also agent-specific ownership and governance. Compare the platform's workload identity with its supported Agent ID integration instead of assuming every service principal is automatically a governed agent.
+  > Why: Agents need software authentication and may also need purpose-built identity constructs that represent each agent and its ownership. Entra Agent ID supplies those constructs through supported integration paths, extending the workload-identity discussion to agent-specific governance rather than treating every application identity as an agent.
   > Source: [Agent ID identity framework and platform integration](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 - [Identity attacks](#identity-attacks) -> [Microsoft Entra ID Protection](#id-protection) : Combine identity threat detection with sign-in risk controls
-  > Why: Investigating credential abuse and deciding whether to allow a risky sign-in address different stages of an attack. Correlate identity detections with user or sign-in risk, without assuming every detection automatically triggers an access policy.
+  > Why: Identity investigation establishes which accounts and activity are affected. Entra ID Protection evaluates supported user and sign-in risk so configured access policies can require remediation or restrict access, connecting incident response with subsequent access decisions.
   > Source: [Identity Protection risk detection and remediation](https://learn.microsoft.com/en-us/entra/id-protection/overview-identity-protection)
 - [Endpoints](#endpoints) -> [Context-aware access](#conditional-access) : Supported device risk signals can inform access decisions
-  > Why: Endpoint protection is not limited to cleaning an infected device. In a supported Defender, Intune, and Entra configuration, device risk can affect compliance and therefore access to business applications.
+  > Why: In a configured Defender, Intune, and Entra deployment, device risk can affect Intune compliance and Conditional Access can require compliance for application access. This connects device security to protection of business data through explicit policies.
   > Source: [Device compliance in Conditional Access](https://learn.microsoft.com/en-us/intune/intune-service/protect/conditional-access)
 - [SaaS & OAuth apps](#saas-security) -> [Microsoft Entra ID Governance](#id-governance) : Review app access and entitlement lifecycle
-  > Why: A SaaS application can remain a risk after onboarding because users, owners, and business needs change. Access reviews and lifecycle processes complement app-threat monitoring; they do not replace investigation of malicious app behavior.
+  > Why: SaaS access can become inappropriate when a user changes roles or an app loses its business owner. Identity governance reviews entitlements and lifecycle changes, reducing stale access alongside monitoring for malicious app activity.
   > Source: [Identity governance access and lifecycle capabilities](https://learn.microsoft.com/en-us/entra/id-governance/identity-governance-overview)
 - [Reduce oversharing](#access) -> [Microsoft Entra ID Governance](#id-governance) : Coordinate entitlement reviews with content permissions
-  > Why: Group membership and application entitlements can grant access to large bodies of content. Review those entitlements alongside site and sharing permissions; an identity access review alone is not a complete scan of content-sharing links.
+  > Why: Content access often flows through group membership or application entitlements. Entra ID Governance can help owners review those grants, while site and sharing-link reviews examine the content-level permission paths. Coordinating both reveals whether removing one entitlement actually removes the intended access.
   > Source: [Identity governance and access reviews](https://learn.microsoft.com/en-us/entra/id-governance/identity-governance-overview)
   > Source: [SharePoint content access governance](https://learn.microsoft.com/en-us/sharepoint/advanced-management)
 - [Discover & classify](#classification) -> [Microsoft Purview DLP](#dlp) : Classification informs content-aware protection policies
-  > Why: DLP needs a way to recognize the information that matters. Sensitive information types, labels, and other supported conditions turn a data classification decision into a policy that can warn, audit, or restrict activity.
+  > Why: DLP needs to recognize the information involved in an action. Sensitive information types, sensitivity labels and other supported conditions connect classification to policies that can audit, warn or restrict inappropriate handling, turning business sensitivity into a concrete decision about data movement.
   > Source: [DLP classification and policy conditions](https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp)
 - [Sensitive data exposure](#ai-data-exposure) -> [Microsoft Purview DLP](#dlp) : Apply supported AI data-loss controls
-  > Why: Finding sensitive data in AI use does not by itself stop disclosure. Map the risky user action to a supported DLP location and enforcement capability, then test the policy rather than assuming all prompts are covered.
+  > Why: DLP translates a sensitive-data policy into audit or restriction for supported actions, such as transferring information into an AI interaction.
   > Source: [Purview AI data security coverage](https://learn.microsoft.com/en-us/purview/ai-microsoft-purview)
 - [Sensitive data exposure](#ai-data-exposure) -> [Microsoft Purview Information Protection](#information-protection) : Use labels and protection on sensitive content
-  > Why: Labels express the sensitivity of the source content and can carry protection settings into supported experiences. They complement permission cleanup and DLP, but a label does not automatically make every AI interaction safe.
+  > Why: Sensitivity labels identify the information being reused and can carry protection into supported experiences, complementing access cleanup and action-level DLP.
   > Source: [Information protection labels and protection capabilities](https://learn.microsoft.com/en-us/purview/information-protection)
 - [Copilot data readiness](#copilot-readiness) -> [SharePoint Advanced Management](#sam) : Reduce oversharing and content sprawl
-  > Why: Copilot can make existing access problems more visible by finding content that was difficult to discover manually. Review site access, ownership, and stale content before rollout instead of treating readiness as a model configuration task.
+  > Why: SharePoint Advanced Management supports site access, ownership and content-governance work that reduces oversharing before Copilot makes existing information easier to find.
   > Source: [SharePoint Advanced Management capabilities](https://learn.microsoft.com/en-us/sharepoint/advanced-management)
 - [Copilot data readiness](#copilot-readiness) -> [Microsoft DSPM (preview)](#dspm) : Assess data risks and policy coverage
-  > Why: A readiness exercise needs evidence about exposed data and gaps in protection. Supported DSPM insights help prioritize that work; verify the preview experience, data sources, and permissions rather than equating a dashboard with complete coverage.
+  > Why: Supported DSPM insights help prioritize exposed sensitive information and protection gaps, giving readiness work a risk-based order.
   > Source: [Data Security Posture Management scope and insights](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about)
 - [Content lifecycle](#ai-content-lifecycle) -> [Retention & cleanup](#legacy-data) : Reduce stale content with accountable retention decisions
-  > Why: Outdated content can degrade AI answers and increase the amount of discoverable sensitive information. Retention and deletion must follow business and legal requirements, so cleanup needs an accountable decision rather than indiscriminate removal.
+  > Why: Retention and cleanup determine whether stale content is corrected, archived, retained or deleted, balancing AI answer quality and exposure against recordkeeping obligations.
   > Source: [Data Lifecycle Management retention and deletion](https://learn.microsoft.com/en-us/purview/data-lifecycle-management)
 - [Discover AI use](#discover-ai-use) -> [Microsoft Defender for Cloud Apps](#mdca) : Discover and assess supported AI and SaaS use
-  > Why: AI services are also cloud applications with users, risk attributes, and data flows. Cloud-app discovery provides an inventory and risk-assessment starting point, not visibility into every prompt or locally running model.
+  > Why: Defender for Cloud Apps connects discovered AI services to usage and application-risk information, giving approval reviews an evidence-based starting point.
   > Source: [Defender for Cloud Apps discovery and app risk](https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps)
 - [Discover AI use](#discover-ai-use) -> [Microsoft Defender for Endpoint](#mde) : Supported endpoint signals can enrich cloud-app discovery
-  > Why: Remote users may never traverse a corporate proxy. The supported Endpoint and Cloud Apps integration can contribute device-side discovery signals, but depends on onboarding and configuration and is not universal prompt inspection.
+  > Why: The supported Endpoint–Cloud Apps integration contributes discovery from onboarded devices, helping include remote work that may not pass through a corporate proxy.
   > Source: [Defender for Endpoint integration with Cloud Apps](https://learn.microsoft.com/en-us/defender-cloud-apps/mde-integration)
 - [Discover AI use](#discover-ai-use) -> [Microsoft DSPM (preview)](#dspm) : Review supported AI activity and sensitive-data exposure
-  > Why: Knowing an AI service was contacted is different from knowing whether sensitive information was exposed. Combine usage discovery with supported data-security insights, while checking which users, locations, and activity types the experience actually covers.
+  > Why: DSPM adds supported data-exposure insights to service-use discovery, helping prioritize information risk as well as application popularity.
   > Source: [DSPM data and activity risk insights](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about)
 - [Discover AI use](#discover-ai-use) -> [Microsoft Entra Internet Access](#entra-internet-access) : Discover AI app use from acquired traffic and the cloud app catalog
-  > Why: Forwarded network traffic can reveal AI websites, model APIs, and known remote MCP services outside the approved app inventory. Catalog-based discovery describes application usage; it does not imply the prompt payload was decrypted.
+  > Why: Global Secure Access identifies AI destinations in acquired traffic using the Cloud Apps catalog; content inspection is a separate, more detailed observation.
   > Source: [Global Secure Access Shadow AI discovery](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-shadow-ai-discovery)
 - [Traffic & prompt inspection](#ai-traffic-inspection) -> [Microsoft Entra Internet Access](#entra-internet-access) : Inspect supported prompt and remote MCP traffic with the required forwarding and TLS configuration
-  > Why: Generative AI Insights moves beyond destination inventory to supported prompt and remote MCP content. Coverage depends on traffic acquisition and inspection prerequisites; local-only MCP activity has no network payload for this path to inspect.
+  > Why: Generative AI Insights uses the Internet Access inspection path to associate supported prompt and remote MCP payloads with identities and network transactions.
   > Source: [Generative AI Insights inspection and limitations](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-generative-ai-insights)
 - [Traffic & prompt inspection](#ai-traffic-inspection) -> [Microsoft Purview DLP](#dlp) : Pair traffic visibility with supported content-aware data protection rather than assuming inspection alone prevents leakage
-  > Why: Inspection supplies visibility; DLP determines whether a supported sensitive-data action should be audited or restricted. Treat them as complementary controls and validate their separate coverage, not as a guaranteed automatic integration.
+  > Why: Inspection explains the exchange; DLP evaluates supported sensitive-data actions for audit or restriction. Their coverage must be mapped separately to the data flow.
   > Source: [DLP supported locations and policy enforcement](https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp)
 - [Traffic & prompt inspection](#ai-traffic-inspection) -> [Microsoft Sentinel](#sentinel) : Export supported Generative AI Insights events for investigation and correlation
-  > Why: A prompt or MCP event gains context when investigators can compare it with sign-ins, endpoint activity, and incidents. Export supported events through the documented logging path and plan access, retention, privacy, and ingestion cost.
+  > Why: Generative AI Insights diagnostic export supplies Sentinel with prompt and MCP events that can be correlated with sign-ins, endpoint activity and incidents.
   > Source: [Generative AI Insights telemetry and export](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-generative-ai-insights)
 - [Discover shadow agents (preview)](#shadow-agent-discovery) -> [Microsoft Entra Internet Access](#entra-internet-access) : Discover supported agent activity from acquired network traffic
-  > Why: An unknown agent may still leave recognizable network activity. Global Secure Access discovery can identify supported agent types or unclassified agentic traffic, but its client, platform, TLS, and integration prerequisites define what is observable.
+  > Why: Global Secure Access attributes supported agent activity in acquired traffic to users, devices and destinations, including unclassified traffic beyond known agent types.
   > Source: [AI agent discovery prerequisites and coverage](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-ai-agent-discovery)
 - [Discover shadow agents (preview)](#shadow-agent-discovery) -> [Microsoft Defender for Endpoint](#mde) : Complement network agent discovery with supported endpoint discovery signals
-  > Why: Network observations show destinations and exchanges, while endpoint observations provide device and process context. Reconcile the supported signals to investigate a shadow agent; neither source alone guarantees a complete agent inventory.
+  > Why: Endpoint discovery adds device and process context to network observations, helping identify the local software responsible for an agent's activity.
   > Source: [Network and endpoint agent discovery roles](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-ai-agent-discovery)
 - [Discover shadow agents (preview)](#shadow-agent-discovery) -> [Agent inventory & governance](#agent-inventory-governance) : Reconcile observed agents with approved ownership and registration
-  > Why: Seeing an agent in use does not mean it has an approved owner or permissions. Compare discovered activity with registry records, then decide whether to investigate, block, retire, or onboard it.
+  > Why: Matching discovered activity to an owned inventory turns a detection into an approval, onboarding, investigation or retirement decision.
   > Source: [Agent registry ownership, status, and lifecycle](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-registry-overview)
 - [Discover shadow agents (preview)](#shadow-agent-discovery) -> [Microsoft Agent 365](#agent-365) : Review supported network and endpoint agent discoveries in the unified agent view
-  > Why: A unified view helps an administrator relate discovered activity to managed agent records. The visible inventory depends on supported discovery sources and integrations; absence from the view is not proof that no agent exists.
+  > Why: Agent 365 provides a unified view of supported network and endpoint discoveries alongside managed records, helping administrators investigate governance gaps.
   > Source: [AI agent discovery and the unified agent view](https://learn.microsoft.com/en-us/entra/global-secure-access/concept-ai-agent-discovery)
 - [Govern AI access](#govern-ai-access) -> [Microsoft Entra Internet Access](#entra-internet-access) : Apply supported internet access policies
-  > Why: Network access controls can restrict reachable AI destinations even when an application is not integrated with enterprise sign-in. Only acquired traffic follows that enforcement path, so check forwarding, exceptions, and unmanaged-device gaps.
+  > Why: Internet Access enforces destination restrictions on acquired traffic, extending an approved-service boundary beyond applications integrated with enterprise sign-in.
   > Source: [Global Secure Access architecture and traffic acquisition](https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access)
 - [Govern AI access](#govern-ai-access) -> [Microsoft Entra ID](#entra-id) : Govern user sign-in and consent for Entra-integrated AI applications
-  > Why: An AI application integrated with Entra can participate in enterprise sign-in and permission governance. This does not automatically control personal AI accounts, arbitrary API keys, or tools that never use the tenant's identity provider.
+  > Why: Entra sign-in and permission governance connect integrated AI applications to enterprise identities and control the access those applications request.
   > Source: [Entra identity and access capabilities](https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra)
 - [Govern AI access](#govern-ai-access) -> [Microsoft Defender for Cloud Apps](#mdca) : Assess app risk and apply supported app controls
-  > Why: An allow-or-block decision should consider the application's risk and actual usage. Cloud Apps adds app discovery and supported controls, but the available enforcement mechanism varies by application and integration.
+  > Why: Cloud Apps adds usage and application-risk evidence so approval and supported enforcement choices reflect how an AI service is actually used.
   > Source: [Cloud Apps risk assessment and protection capabilities](https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps)
 - [Govern AI access](#govern-ai-access) -> [Power Platform data policies](#power-platform-policies) : Constrain supported Copilot Studio connector use
-  > Why: An approved agent can still expose data through an unsuitable connector combination. Power Platform data policies govern supported connectors and data boundaries; they are not inspection of every network request an agent could make.
+  > Why: Power Platform data policies restrict supported connector combinations, addressing data movement within an approved agent rather than only whether the agent may be used.
   > Source: [Power Platform data policies and connector boundaries](https://learn.microsoft.com/en-us/power-platform/admin/wp-data-loss-prevention)
 - [Agent inventory & governance](#agent-inventory-governance) -> [Microsoft Entra Agent ID](#agent-id) : Onboard agents with accountable identities and supported access and lifecycle controls
-  > Why: A registry tells administrators which agent they are managing; a governed identity supplies authentication and authorization for its actions. Onboard the agent through a supported integration before expecting identity-based protections.
+  > Why: Entra Agent ID gives the inventoried agent an authentication and governance identity, so permissions and supported access protections can follow the agent rather than a shared credential.
   > Source: [Agent ID identities, security, and governance](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 - [Agent inventory & governance](#agent-inventory-governance) -> [AI governance](#ai-governance) : Align registration and access decisions with risk review and approval
-  > Why: Registration is an operational record, not a complete risk approval. Use ownership, purpose, data access, and lifecycle evidence to decide which agents are acceptable and who must review material changes.
+  > Why: Inventory evidence about purpose, ownership and data access makes AI risk approval and material-change reviews actionable.
   > Source: [Agent 365 governance and management responsibilities](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)
 - [Microsoft Agent 365](#agent-365) -> [Microsoft Entra Agent ID](#agent-id) : Distinguish the agent inventory and control plane from the agent identity framework
-  > Why: Agent 365 brings inventory and governance experiences together, while Entra supplies supported agent identity and access protections. These roles complement one another; discovering an unmanaged agent does not mean all identity controls already apply to it.
+  > Why: Agent 365 provides management and governance context; Entra Agent ID supplies the agent identities to which supported access and lifecycle protections can apply.
   > Source: [Agent 365 management, governance, and security pillars](https://learn.microsoft.com/en-us/microsoft-agent-365/overview)
 - [Agent traffic containment](#agent-traffic-containment) -> [Microsoft Entra Internet Access](#entra-internet-access) : Apply network controls through supported agent integrations rather than assuming coverage for every agent
-  > Why: The Copilot Studio integration routes selected connector traffic through a network enforcement path. Its documented exclusions matter, and this path currently uses a baseline security profile rather than Conditional-Access-linked profiles.
+  > Why: The Copilot Studio integration forwards supported connector traffic to Global Secure Access, where tenant baseline policies can restrict destinations independently of model instructions.
   > Source: [Copilot Studio network controls and unsupported paths](https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-secure-web-ai-gateway-agents)
 - [Agent traffic containment](#agent-traffic-containment) -> [Runtime guardrails](#guardrails) : Combine network enforcement with application authorization and tool-use controls
-  > Why: A network rule can prevent an agent from reaching an unapproved destination, but cannot decide whether every action at an allowed destination is appropriate. Keep resource authorization and consequential-tool approvals as separate runtime boundaries.
+  > Why: Containment limits reachable destinations; runtime authorization and approvals constrain the actions an agent may take at an allowed destination.
   > Source: [Agent Grid network enforcement scope](https://learn.microsoft.com/en-us/azure/agent-grid/overview)
   > Source: [Agent identity and access authorization](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 - [Azure Agent Grid (limited preview)](#agent-grid) -> [Azure AI Content Safety](#content-safety) : Configure supported Prompt Shields inspection using the grid's connected Content Safety resource
-  > Why: Agent Grid can apply supported content inspection outside an enrolled workload using a customer-owned Content Safety resource. Confirm preview scope and configuration; this connection does not imply integration with Entra Agent ID.
+  > Why: A connected customer-owned Azure AI Content Safety resource supplies Prompt Shields inspection for supported Agent Grid traffic, placing this check outside the enrolled workload.
   > Source: [Agent Grid inspection, identities, and preview limitations](https://learn.microsoft.com/en-us/azure/agent-grid/overview)
 - [Prompt injection](#prompt-injection) -> [Azure AI Content Safety](#content-safety) : Prompt Shields provide detection for supported attack patterns
-  > Why: Malicious instructions can arrive in user prompts or retrieved content. Prompt Shields helps detect supported attack patterns, but a detection service is not a guarantee that every prompt injection will be recognized or safely contained.
+  > Why: Content Safety Prompt Shields classifies user-prompt and document attack patterns; standalone callers decide how detections affect execution, while supported Foundry controls can block at configured boundaries.
   > Source: [Prompt Shields attack detection concepts](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection)
 - [Prompt injection](#prompt-injection) -> [Tool-use approvals](#tool-approvals) : Limit consequences if malicious instructions influence an agent
-  > Why: Assume some hostile instructions may evade detection. Independent authorization checks and human approval for consequential tools reduce the blast radius when an agent proposes an unsafe action; the model's willingness is not permission.
+  > Why: An approval gate bound to the exact proposed operation can stop a consequential tool call even when injected instructions influence the model's decision.
   > Source: [Agent ID authorization and governance](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 - [Harmful content](#harmful-content) -> [Azure AI Content Safety](#content-safety) : Apply supported input and output safety checks
-  > Why: An application may need checks both before a model receives content and before a response reaches a user. Select supported classifiers and thresholds for the scenario, and evaluate false positives and missed harmful content.
+  > Why: Content Safety supplies distinct harm classifiers for supported input and output paths; scenario-specific thresholds and legitimate-domain tests balance harm reduction with usability.
   > Source: [Content Safety classifiers and supported capabilities](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview)
 - [Tool-use approvals](#tool-approvals) -> [Least privilege](#least-privilege) : Authorization limits what an agent can actually change
-  > Why: Approval answers whether a particular action should proceed; least privilege limits the actions the identity could perform at all. Use both so a mistaken approval does not grant unnecessarily broad standing access.
+  > Why: Least privilege narrows what the execution identity can do at all, while approval authorizes one operation within that scope; combining them limits the damage from a mistaken decision.
   > Source: [Zero Trust least-privilege principles](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
 - [Agent identity](#agent-identity) -> [Microsoft Entra Workload ID](#workload-id) : Review underlying application identity patterns
-  > Why: Agents often rely on application identities to obtain resource tokens. Understand delegated versus application access and credential handling, then distinguish those underlying patterns from the additional agent-specific identity and governance model.
+  > Why: Workload identity explains how machine principals authenticate and obtain resource access; agent identity adds the agent-specific ownership and governance context around those calls.
   > Source: [Workload identity concepts](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview)
   > Source: [Purpose-built agent identity concepts](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 - [Agent evaluations](#agent-evaluations) -> [Version & release control](#version-control) : Re-run regression tests after meaningful changes
-  > Why: Changing a prompt, model, retrieval source, or tool can alter agent behavior without changing conventional application code. Version these dependencies and run representative evaluations before promotion, retaining the results for comparison and rollback decisions.
+  > Why: Versioning prompts, models, retrieval, tools and policies makes evaluation results comparable and identifies the release configuration to restore after a regression.
   > Source: [Evaluate Foundry agents](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
 - [Agent evaluations](#agent-evaluations) -> [Runtime guardrails](#guardrails) : Pre-release testing and execution-time controls are complementary
-  > Why: Evaluations reveal behavior on selected test cases; runtime controls operate on actual requests and actions. Passing a benchmark does not remove the need for authorization and safety boundaries, while guardrails do not demonstrate overall answer quality.
+  > Why: Evaluations test whether guardrails and authorization work on representative real paths, while runtime controls apply the resulting boundaries to live requests and actions.
   > Source: [Agent evaluation scope](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
   > Source: [Runtime content safety capabilities](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview)
 - [Version & release control](#version-control) -> [Safe releases](#devops) : Apply delivery discipline to prompts, models, tools, and code
-  > Why: Agent configuration changes can break a service just as a code deployment can. Apply staged exposure, monitoring, and rollback criteria to the complete agent release, not only its executable binaries.
+  > Why: Safe release practices extend staged exposure, monitoring and rollback to prompts, models, tools and configuration, because those changes can alter behavior without a binary deployment.
   > Source: [Safe deployment practices](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments)
 - [AI apps & agents](#ai-apps) -> [Application resiliency](#application-resiliency) : Plan dependency failures and degraded behavior
-  > Why: Model APIs, retrieval stores, identity services, and tools are runtime dependencies. Plan timeouts, failure isolation, and acceptable degraded behavior rather than assuming a healthy model endpoint makes the whole agent reliable.
+  > Why: Agent workflows depend on models, retrieval, identity and tools. Timeouts, failure isolation and backend outcome reconciliation keep a dependency failure from becoming an incorrect or duplicated business action.
   > Source: [Reliability design principles and failure analysis](https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles)
 - [AI governance](#ai-governance) -> [Agent evaluations](#agent-evaluations) : Retain evidence against agreed quality and risk criteria
   > Why: A policy such as 'answers must be grounded' needs a measurable acceptance criterion. Evaluations provide repeatable evidence for an approval decision, while business owners remain responsible for choosing representative cases and acceptable risk.
   > Source: [Agent evaluation criteria and results](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
 - [AI governance](#ai-governance) -> [Microsoft Entra Agent ID](#agent-id) : Govern access and accountability for agents
-  > Why: Governance needs an enforceable link between an agent, its owner, and its permitted resources. Supported Agent ID integrations provide identity and access controls for that link, not an automatic approval of the agent's purpose or behavior.
+  > Why: Governance connects an agent's approved purpose and owner to permitted resources. Entra Agent ID provides identity and access controls through supported integration paths, allowing those permissions to be managed alongside the agent's lifecycle.
   > Source: [Agent ID governance and identity protections](https://learn.microsoft.com/en-us/entra/agent-id/what-is-microsoft-entra-agent-id)
 - [EU AI Act](#eu-ai-act) -> [AI governance](#ai-governance) : Assess applicable obligations with legal guidance
-  > Why: Legal obligations depend on the organization's role and the AI system's use and risk classification. Governance supplies ownership and evidence processes, but Microsoft product deployment is not by itself a legal compliance determination.
+  > Why: The AI Act's role- and use-dependent obligations need a documented classification rationale and accountable owners. AI governance maintains that record, coordinates relevant evaluations and oversight, and reopens assessment when intended use or capabilities change.
   > Source: [Microsoft responsible AI resources and governance context](https://www.microsoft.com/ai/responsible-ai)
 - [GDPR](#gdpr) -> [Microsoft Purview Compliance Manager](#compliance-manager) : Organize applicable assessments and evidence; not certification
-  > Why: Privacy obligations require accountable processes and evidence, not just technical settings. Compliance Manager can organize relevant assessment actions and supporting records; completing an assessment does not certify GDPR compliance.
+  > Why: GDPR accountability work needs owners for privacy measures and records showing how they operate. Compliance Manager can group related assessment controls, assign improvement actions and retain evidence, making gaps and follow-up work easier to manage.
   > Source: [Compliance Manager assessments and shared responsibility](https://learn.microsoft.com/en-us/purview/compliance-manager)
 - [NIS2 & DORA](#nis2-dora) -> [Business continuity](#business-continuity) : Review applicable operational-resilience requirements
-  > Why: Cybersecurity governance and operational resilience intersect when an incident disrupts a critical service. Recovery plans, exercises, and evidence can support applicable obligations, but legal scope and sector-specific requirements need separate assessment.
+  > Why: An ICT incident can interrupt an important service even when individual security controls function as designed. Business continuity connects dependencies, recovery plans and exercises to service restoration, producing operational evidence relevant to applicable resilience duties.
   > Source: [Business continuity, availability, and recovery concepts](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery)
 - [Audit & investigation](#audit-investigation) -> [SIEM & hunting](#siem-hunting) : Compliance investigation and security monitoring serve different workflows
-  > Why: Audit records may support both a legal inquiry and a security investigation, but the questions, retention needs, permissions, and tools differ. Decide which supported records should enter the SIEM rather than treating it as an eDiscovery replacement.
+  > Why: Selected audit events help SIEM analysts correlate user activity with other telemetry and build incident timelines. Choose supported ingestion paths and retention for that security question while keeping legal preservation and content review in the appropriate case workflow.
   > Source: [Purview Audit capabilities and records](https://learn.microsoft.com/en-us/purview/audit-solutions-overview)
   > Source: [Sentinel security analytics and hunting](https://learn.microsoft.com/en-us/azure/sentinel/overview)
 - [Cloud posture (CSPM)](#cloud-posture) -> [Azure Policy](#azure-policy) : Assess and enforce supported resource guardrails
-  > Why: A posture finding identifies a risky configuration; policy can assess, deny, or remediate supported resource settings. Select the appropriate effect and rollout scope, because discovering a recommendation does not mean the underlying resource is already fixed.
+  > Why: CSPM findings can inform configuration guardrails. Azure Policy audit identifies deviations, deny blocks matching changes, and supported modify or deployment effects help establish required configuration; the chosen effect determines how the baseline is applied.
   > Source: [Azure Policy effects, evaluation, and remediation](https://learn.microsoft.com/en-us/azure/governance/policy/overview)
 - [Cloud posture (CSPM)](#cloud-posture) -> [Data posture](#data-posture) : Coordinate cloud exposure and sensitive-data risk reviews
-  > Why: An exposed resource is more consequential when it contains sensitive information. Combine infrastructure exposure and data sensitivity in prioritization discussions, while checking the actual connectors and supported signals rather than assuming a universal shared dashboard.
+  > Why: Data posture adds the value and sensitivity of information to cloud-exposure analysis. For example, a reachable service with access to customer records may deserve priority over an otherwise similar low-impact resource; teams combine the evidence available from their supported assessments.
   > Source: [Defender for Cloud posture management](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
   > Source: [Data Security Posture Management](https://learn.microsoft.com/en-us/purview/data-security-posture-management-learn-about)
 - [Workload protection](#workload-protection) -> [Microsoft Defender for Cloud](#mdc) : Select appropriate resource-specific protection plans
-  > Why: CSPM evaluates posture, whereas workload protection addresses threats to particular resource types. Defender for Cloud spans both, but activating one plan does not automatically license or enable every server, container, storage, and database protection.
+  > Why: Defender for Cloud implements workload protection through resource-specific plans. Server and container behavior requires different telemetry from storage or database activity, so plan selection and deployment map the protection category to the actual service estate.
   > Source: [Defender for Cloud CSPM and workload protection plans](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 - [Microsoft Defender for Servers](#defender-servers) -> [Microsoft Defender for Endpoint](#mde) : Server plans can integrate endpoint protection
-  > Why: A cloud server is also an endpoint that needs operating-system-level protection and investigation. Supported Defender for Servers plans integrate Endpoint capabilities; verify plan entitlement, onboarding, supported operating systems, and deployment settings.
+  > Why: Defender for Servers includes Defender for Endpoint capabilities for supported server operating systems. The integration connects cloud-resource context to machine-level prevention and investigation; configured provisioning and onboarding establish the sensor coverage that makes this useful.
   > Source: [Defender for Servers and Endpoint integration](https://learn.microsoft.com/en-us/azure/defender-for-cloud/integration-defender-for-endpoint)
 - [Vulnerability management](#vulnerability-management) -> [Microsoft Defender for Cloud](#mdc) : Include cloud workload vulnerability findings and posture context
-  > Why: A vulnerability list becomes more actionable when related to the affected cloud workload and its exposure. Use supported Defender for Cloud assessments and context to prioritize remediation, without treating every finding as an equally urgent patch.
+  > Why: Defender for Cloud relates supported workload findings to configuration and exposure context. This helps prioritize a vulnerable cloud service by its reachable attack paths and business role rather than vulnerability severity alone.
   > Source: [Defender for Cloud security posture and workload coverage](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 - [Vulnerability management](#vulnerability-management) -> [AI code discovery](#ai-code-discovery) : Distinguish known asset vulnerabilities from source-code discovery
-  > Why: Scanning deployed assets for known weaknesses and analyzing source code for newly discovered defects inspect different evidence. They complement one another; AI code discovery is not a replacement for vulnerability inventory, patching, or validation.
+  > Why: Deployed-asset assessment identifies known software and configuration weaknesses; AI-assisted source analysis investigates defects in application code. Combining these evidence sources expands the remediation backlog beyond patchable component vulnerabilities.
   > Source: [AI code security scope and workflow](https://learn.microsoft.com/en-us/security-exposure-management/ai-code-security-overview)
 - [DevSecOps](#devsecops) -> [Safe releases](#devops) : Integrate security checks with normal delivery workflows
-  > Why: Security findings reduce risk only when developers can act on them through normal delivery. Combine scanning and policy gates with staged deployment and rollback, so a security fix does not create an avoidable production outage.
+  > Why: Development workflows give security findings a practical route to production fixes. Tests, policy gates, staged deployment, and rollback combine risk reduction with service-health checks so remediation can be released safely.
   > Source: [Safe deployment gates and progressive exposure](https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments)
 - [DevSecOps](#devsecops) -> [Microsoft Defender for Cloud](#mdc) : Connect DevOps posture and development findings with code-to-cloud security context
-  > Why: Repository and pipeline posture can help explain how a weakness reached a deployed workload and who can fix it. Defender for Cloud adds supported DevOps and code-to-cloud context; it does not replace GitHub's developer-facing scanning tools.
+  > Why: Defender for Cloud adds supported repository, pipeline, and code-to-cloud context. Relating a deployed weakness to its source and developer owner helps prioritize durable fixes in engineering workflows, alongside GitHub's developer-facing scanning tools.
   > Source: [Defender for Cloud DevOps security and code-to-cloud context](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-devops-introduction)
 - [Secret scanning](#secret-scanning) -> [Azure Key Vault](#key-vault) : Rotate exposed credentials and improve secret handling
-  > Why: Removing a leaked secret from a repository does not invalidate copies already taken. Revoke or rotate it, investigate its use, and improve storage and retrieval; moving the same compromised value into a vault is not remediation.
+  > Why: Leak response first invalidates the exposed credential, then updates dependent applications and improves storage and retrieval through Key Vault. This closes the old access path while reducing the chance of repeating the same handling failure.
   > Source: [Key Vault secrets and application access](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
 - [Secret scanning](#secret-scanning) -> [Workload identities](#workload-identities) : Reduce long-lived deployment credentials with federation
-  > Why: Secret scanning detects credentials after they enter an unsafe workflow. Supported workload identity federation removes the need to store some long-lived credentials in the first place; trust configuration and resource permissions still require least privilege.
+  > Why: Scanning detects stored credentials; supported workload identity federation avoids storing some deployment secrets at all. Narrow trust conditions and resource permissions let a workload obtain access tokens without maintaining a long-lived shared credential.
   > Source: [Workload identity authentication patterns](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview)
 - [API protection](#api-protection) -> [Azure API Management](#api-management) : Gateway policy complements API threat detection
-  > Why: A gateway enforces policies such as authentication, quotas, and request handling on traffic that passes through it. API threat detection looks for suspicious behavior; neither guarantees protection for bypass paths or replaces authorization inside the API.
+  > Why: API Management applies credential checks, quotas, rate limits, and other policies to requests on its gateway path. These controls limit access and abuse while runtime threat detection investigates suspicious behavior; backend authorization and bypass-path protection complete the design.
   > Source: [API Management gateway and policy concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts)
 - [AI threat detection](#ai-threat-detection) -> [Microsoft Defender for Cloud](#mdc) : Review supported AI posture and protection coverage
-  > Why: An AI workload still has cloud configuration, identities, data stores, and runtime threats. Review the specific Defender for Cloud AI protections and prerequisites rather than assuming that a general cloud subscription covers every agent platform.
+  > Why: Defender for Cloud connects supported AI security findings to the workload's broader posture and threat context, helping investigators examine identities, resources and dependencies together.
   > Source: [Defender for Cloud supported protection capabilities](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction)
 - [Token quotas & fairness](#selective-throttling) -> [Azure API Management](#api-management) : Apply token or request policies per consumer
-  > Why: One caller can exhaust shared model capacity or spend. Supported gateway token and request policies can allocate budgets between consumers, provided callers are identified reliably and the relevant model traffic passes through the gateway.
+  > Why: API Management token-limit policies use explicit counter keys to assign supported rate and period allowances to consumers sharing a model backend.
   > Source: [AI gateway token controls and usage policies](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 - [Routing & fallback](#ai-routing) -> [Azure API Management](#api-management) : Route supported AI traffic across compatible backends
-  > Why: A gateway can centralize supported backend selection and failover policies. Fallback only works when capacity, API behavior, credentials, data handling, and model compatibility have been considered; routing alone does not make backends interchangeable.
+  > Why: API Management backend pools and circuit breakers centralize supported balancing and failure policy; compatible behavior, credentials and backend capacity make that routing useful.
   > Source: [AI gateway backend routing and resilience](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 - [Routing & fallback](#ai-routing) -> [Multi-region design](#multi-regional-deployments) : Include capacity, behavior, and data-processing requirements
-  > Why: A second model endpoint in another region can be a recovery option, but only if it has usable capacity and acceptable behavior. Include regional dependencies and data-processing constraints in the recovery design, not just a second URL.
+  > Why: A regional fallback must include usable model capacity, acceptable data processing and dependencies that survive the same failure, not merely a second URL.
   > Source: [Multi-region reliability design tradeoffs](https://learn.microsoft.com/en-us/azure/well-architected/reliability/regions-availability-zones)
 - [FinOps & token economics](#finops-tokenomics) -> [Azure API Management](#api-management) : Meter and govern supported AI traffic
-  > Why: Token usage provides a consumption signal that request counts alone can miss. Combine supported gateway telemetry and limits with model pricing and actual billing; the gateway is not a complete cost-accounting system.
+  > Why: API Management token telemetry captures consumption that request counts miss; combining it with pricing, billing and outcome measures supports meaningful AI unit economics.
   > Source: [AI gateway token monitoring and governance](https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities)
 - [Showback & chargeback](#chargeback) -> [Application Insights](#application-insights) : Use consumer-tagged telemetry as input to cost allocation
-  > Why: Tenant, application, or consumer identifiers in telemetry can explain who drove usage. Design those dimensions explicitly and reconcile them with billing and shared costs; telemetry does not automatically produce an accurate invoice.
+  > Why: Application and consumer dimensions in Application Insights connect usage to accountable teams; billing and shared-cost rules determine the final allocation.
   > Source: [Azure Monitor telemetry and analysis](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
   > Source: [Cost allocation concepts and rules](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/allocate-costs)
 - [AI observability](#ai-observability) -> [Agent evaluations](#agent-evaluations) : Use observed failures to improve representative test cases
-  > Why: Production traces reveal real questions, tool failures, and edge cases that a laboratory test set can miss. Convert suitable, privacy-reviewed examples into regression cases so learning from incidents improves future releases.
+  > Why: Privacy-reviewed production traces reveal real retrieval, tool and user-path failures that can become regression cases for subsequent agent releases.
   > Source: [Evaluate Foundry agents with representative cases](https://learn.microsoft.com/en-us/azure/foundry/observability/how-to/evaluate-agent)
 - [Application Insights](#application-insights) -> [Azure Monitor](#azure-monitor) : Application Insights is part of Azure Monitor
-  > Why: Application Insights supplies application-focused telemetry within the broader Azure Monitor platform. Relate a slow agent request to its dependencies and infrastructure rather than treating application tracing and platform monitoring as disconnected products.
+  > Why: Application Insights provides the application-performance view within Azure Monitor, so request and dependency evidence can be investigated alongside broader operational signals.
   > Source: [Azure Monitor architecture and Application Insights](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview)
 - [Azure landing zones](#azure-landing-zone) -> [Network protection](#network-protection) : Establish network and security foundations
-  > Why: A landing zone sets shared network topology, ownership, and security boundaries before individual workloads arrive. Workload teams still need scenario-specific controls; adopting landing zone guidance does not automatically secure every traffic path.
+  > Why: A landing zone establishes shared connectivity, traffic boundaries and network ownership before workloads arrive. Workload teams use that foundation to design the permitted application paths, segmentation and inspection their services need.
   > Source: [Landing zone security design area](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/security)
 - [Azure landing zones](#azure-landing-zone) -> [Azure Policy](#azure-policy) : Implement baseline governance controls
   > Why: Architecture standards become repeatable when policy initiatives assess or enforce supported resource requirements at the appropriate scope. Stage assignments and exemptions carefully so baseline governance does not unexpectedly block legitimate workload deployment.
@@ -2182,7 +2408,7 @@
   > Why: Replication can keep another copy current, including replicating an unwanted deletion or corruption. Backups preserve recovery points for historical restore; choose both according to failure scenarios rather than calling replication a backup.
   > Source: [Availability, replication, and disaster recovery distinctions](https://learn.microsoft.com/en-us/azure/reliability/concept-business-continuity-high-availability-disaster-recovery)
 - [Immutable recovery points](#immutable-backups) -> [Azure Backup](#azure-backup) : Configure supported backup protection controls
-  > Why: Backups are less useful after an attacker or administrator deletes their recovery points. Supported immutable-vault controls restrict destructive changes; understand enablement, locking behavior, and protected workload support before relying on them.
+  > Why: Azure Backup immutable-vault controls preserve recovery history by restricting destructive operations during the protection period. Enabling the setting is reversible until it is locked; locking is irreversible. Vault immutability excludes operational backups, and service-enforced locking and WORM storage backing have distinct support boundaries.
   > Source: [Azure Backup immutable vault behavior](https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept)
 - [Identity recovery](#identity-recovery) -> [Identity & access](#identity-access) : Preserve emergency access and recover identity dependencies
   > Why: Recovery tools often require the same identity system affected by an incident. Plan emergency access and restoration of supported identity objects, testing which permissions and dependencies remain usable when normal authentication is impaired.
@@ -2204,33 +2430,33 @@
   > Source: [Recovery exercises and measurable service outcomes](https://learn.microsoft.com/en-us/azure/well-architected/reliability/testing-strategy)
   > Source: [Ransomware recovery responsibilities](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
 - [Disaster recovery](#disaster-recovery) -> [Recovery objectives](#recovery-objectives) : Select recovery patterns against agreed RTO and RPO
-  > Why: A failover diagram is not a recovery commitment. Compare detection time, decision time, restoration steps, and achievable data recovery with the business's RTO and RPO, including dependencies outside the primary application.
+  > Why: Recovery objectives determine how much readiness a disaster-recovery path needs before disruption. RTO includes detection, decisions, restoration and validation of usable service; RPO constrains the recoverable data state. Exercising the complete dependency sequence shows which investment or operating change would close a target gap.
   > Source: [Design disaster recovery around business objectives](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery)
 - [Recovery exercises](#recovery-exercises) -> [Azure Backup](#azure-backup) : Test restores rather than relying only on successful backup jobs
-  > Why: A successful backup job proves that a recovery point was created, not that the service can be restored in time. Exercise a restore and validate data integrity, access, dependencies, and the measured recovery duration.
+  > Why: An Azure Backup restore exercise turns a retained recovery point into evidence about usable recovery. Authorized responders restore supported data, check integrity and application access, and measure dependency recovery against the service objective. The results identify changes needed in permissions, procedures or the protection design.
   > Source: [Azure Backup recovery capabilities](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
   > Source: [Reliability testing strategy](https://learn.microsoft.com/en-us/azure/well-architected/reliability/testing-strategy)
 - [Recovery exercises](#recovery-exercises) -> [Azure Site Recovery](#site-recovery) : Validate supported failover and failback scenarios
-  > Why: Replication health does not validate application behavior after failover. Test supported Site Recovery plans, network and identity dependencies, and the route back to normal operation, while protecting production from the exercise itself.
+  > Why: A Site Recovery test failover exercises the supported recovery plan together with application startup, network and identity dependencies, and return to normal operation. Separating the test environment from production protects the running service while the team validates actual application behavior and recovery timing.
   > Source: [Site Recovery replication and recovery planning](https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview)
 - [Multi-region design](#multi-regional-deployments) -> [Azure Front Door](#front-door) : Route HTTP traffic to healthy origins where appropriate
   > Why: Users need a way to reach a healthy regional application during an outage. Front Door can route supported HTTP traffic using origin health, but the application and its stateful dependencies must themselves be ready to serve in the target region.
   > Source: [Front Door global routing and origin health](https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview)
 - [Network protection](#network-protection) -> [Application resiliency](#application-resiliency) : Network controls can protect availability as well as confidentiality
-  > Why: Filtering abusive traffic can preserve service capacity, but overly restrictive or unavailable controls can also interrupt legitimate requests. Design and test the security path as a service dependency, including failure behavior and operational ownership.
+  > Why: Traffic filtering can preserve service capacity during abuse, but routing, DNS, and security-policy failures can also block legitimate requests. Treating the security path as a tested service dependency connects protection with application availability.
   > Source: [Azure network security architecture](https://learn.microsoft.com/en-us/azure/security/fundamentals/network-overview)
   > Source: [Reliability design principles](https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles)
 - [Azure Front Door](#front-door) -> [Azure Web Application Firewall](#waf) : Front Door supports WAF for web traffic protection
   > Why: A global application entry point is also a useful place to inspect supported web traffic. A Front Door WAF policy protects the requests that traverse that path; origin access and application authorization still need their own controls.
   > Source: [Web Application Firewall on Front Door](https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview)
 - [Azure DDoS Protection](#ddos) -> [Business continuity](#business-continuity) : Reduce supported network-layer denial-of-service risk
-  > Why: A service can be unavailable even when every component is healthy if network capacity is overwhelmed. DDoS mitigation supports continuity for covered resources, but does not replace application-layer protection, capacity planning, or recovery exercises.
+  > Why: A traffic flood can interrupt a business service even when its application components remain healthy. DDoS mitigation preserves reachability for covered resources, while continuity planning coordinates incident decisions and complementary application-layer, capacity, and recovery measures.
   > Source: [Azure DDoS Protection capabilities and covered resources](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview)
 - [Correlate attacks](#correlate-attacks) -> [Microsoft Sentinel](#sentinel) : Combine Defender incidents with broader security telemetry
   > Why: An attack may span email, identities, endpoints, cloud resources, and non-Microsoft systems. Supported XDR integration brings Defender incidents into the broader SIEM workflow; plan connectors, duplication, permissions, and incident ownership explicitly.
   > Source: [Defender XDR and Sentinel integration](https://learn.microsoft.com/en-us/azure/sentinel/microsoft-365-defender-sentinel-integration)
 - [Microsoft Defender XDR](#defender-xdr) -> [Microsoft Defender for Endpoint](#mde) : Correlate onboarded endpoint signals
-  > Why: A suspicious process on a device can be one stage of a larger attack. Endpoint signals enrich a cross-domain incident only for supported, onboarded coverage; correlation does not mean every device in the organization is already protected.
+  > Why: Defender for Endpoint contributes supported device observations that help explain how an attack executed on a host. XDR can relate that activity to identities, email and application evidence, helping investigators assess the wider incident. Available context depends on endpoint onboarding and sensor coverage.
   > Source: [Defender XDR cross-domain detection and response](https://learn.microsoft.com/en-us/defender-xdr/microsoft-365-defender)
 - [Microsoft Defender XDR](#defender-xdr) -> [Microsoft Defender for Office 365](#defender-office) : Correlate supported email and collaboration signals
   > Why: A phishing message can precede credential theft and endpoint compromise. Correlating supported email and collaboration detections with other domains helps investigators follow the attack rather than closing each alert in isolation.
@@ -2251,22 +2477,22 @@
   > Why: A severe vulnerability on an isolated low-impact asset and a reachable weakness on a critical system can require different urgency. Combine supported exposure context with vulnerability evidence, ownership, and remediation feasibility.
   > Source: [Security Exposure Management prioritization](https://learn.microsoft.com/en-us/security-exposure-management/microsoft-security-exposure-management)
 - [Codename MDASH (preview)](#mdash) -> [Microsoft Security Exposure Management](#exposure-management) : Review code findings in their supported exposure-management workflow
-  > Why: Code findings become more useful when routed into an exposure workflow with accountable remediation. MDASH remains a preview with its own supported scope and access conditions; do not position it as universally available code scanning.
+  > Why: MDASH can publish code findings to Microsoft Security Exposure Management for organizational tracking and triage. This connects source-level evidence to accountable remediation, while preview eligibility, approval, and supported scan scope remain specific to MDASH.
   > Source: [AI code security availability and exposure workflow](https://learn.microsoft.com/en-us/security-exposure-management/ai-code-security-overview)
 - [Red: discover exposure](#red-team) -> [Microsoft Perception](#perception) : Coordinate supported exposure-discovery agent workflows
-  > Why: Agent-assisted discovery can help identify exposures, but must remain inside an explicitly authorized scope. Distinguish platform availability from the availability, permissions, and validation requirements of the particular discovery agent.
+  > Why: Perception coordinates supported discovery work through configured agents and Microsoft-provided playbooks. An explicitly authorized scope defines which assets may be examined; reviewed evidence then moves to an exposure owner for prioritization. The individual discovery agent's availability and permissions determine usable coverage independently of platform availability.
   > Source: [Agentic security operating model and ownership](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 - [Blue: detect & investigate](#blue-team) -> [Microsoft Perception](#perception) : Coordinate supported investigation and detection agents
-  > Why: Investigation agents can gather and relate evidence, but an analyst must understand what was observed and what might be missing. Define escalation and confirmation steps rather than equating a generated conclusion with a verified incident.
+  > Why: Perception's supported investigation workflows can gather and relate incident evidence so analysts spend less time assembling context. Reviewers check the observations, missing records and alternative explanations, then accept the conclusion or escalate it. The incident retains an accountable owner when an agent contributes analysis.
   > Source: [Agentic security supervision and operating model](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 - [Green: prioritize & remediate](#green-team) -> [Microsoft Perception](#perception) : Prioritize posture work with human ownership and verification
-  > Why: Finding an exposure does not reduce risk until someone fixes or formally accepts it. A remediation workflow needs a named owner and evidence that the change addressed the issue, not merely an automatically closed task.
+  > Why: Perception can coordinate supported remediation follow-up, but the improvement becomes actionable when a receiving owner accepts its scope and validation criteria. Closure records either a verified fix or a named risk owner's formal acceptance; the latter records residual risk rather than demonstrating a technical reduction.
   > Source: [Agentic security remediation responsibilities](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 - [Agentic security](#agentic-security) -> [Tool-use approvals](#tool-approvals) : Supervise consequential agent actions
   > Why: A security agent may have powerful tools for isolating devices, changing access, or modifying controls. Separate evidence gathering from consequential execution, and require the appropriate authorization and human checkpoints for the action.
   > Source: [Human oversight in the agentic security operating model](https://learn.microsoft.com/en-us/security/agentic-security/operations/plan-operating-model)
 - [Agentic security](#agentic-security) -> [Exposure prioritization](#exposure-prioritization) : Connect discovery to accountable remediation
-  > Why: Agent speed can increase the volume of findings without increasing the organization's ability to fix them. Use business and attack context to prioritize, assign owners, and verify risk reduction so automation does not simply enlarge the backlog.
+  > Why: Exposure prioritization turns agent-generated findings into a manageable improvement queue by combining business importance, attack context and remediation feasibility. Receiving owners accept the selected work and verify the resulting change; accepted risk is tracked separately so faster analysis is not confused with demonstrated risk reduction.
   > Source: [Exposure Management context and prioritization](https://learn.microsoft.com/en-us/security-exposure-management/microsoft-security-exposure-management)
 - [Security operations](#security-operations) -> [Incident runbooks](#incident-runbooks) : Join cyber incident response with service recovery
   > Why: Containing an attack and restoring a business service can conflict, for example when isolation prevents recovery traffic. Agree incident command, evidence preservation, recovery approval, and communication across security and service operations before an incident.

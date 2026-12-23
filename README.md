@@ -78,11 +78,34 @@ language only translates the interface for an imported map; it never uploads or
 automatically translates private content. **Reload source** returns to the bundled
 map in the selected language.
 
+Use **Search topics** to find any topic by name, including topics inside collapsed
+or unfocused branches. Matching is case-insensitive; results show ancestor paths
+to distinguish repeated names. Click a result to reveal, select, and center it at
+a readable zoom. Use Up/Down to navigate results, Enter to select, and Escape to
+dismiss. Search follows the current map and language, including imported Markdown.
+
 Double-click a topic card with the mouse to expand or collapse that branch.
 Single-click still selects it; dragging still moves it. Leaf topics stay selected
 without a fold action. The existing round expand/collapse buttons, including
 Enter/Space keyboard activation, remain available. The relationship explorer
 retains its click-to-center behavior rather than adding tree folding.
+
+**Balanced tree** is an additional layout for comparing hierarchy: it places
+subtrees in separate vertical bands on both sides of the root, with depth-aligned
+columns and extra spacing. Branches keep their side when expanded or collapsed.
+The approach borrows the ordered levels and parent-centering principles of
+[tidy tree drawings](https://emr.reingold.co/tidier-drawings.pdf); it uses
+rectangular subtree bands rather than implementing the Reingold–Tilford algorithm.
+As with other modes, manually moving topics or displaying cross-links can introduce
+crossings. **Radial** and **Left to right** remain available for comparison.
+
+**Spaced orbit** is another option: it spreads the collapsed overview evenly on
+an ellipse and assigns expanded subtrees contiguous angular sectors, with
+card-size-aware separation and obstacle-aware hierarchy connectors. It borrows
+ideas from [radial tree and balloon layouts](https://yed.yworks.com/support/manual/layout/layout_balloon.html),
+but is a custom layout, not yEd's implementation. Expansion may reposition other
+branches, and densely expanded maps may need panning or zooming. Manual moves
+and cross-links can still cross cards or edges.
 
 ## Run
 
@@ -213,6 +236,10 @@ paragraphs for explanatory notes. Use factual topic information rather than
 instructions to the presenter. A slide requires one nonempty message and at
 least one nonempty fact; the bundled content uses three or four facts.
 
+Follow [the slide-and-notes editorial guidelines](EDITORIAL_GUIDELINES.md) for
+value-first explanations, recognizable terminology, curated child synthesis,
+meaningful notes and bidirectional knowledge-base alignment.
+
 Legacy imported maps can use one `Talk: ...` blockquote line per talking point, at the same indentation as
 the explanation. These lines populate the topic details panels and are not
 part of the explanation. Empty talking points are rejected. Imported maps can omit
@@ -241,12 +268,19 @@ previous map intact.
 ## Navigate
 
 - **Presentation flow** offers a 60-minute security overview and a 120-minute
-  AI governance session. Choose a flow and select **Start**. The next topic is
-  revealed, centered and marked with an amber dashed outline; select it or use
+  AI governance session. Choose a flow and select **Start**. Starting resets to
+  the whole-map overview, clears manual positions in every layout,
+  collapses branches, and turns off all-visible cross-links before revealing and
+  selecting the first stop. The chosen layout and language are preserved. The next topic is
+  revealed and marked with an amber dashed outline; select it or use
   **Next** to advance. The topic panel provides its factual summary and explanatory notes.
   Suggested minutes are discussion guidance, not a timer or guarantee.
   During a flow, gray cards with lighter text are outside the itinerary, pale
-  green cards have been reached, and white cards are still to come. Scope is
+  green cards have been reached, and white cards are still to come. Past stops
+  have gray borders, except when keyboard-focused. A solid
+  blue outline and dot mark the current stop, even while exploring another
+  topic; the dashed amber outline marks the next stop. Before the first stop is
+  reached, only the next-stop cue is shown. Scope is
   defined by the flow's explicit stops, not every descendant of those topics.
   The legend and accessible topic labels identify these states.
   **Previous** revisits a step, **Find next** reveals the cue again after
@@ -260,6 +294,13 @@ previous map intact.
   Shortcuts do not run in form fields, menus, the relationship explorer, or
   while moving topics or resizing the sidebar. Going back resets later stops
   to white; exiting removes presentation colors.
+  Flow navigation keeps the whole visible tree in view when it fits legibly;
+  for dense trees it frames the previous, current, and next stops with their
+  ancestor paths. It leaves the camera still when that context is already
+  visible, otherwise pans and zooms smoothly rather than centering every card.
+  Newly revealed layout changes also transition smoothly. Panning, zooming,
+  or other map controls interrupt the transition. Reduced-motion preferences
+  disable these animations.
 - Use **Layout** to switch between the original **Left to right** tree and a
   **Radial** arrangement around the current focus. Cards stay upright. Radial
   placement relaxes into an organic arrangement with varied distances, curved

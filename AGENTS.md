@@ -1,5 +1,10 @@
 # Repository instructions
 
+For topic slides, explanatory notes, translations and relationship learning
+notes, follow [EDITORIAL_GUIDELINES.md](EDITORIAL_GUIDELINES.md). Read the actual
+mapped knowledge-base article and reconcile important knowledge in both
+directions without regenerating independently authored articles.
+
 Deploy every completed repository change to the existing production Azure Static
 Web App before reporting it complete. Run the relevant validation, open or
 update a pull request targeting `main`, and merge it after the required

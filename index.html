@@ -21,10 +21,20 @@
   <main>
     <section class="workspace" aria-label="Interactive mindmap">
       <nav aria-label="Map controls">
+        <div id="topic-search-control" class="topic-search">
+          <label for="topic-search">Search topics</label>
+          <input id="topic-search" type="search" autocomplete="off" aria-controls="search-matches">
+          <div id="search-results" hidden>
+            <p id="search-status" role="status" aria-live="polite"></p>
+            <ul id="search-matches" aria-label="Matching topics"></ul>
+          </div>
+        </div>
         <label class="layout-control" for="layout">Layout
           <select id="layout">
             <option value="horizontal">Left to right</option>
             <option value="radial">Radial</option>
+            <option value="balanced">Balanced tree</option>
+            <option value="orbit">Spaced orbit</option>
           </select>
         </label>
         <button id="home">Whole map</button>
@@ -59,6 +69,7 @@
         <div id="presentation-legend" hidden>
           <span class="presentation-outside-key">Out of scope</span>
           <span class="presentation-covered-key">Covered</span>
+          <span class="presentation-current-key">Current stop</span>
           <span class="presentation-pending-key">Yet to cover</span>
           <span>Left / Right arrows: Previous / Next</span>
         </div>

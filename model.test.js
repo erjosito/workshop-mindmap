@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, searchTopics, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCamera } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -10,6 +10,33 @@ const example = `# Root {#root}
   - Other {#other}
 ## Connections
 - [Child](#child) -> [Other](#other) : Shared concern`;
+
+test("topic search matches names case-insensitively, including duplicate names and Japanese", () => {
+  const model = parseMarkdown(`# Root {#root}
+- Microsoft Defender {#defender}
+  - Data protection {#data}
+- Data protection {#other-data}
+- ＡＩ セキュリティ {#ai}`);
+  assert.deepEqual(searchTopics(model, "  DEFENDER ").map(node => node.id), ["defender"]);
+  assert.deepEqual(searchTopics(model, "protection").map(node => node.id), ["data", "other-data"]);
+  assert.deepEqual(searchTopics(model, "ai セキュリティ").map(node => node.id), ["ai"]);
+  assert.deepEqual(searchTopics(model, "セキュリティ").map(node => node.id), ["ai"]);
+  assert.deepEqual(searchTopics(model, "other-data"), []);
+  assert.deepEqual(searchTopics(model, "missing"), []);
+  assert.deepEqual(searchTopics(model, "   "), []);
+});
+
+test("search results reveal collapsed ancestors outside a focused branch in every layout", () => {
+  const model = parseMarkdown(example);
+  const [target] = searchTopics(model, "other");
+  for (const mode of ["horizontal", "radial", "balanced", "orbit"]) {
+    const folded = new Set(["root", "first", "second"]);
+    assert.equal(layoutTree(model, "first", folded, mode).has(target.id), false);
+    const focus = revealTopic(model, target.id, folded, "first");
+    assert.equal(layoutTree(model, focus, folded, mode).has(target.id), true);
+    assert.equal(folded.has("first"), true);
+  }
+});
 
 test("slide messages and factual bullets stay separate from explanations and presenter prompts", () => {
   const map = parseMarkdown(`# Root {#root}
@@ -75,6 +102,51 @@ test("presentation coverage follows the itinerary and rewinds with previous", ()
   }
   for (const [id] of flow.steps) {
     assert.equal(presentationTopicState(flow, flow.steps.length - 1, id), "covered");
+  }
+});
+
+test("presentation framing uses the full canvas instead of centering the next card", () => {
+  const bounds = { x: -600, y: -300, width: 1400, height: 700 };
+  const context = { x: -600, y: -200, width: 900, height: 200 };
+  const viewport = { width: 1600, height: 900 };
+  const camera = presentationCamera({ x: 800, y: 450, scale: 1 }, bounds, context, viewport);
+  assert.equal(camera.scale, 1);
+  assert.ok(camera.x + bounds.x * camera.scale >= 32);
+  assert.ok(camera.y + bounds.y * camera.scale >= 32);
+  assert.ok(camera.x + (bounds.x + bounds.width) * camera.scale <= viewport.width - 32);
+  assert.ok(camera.y + (bounds.y + bounds.height) * camera.scale <= viewport.height - 32);
+});
+
+test("presentation framing stays still when the visible tree already fits", () => {
+  const camera = { x: 150, y: 200, scale: 1 };
+  const bounds = { x: 0, y: -100, width: 600, height: 400 };
+  assert.deepEqual(presentationCamera(camera, bounds, bounds, { width: 1000, height: 800 }), camera);
+});
+
+test("dense presentation framing keeps the progression and ancestors visible", () => {
+  const bounds = { x: 0, y: 0, width: 2400, height: 3000 };
+  const context = { x: 600, y: 1100, width: 700, height: 400 };
+  const viewport = { width: 1000, height: 700 };
+  const camera = presentationCamera({ x: 30, y: 30, scale: 1.2 }, bounds, context, viewport);
+  assert.ok(camera.scale >= 12 / 13);
+  assert.ok(camera.x + context.x * camera.scale >= 32);
+  assert.ok(camera.y + context.y * camera.scale >= 32);
+  assert.ok(camera.x + (context.x + context.width) * camera.scale <= viewport.width - 32 + 1e-9);
+  assert.ok(camera.y + (context.y + context.height) * camera.scale <= viewport.height - 32 + 1e-9);
+  assert.deepEqual(presentationCamera(camera, bounds, context, viewport), camera);
+});
+
+test("presentation framing fits the progression on small viewports without invalid zoom", () => {
+  const bounds = { x: -800, y: -600, width: 2000, height: 3000 };
+  const context = { x: -300, y: 0, width: 1200, height: 600 };
+  for (const viewport of [{ width: 360, height: 240 }, { width: 40, height: 40 }]) {
+    const camera = presentationCamera({ x: 0, y: 0, scale: 1 }, bounds, context, viewport);
+    assert.ok(camera.scale > 0 && camera.scale <= 1.25);
+    assert.ok(Number.isFinite(camera.x) && Number.isFinite(camera.y));
+    if (viewport.width >= 64 && viewport.height >= 64) {
+      assert.ok(context.width * camera.scale <= viewport.width - 64 + 1e-9);
+      assert.ok(context.height * camera.scale <= viewport.height - 64 + 1e-9);
+    }
   }
 });
 
@@ -356,6 +428,63 @@ function assertNoCardOverlaps(model, positions) {
     }
   }
 }
+
+test("balanced tree keeps ordered branches on stable sides with clear hierarchy connectors", async () => {
+  for (const filename of ["mindmap.md", "mindmap.ja.md"]) {
+    const model = parseMarkdown(await readFile(new URL(`./${filename}`, import.meta.url), "utf8"));
+    const branches = model.nodes.get(model.root).children;
+    const folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+    const overview = layoutTree(model, model.root, folded, "balanced");
+    const sides = branches.map(id => overview.get(id).side);
+    assert.ok(sides.includes(-1) && sides.includes(1));
+    folded.delete("identity-access");
+    folded.delete("business-continuity");
+    const expanded = layoutTree(model, model.root, folded, "balanced");
+    assert.deepEqual(branches.map(id => expanded.get(id).side), sides);
+    for (const positions of [overview, expanded, layoutTree(model, model.root, new Set(), "balanced")]) {
+      assert.deepEqual(positions.get(model.root), { x: 0, y: 0, branch: -1, depth: 0, side: 0 });
+      assertNoCardOverlaps(model, positions);
+      for (const [id, point] of positions) {
+        const node = model.nodes.get(id), parent = positions.get(node.parent);
+        if (!parent) continue;
+        const sourceCard = nodeCard(model.nodes.get(node.parent).title), card = nodeCard(node.title);
+        assert.equal(point.x, point.side * point.depth * 350);
+        if (parent.depth) assert.equal(point.side, parent.side);
+        const path = balancedConnector(parent, point, sourceCard, card, point.side);
+        const [x0, y0, x1, y1, x2, y2, x3, y3] = path.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/gi).map(Number);
+        for (const [otherId, other] of positions) {
+          if (otherId === id || otherId === node.parent) continue;
+          const otherCard = nodeCard(model.nodes.get(otherId).title);
+          for (let i = 1; i < 80; i++) {
+            const t = i / 80, u = 1 - t;
+            const x = u ** 3 * x0 + 3 * u ** 2 * t * x1 + 3 * u * t ** 2 * x2 + t ** 3 * x3;
+            const y = u ** 3 * y0 + 3 * u ** 2 * t * y1 + 3 * u * t ** 2 * y2 + t ** 3 * y3;
+            assert.ok(x <= other.x || x >= other.x + otherCard.width ||
+              y <= other.y - otherCard.height / 2 || y >= other.y + otherCard.height / 2,
+            `${filename}: ${node.parent} -> ${id} intersects ${otherId}`);
+          }
+        }
+      }
+    }
+    const focus = layoutTree(model, "identity-access", new Set(), "balanced");
+    assertNoCardOverlaps(model, focus);
+    const original = layoutTree(model, model.root, folded, "balanced");
+    const moved = layoutTree(model, model.root, folded, "balanced", new Map([["identity-access", { x: 30, y: -20 }]]));
+    assert.equal(moved.get("identity-access").x, original.get("identity-access").x + 30);
+    assert.equal(moved.get("identity-access").y, original.get("identity-access").y - 20);
+  }
+});
+
+test("balanced tree handles folded roots, single branches and tall cards", () => {
+  const model = parseMarkdown("# Root {#root}\n- One {#one}\n  - Short {#short}\n  - " +
+    `${"Long label ".repeat(80)}{#tall}\n- Two {#two}`);
+  const folded = layoutTree(model, model.root, new Set(["root"]), "balanced");
+  assert.deepEqual([...folded.keys()], ["root"]);
+  const positions = layoutTree(model, model.root, new Set(), "balanced");
+  assertNoCardOverlaps(model, positions);
+  const one = layoutTree(model, "one", new Set(["one"]), "balanced");
+  assert.deepEqual([...one.keys()], ["one"]);
+});
 
 function assertRelationshipCurves(model, view) {
   for (const edge of view.edges) {
@@ -664,6 +793,65 @@ test("radial hierarchy connectors remain visible around sibling cards", async ()
     assert.equal(model.nodes.get("conditional-access").parent, "identity-access");
     assertNoCardOverlaps(model, positions);
     assertClearHierarchyEdges(model, positions);
+  }
+});
+
+test("spaced orbit uses the full overview and separates expanded branches", async () => {
+  for (const filename of ["mindmap.md", "mindmap.ja.md"]) {
+    const model = parseMarkdown(await readFile(new URL(`./${filename}`, import.meta.url), "utf8"));
+    const branches = model.nodes.get(model.root).children;
+    const folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+    const overview = layoutTree(model, model.root, folded, "orbit");
+    const points = branches.map(id => overview.get(id));
+    assert.equal(points.filter(point => point.x < 0).length, 4);
+    assert.equal(points.filter(point => point.x > 0).length, 4);
+    assert.equal(points.filter(point => point.y < 0).length, 4);
+    assert.equal(points.filter(point => point.y > 0).length, 4);
+    const radii = points.map(point => Math.hypot(point.x / 2, point.y));
+    assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-8);
+    const states = [new Set(folded)];
+    folded.delete("identity-access");
+    states.push(new Set(folded));
+    folded.delete("business-continuity");
+    states.push(new Set(folded), new Set());
+    for (const state of states) {
+      const positions = layoutTree(model, model.root, state, "orbit");
+      assert.deepEqual(layoutTree(model, model.root, state, "orbit"), positions);
+      assert.equal(positions.size, layoutTree(model, model.root, state, "balanced").size);
+      assertNoCardOverlaps(model, positions);
+      for (const [id, point] of positions) {
+        const parent = positions.get(model.nodes.get(id).parent);
+        if (parent) assert.ok(Math.hypot(point.x / 2, point.y) > Math.hypot(parent.x / 2, parent.y));
+      }
+      if (state.size) assertClearHierarchyEdges(model, positions);
+      const boundsArea = layout => {
+        const cards = [...layout].map(([id, point]) => ({ point, ...nodeCard(model.nodes.get(id).title) }));
+        return (Math.max(...cards.map(c => c.point.x + c.width)) - Math.min(...cards.map(c => c.point.x))) *
+          (Math.max(...cards.map(c => c.point.y + c.height / 2)) - Math.min(...cards.map(c => c.point.y - c.height / 2)));
+      };
+      assert.ok(boundsArea(positions) < boundsArea(layoutTree(model, model.root, state, "balanced")),
+        `${filename}: orbit should use a smaller bounding area than balanced for this state`);
+    }
+    const focus = layoutTree(model, "identity-access", new Set(), "orbit");
+    assertNoCardOverlaps(model, focus);
+    const moved = layoutTree(model, model.root, folded, "orbit", new Map([["identity-access", { x: 42, y: -7 }]]));
+    const original = layoutTree(model, model.root, folded, "orbit");
+    assert.equal(moved.get("identity-access").x, original.get("identity-access").x + 42);
+    assert.equal(moved.get("identity-access").y, original.get("identity-access").y - 7);
+    assert.deepEqual([...layoutTree(model, model.root, new Set([model.root]), "orbit").keys()], [model.root]);
+  }
+});
+
+test("spaced orbit separates single branches, dense siblings and tall cards", () => {
+  for (const source of [
+    "# Root {#root}\n- First {#first}\n  - Second {#second}\n    - Third {#third}",
+    "# Root {#root}\n" + Array.from({ length: 60 }, (_, i) =>
+      `- ${"Long label ".repeat(i === 0 ? 80 : 3)}${i} {#topic-${i}}`).join("\n")
+  ]) {
+    const model = parseMarkdown(source);
+    const positions = layoutTree(model, model.root, new Set(), "orbit");
+    assert.equal(positions.size, model.nodes.size);
+    assertNoCardOverlaps(model, positions);
   }
 });
 

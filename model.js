@@ -42,6 +42,27 @@ export function presentationTopicState(flow, index, topic) {
   return step < 0 ? "outside" : step <= index ? "covered" : "pending";
 }
 
+export function presentationCurrentTopic(flow, index) {
+  return flow.steps[index]?.[0];
+}
+
+export function presentationCamera(camera, bounds, context, viewport) {
+  const padding = 32, readable = 12 / 13;
+  const width = Math.max(1, viewport.width - padding * 2);
+  const height = Math.max(1, viewport.height - padding * 2);
+  const fitScale = box => Math.max(.0001, Math.min(1.25, width / Math.max(1, box.width), height / Math.max(1, box.height)));
+  const frame = fitScale(bounds) >= readable ? bounds : context;
+  const scale = Math.min(fitScale(frame), Math.max(readable, camera.scale));
+  // Keep the existing view whenever it already contains the context.
+  const contain = (offset, start, size, available) => Math.max(padding - start * scale,
+    Math.min(available - padding - (start + size) * scale, offset));
+  return {
+    x: contain(camera.x, frame.x, frame.width, viewport.width),
+    y: contain(camera.y, frame.y, frame.height, viewport.height),
+    scale
+  };
+}
+
 export function parseMarkdown(source) {
   const nodes = new Map();
   const links = [];
@@ -162,6 +183,12 @@ export function ancestors(model, id) {
   return result;
 }
 
+export function searchTopics(model, query) {
+  const normalize = text => text.normalize("NFKC").toLowerCase().trim();
+  const term = normalize(query);
+  return term ? [...model.nodes.values()].filter(node => normalize(node.title).includes(term)) : [];
+}
+
 export function adjacentBranch(model, id, direction) {
   if (direction !== -1 && direction !== 1) throw new Error("Branch direction must be -1 or 1.");
   const node = model.nodes.get(id);
@@ -210,6 +237,13 @@ function connectorPoints(source, target, sourceCard, targetCard, maximumBend = r
 export function curvedConnector(source, target, sourceCard, targetCard, maximumBend = radialBend, ratio = .14) {
   const [start, control, end] = connectorPoints(source, target, sourceCard, targetCard, maximumBend, ratio);
   return `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`;
+}
+
+export function balancedConnector(source, target, sourceCard, targetCard, side) {
+  const start = source.x + (side > 0 ? sourceCard.width : 0);
+  const end = target.x + (side < 0 ? targetCard.width : 0);
+  const middle = (start + end) / 2;
+  return `M${start},${source.y} C${middle},${source.y} ${middle},${target.y} ${end},${target.y}`;
 }
 
 function segmentIntersectsCard(start, end, body, padding = 0) {
@@ -470,8 +504,130 @@ function clearRadialConnectors(model, bodies, byId) {
 }
 
 export function layoutTree(model, rootId, folded, layout = "horizontal", offsets = new Map()) {
-  if (layout !== "horizontal" && layout !== "radial") throw new Error(`Unknown layout "${layout}".`);
+  if (!["horizontal", "radial", "balanced", "orbit"].includes(layout)) throw new Error(`Unknown layout "${layout}".`);
   const positions = new Map();
+  if (layout === "orbit") {
+    // Visible leaf intervals give each subtree a contiguous angular sector.
+    const levels = [];
+    let leaves = 0;
+    function assignAngles(id, depth, branch) {
+      const node = model.nodes.get(id);
+      const children = folded.has(id) ? [] : node.children;
+      const first = leaves;
+      if (children.length) children.forEach((child, index) => assignAngles(child, depth + 1, depth ? branch : index));
+      else leaves++;
+      const entry = { id, depth, branch, first, last: leaves, ...nodeCard(node.title) };
+      (levels[depth] ||= []).push(entry);
+    }
+    assignAngles(rootId, 0, -1);
+    const placed = [];
+    const radii = new Map([[rootId, 0]]);
+    for (const [depth, level] of levels.entries()) {
+      if (!depth) {
+        const point = { x: 0, y: 0, depth, branch: -1 };
+        positions.set(rootId, point);
+        placed.push({ point, ...level[0] });
+        continue;
+      }
+      const direction = item => {
+        const angle = (item.first + item.last) / (2 * leaves) * Math.PI * 2 - Math.PI / 2;
+        return { dx: 2 * Math.cos(angle), dy: Math.sin(angle) };
+      };
+      let firstRingRadius = 130;
+      if (depth === 1 && levels.length === 2) {
+        while (true) {
+          const trial = [...placed];
+          let overlap = false;
+          for (const item of level) {
+            const { dx, dy } = direction(item);
+            const point = { x: dx * firstRingRadius, y: dy * firstRingRadius };
+            if (trial.some(other =>
+              Math.abs(point.x - other.point.x) < (item.width + other.width) / 2 + 32 &&
+              Math.abs(point.y - other.point.y) < (item.height + other.height) / 2 + 32)) {
+              overlap = true;
+              break;
+            }
+            trial.push({ ...item, point });
+          }
+          if (!overlap) break;
+          firstRingRadius *= 1.06;
+        }
+      }
+      for (const item of level) {
+        const { dx, dy } = direction(item);
+        let radius = depth === 1 && levels.length === 2 ? firstRingRadius :
+          Math.max(130, radii.get(model.nodes.get(item.id).parent) + 110);
+        let point;
+        do {
+          point = { x: dx * radius, y: dy * radius, depth, branch: item.branch };
+          if (!placed.some(other =>
+            Math.abs(point.x - other.point.x) < (item.width + other.width) / 2 + 32 &&
+            Math.abs(point.y - other.point.y) < (item.height + other.height) / 2 + 32)) break;
+          radius *= 1.06;
+        } while (true);
+        radii.set(item.id, radius);
+        positions.set(item.id, point);
+        placed.push({ ...item, point });
+      }
+    }
+    for (const [id, point] of positions) {
+      const offset = offsets.get(id);
+      if (offset) { point.x += offset.x; point.y += offset.y; }
+    }
+    return positions;
+  }
+  if (layout === "balanced") {
+    const root = model.nodes.get(rootId);
+    const children = folded.has(rootId) ? [] : root.children;
+    const heights = new Map();
+    function measure(id) {
+      const node = model.nodes.get(id);
+      const visible = folded.has(id) ? [] : node.children;
+      const height = Math.max(nodeCard(node.title).height + 36, visible.reduce((sum, child) => sum + measure(child), 0));
+      heights.set(id, height);
+      return height;
+    }
+    children.forEach(measure);
+    function weight(id) {
+      const node = model.nodes.get(id);
+      return node.children.length ? node.children.reduce((sum, child) => sum + weight(child), 0) : 1;
+    }
+    const weights = children.map(weight);
+    const total = weights.reduce((sum, value) => sum + value, 0);
+    let split = children.length ? 1 : 0;
+    let sum = 0, best = Infinity;
+    for (let i = 1; i < children.length; i++) {
+      sum += weights[i - 1];
+      const imbalance = Math.abs(total - 2 * sum);
+      if (imbalance < best) { best = imbalance; split = i; }
+    }
+    positions.set(rootId, { x: 0, y: 0, branch: -1, depth: 0, side: 0 });
+    function place(id, depth, branch, side, top) {
+      const node = model.nodes.get(id);
+      const visible = folded.has(id) ? [] : node.children;
+      const childrenHeight = visible.reduce((sum, child) => sum + heights.get(child), 0);
+      let next = top + (heights.get(id) - childrenHeight) / 2;
+      for (const child of visible) {
+        place(child, depth + 1, branch, side, next);
+        next += heights.get(child);
+      }
+      const y = top + heights.get(id) / 2;
+      positions.set(id, { x: side * depth * 350, y, branch, depth, side });
+    }
+    for (const [side, start, end] of [[-1, 0, split], [1, split, children.length]]) {
+      let top = -children.slice(start, end).reduce((sum, id) => sum + heights.get(id), 0) / 2;
+      for (let index = start; index < end; index++) {
+        const id = children[index];
+        place(id, 1, index, side, top);
+        top += heights.get(id);
+      }
+    }
+    for (const [id, point] of positions) {
+      const offset = offsets.get(id);
+      if (offset) { point.x += offset.x; point.y += offset.y; }
+    }
+    return positions;
+  }
   const rowGap = 94;
   let leaf = 0;
   function visit(id, depth, branch) {
