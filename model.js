@@ -101,7 +101,16 @@ export function parseMarkdown(source) {
       if (!lastNode || note[1].length !== noteIndent) {
         throw new Error(`Line ${line}: indent topic details two spaces beyond their list marker (no indent for the root).`);
       }
-      if (note[2].startsWith("Talk:")) {
+      if (note[2].startsWith("Message:") || note[2].startsWith("Fact:")) {
+        const message = note[2].startsWith("Message:");
+        const text = note[2].slice(message ? 8 : 5).trim();
+        if (!text) throw new Error(`Line ${line}: slide messages and facts must not be empty.`);
+        lastNode.summary ||= { message: "", points: [] };
+        if (message) {
+          if (lastNode.summary.message) throw new Error(`Line ${line}: only one slide message is supported per topic.`);
+          lastNode.summary.message = text;
+        } else lastNode.summary.points.push(text);
+      } else if (note[2].startsWith("Talk:")) {
         const point = note[2].slice(5).trim();
         if (!point) throw new Error(`Line ${line}: talking points must not be empty.`);
         lastNode.talkingPoints.push(point);
@@ -133,6 +142,11 @@ export function parseMarkdown(source) {
     stack.push(node.id);
   }
   if (!root) throw new Error("The map needs a '# Title {#root-id}' heading.");
+  for (const node of nodes.values()) {
+    if (node.summary && (!node.summary.message || !node.summary.points.length)) {
+      throw new Error(`Topic "${node.id}": a slide needs a Message and at least one Fact.`);
+    }
+  }
   for (const link of links) {
     if (!nodes.has(link.source) || !nodes.has(link.target)) {
       throw new Error(`Cross-link references an unknown topic: ${link.source} -> ${link.target}.`);

@@ -56,6 +56,26 @@ function appendReferences(container, sources) {
     container.append(link);
   }
 }
+function renderSummary(prefix, node) {
+  const container = $(`${prefix}-summary`);
+  container.replaceChildren();
+  container.hidden = !node.summary;
+  $(`${prefix}-notes-title`).hidden = !node.summary;
+  if (!node.summary) return;
+  const message = document.createElement("p");
+  message.className = "slide-message";
+  message.textContent = node.summary.message;
+  const list = document.createElement("ul");
+  for (const point of node.summary.points) {
+    const item = document.createElement("li");
+    item.textContent = point;
+    list.append(item);
+  }
+  container.append(message, list);
+}
+function topicPreview(node) {
+  return node.summary?.message || node.description;
+}
 function createRelationshipExplorer() {
   const dialog = $("relationship-dialog"), graph = $("relationship-map"), layer = $("relationship-scene");
   let map, view, bounds, centerId, restoreFocus;
@@ -130,8 +150,8 @@ function createRelationshipExplorer() {
         "data-relationship-topic": topicId, "aria-label": t("{label}: {title}. Center view here.", { label, title: node.title }),
         "aria-pressed": String(topicId === id), "aria-describedby": `relationship-description-${topicId}`
       });
-      group.append(element("title", {}, `${label}: ${node.title}${node.description ? `\n${node.description}` : ""}`));
-      group.append(element("desc", { id: `relationship-description-${topicId}` }, node.description));
+      group.append(element("title", {}, `${label}: ${node.title}${topicPreview(node) ? `\n${topicPreview(node)}` : ""}`));
+      group.append(element("desc", { id: `relationship-description-${topicId}` }, topicPreview(node)));
       group.append(element("rect", { x: 0, y: -card.height / 2, width: card.width, height: card.height, rx: 10 }));
       const branch = map.nodes.get(map.root).children.indexOf(ancestors(map, topicId)[1]);
       group.append(element("path", {
@@ -150,6 +170,7 @@ function createRelationshipExplorer() {
     const node = map.nodes.get(id);
     $("relationship-path").textContent = ancestors(map, id).map(topicId => map.nodes.get(topicId).title).join(" / ");
     $("relationship-description").textContent = node.description;
+    renderSummary("relationship", node);
     $("relationship-points-title").hidden = !node.talkingPoints.length;
     $("relationship-points").hidden = !node.talkingPoints.length;
     $("relationship-points").replaceChildren(...node.talkingPoints.map(point => caption("li", point)));
@@ -319,9 +340,9 @@ function scheduleTooltipHide() {
 }
 function showTooltip(node, anchor) {
   clearTimeout(tooltipTimer);
-  if (!node.description || !topicMenu.hidden || topicDrag || pinching) { hideTooltip(); return; }
+  if (!topicPreview(node) || !topicMenu.hidden || topicDrag || pinching) { hideTooltip(); return; }
   $("tooltip-title").textContent = node.title;
-  $("tooltip-description").textContent = node.description;
+  $("tooltip-description").textContent = topicPreview(node);
   tooltip.hidden = false;
   const bounds = anchor.getBoundingClientRect();
   const width = tooltip.offsetWidth, height = tooltip.offsetHeight;
@@ -543,10 +564,10 @@ function render(refit = false, relayout = true) {
       "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
     });
     if (node.children.length) group.setAttribute("aria-expanded", String(!folded.has(id)));
-    if (node.description) {
+    if (topicPreview(node)) {
       const descriptionId = `description-${id}`;
       group.setAttribute("aria-describedby", descriptionId);
-      group.append(element("desc", { id: descriptionId }, node.description));
+      group.append(element("desc", { id: descriptionId }, topicPreview(node)));
       group.addEventListener("pointerenter", event => {
         if (event.pointerType !== "touch") showTooltip(node, group);
       });
@@ -643,6 +664,7 @@ function render(refit = false, relayout = true) {
   renderPresentation();
   $("selected-title").textContent = selectedNode.title;
   $("selected-description").textContent = selectedNode.description;
+  renderSummary("selected", selectedNode);
   $("selected-talking-points").replaceChildren();
   $("talking-points").hidden = !selectedNode.talkingPoints.length && !selectedNode.sources.length;
   $("talking-points-title").hidden = !selectedNode.talkingPoints.length;
