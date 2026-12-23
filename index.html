@@ -50,12 +50,18 @@
         </select>
         <button id="presentation-start" disabled>Start</button>
         <div id="presentation-active" hidden>
-          <button id="presentation-previous">Previous</button>
-          <button id="presentation-next">Next</button>
+          <button id="presentation-previous" aria-keyshortcuts="ArrowLeft" title="Previous topic (Left arrow)">Previous</button>
+          <button id="presentation-next" aria-keyshortcuts="ArrowRight" title="Next topic (Right arrow)">Next</button>
           <button id="presentation-find">Find next</button>
           <button id="presentation-exit">Exit</button>
         </div>
         <span id="presentation-status" role="status" aria-live="polite"></span>
+        <div id="presentation-legend" hidden>
+          <span class="presentation-outside-key">Out of scope</span>
+          <span class="presentation-covered-key">Covered</span>
+          <span class="presentation-pending-key">Yet to cover</span>
+          <span>Left / Right arrows: Previous / Next</span>
+        </div>
       </div>
       <div id="breadcrumb" role="status" aria-live="polite">Loading map...</div>
       <svg id="map" aria-label="Mindmap. Double-click a topic to expand or collapse its branch. Drag topics to move them; drag the background or use two-finger trackpad scrolling to pan. Pinch or Ctrl+scroll to zoom. Use a topic's circle to expand or collapse." role="group">

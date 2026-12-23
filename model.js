@@ -37,6 +37,11 @@ export function advancePresentation(flow, index, topic) {
   return flow.steps[index + 1]?.[0] === topic ? index + 1 : index;
 }
 
+export function presentationTopicState(flow, index, topic) {
+  const step = flow.steps.findIndex(([id]) => id === topic);
+  return step < 0 ? "outside" : step <= index ? "covered" : "pending";
+}
+
 export function parseMarkdown(source) {
   const nodes = new Map();
   const links = [];
