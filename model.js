@@ -477,8 +477,78 @@ function clearRadialConnectors(model, bodies, byId) {
 }
 
 export function layoutTree(model, rootId, folded, layout = "horizontal", offsets = new Map()) {
-  if (!["horizontal", "radial", "balanced"].includes(layout)) throw new Error(`Unknown layout "${layout}".`);
+  if (!["horizontal", "radial", "balanced", "orbit"].includes(layout)) throw new Error(`Unknown layout "${layout}".`);
   const positions = new Map();
+  if (layout === "orbit") {
+    // Visible leaf intervals give each subtree a contiguous angular sector.
+    const levels = [];
+    let leaves = 0;
+    function assignAngles(id, depth, branch) {
+      const node = model.nodes.get(id);
+      const children = folded.has(id) ? [] : node.children;
+      const first = leaves;
+      if (children.length) children.forEach((child, index) => assignAngles(child, depth + 1, depth ? branch : index));
+      else leaves++;
+      const entry = { id, depth, branch, first, last: leaves, ...nodeCard(node.title) };
+      (levels[depth] ||= []).push(entry);
+    }
+    assignAngles(rootId, 0, -1);
+    const placed = [];
+    const radii = new Map([[rootId, 0]]);
+    for (const [depth, level] of levels.entries()) {
+      if (!depth) {
+        const point = { x: 0, y: 0, depth, branch: -1 };
+        positions.set(rootId, point);
+        placed.push({ point, ...level[0] });
+        continue;
+      }
+      const direction = item => {
+        const angle = (item.first + item.last) / (2 * leaves) * Math.PI * 2 - Math.PI / 2;
+        return { dx: 2 * Math.cos(angle), dy: Math.sin(angle) };
+      };
+      let firstRingRadius = 130;
+      if (depth === 1 && levels.length === 2) {
+        while (true) {
+          const trial = [...placed];
+          let overlap = false;
+          for (const item of level) {
+            const { dx, dy } = direction(item);
+            const point = { x: dx * firstRingRadius, y: dy * firstRingRadius };
+            if (trial.some(other =>
+              Math.abs(point.x - other.point.x) < (item.width + other.width) / 2 + 32 &&
+              Math.abs(point.y - other.point.y) < (item.height + other.height) / 2 + 32)) {
+              overlap = true;
+              break;
+            }
+            trial.push({ ...item, point });
+          }
+          if (!overlap) break;
+          firstRingRadius *= 1.06;
+        }
+      }
+      for (const item of level) {
+        const { dx, dy } = direction(item);
+        let radius = depth === 1 && levels.length === 2 ? firstRingRadius :
+          Math.max(130, radii.get(model.nodes.get(item.id).parent) + 110);
+        let point;
+        do {
+          point = { x: dx * radius, y: dy * radius, depth, branch: item.branch };
+          if (!placed.some(other =>
+            Math.abs(point.x - other.point.x) < (item.width + other.width) / 2 + 32 &&
+            Math.abs(point.y - other.point.y) < (item.height + other.height) / 2 + 32)) break;
+          radius *= 1.06;
+        } while (true);
+        radii.set(item.id, radius);
+        positions.set(item.id, point);
+        placed.push({ ...item, point });
+      }
+    }
+    for (const [id, point] of positions) {
+      const offset = offsets.get(id);
+      if (offset) { point.x += offset.x; point.y += offset.y; }
+    }
+    return positions;
+  }
   if (layout === "balanced") {
     const root = model.nodes.get(rootId);
     const children = folded.has(rootId) ? [] : root.children;

@@ -724,6 +724,65 @@ test("radial hierarchy connectors remain visible around sibling cards", async ()
   }
 });
 
+test("spaced orbit uses the full overview and separates expanded branches", async () => {
+  for (const filename of ["mindmap.md", "mindmap.ja.md"]) {
+    const model = parseMarkdown(await readFile(new URL(`./${filename}`, import.meta.url), "utf8"));
+    const branches = model.nodes.get(model.root).children;
+    const folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+    const overview = layoutTree(model, model.root, folded, "orbit");
+    const points = branches.map(id => overview.get(id));
+    assert.equal(points.filter(point => point.x < 0).length, 4);
+    assert.equal(points.filter(point => point.x > 0).length, 4);
+    assert.equal(points.filter(point => point.y < 0).length, 4);
+    assert.equal(points.filter(point => point.y > 0).length, 4);
+    const radii = points.map(point => Math.hypot(point.x / 2, point.y));
+    assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-8);
+    const states = [new Set(folded)];
+    folded.delete("identity-access");
+    states.push(new Set(folded));
+    folded.delete("business-continuity");
+    states.push(new Set(folded), new Set());
+    for (const state of states) {
+      const positions = layoutTree(model, model.root, state, "orbit");
+      assert.deepEqual(layoutTree(model, model.root, state, "orbit"), positions);
+      assert.equal(positions.size, layoutTree(model, model.root, state, "balanced").size);
+      assertNoCardOverlaps(model, positions);
+      for (const [id, point] of positions) {
+        const parent = positions.get(model.nodes.get(id).parent);
+        if (parent) assert.ok(Math.hypot(point.x / 2, point.y) > Math.hypot(parent.x / 2, parent.y));
+      }
+      if (state.size) assertClearHierarchyEdges(model, positions);
+      const boundsArea = layout => {
+        const cards = [...layout].map(([id, point]) => ({ point, ...nodeCard(model.nodes.get(id).title) }));
+        return (Math.max(...cards.map(c => c.point.x + c.width)) - Math.min(...cards.map(c => c.point.x))) *
+          (Math.max(...cards.map(c => c.point.y + c.height / 2)) - Math.min(...cards.map(c => c.point.y - c.height / 2)));
+      };
+      assert.ok(boundsArea(positions) < boundsArea(layoutTree(model, model.root, state, "balanced")),
+        `${filename}: orbit should use a smaller bounding area than balanced for this state`);
+    }
+    const focus = layoutTree(model, "identity-access", new Set(), "orbit");
+    assertNoCardOverlaps(model, focus);
+    const moved = layoutTree(model, model.root, folded, "orbit", new Map([["identity-access", { x: 42, y: -7 }]]));
+    const original = layoutTree(model, model.root, folded, "orbit");
+    assert.equal(moved.get("identity-access").x, original.get("identity-access").x + 42);
+    assert.equal(moved.get("identity-access").y, original.get("identity-access").y - 7);
+    assert.deepEqual([...layoutTree(model, model.root, new Set([model.root]), "orbit").keys()], [model.root]);
+  }
+});
+
+test("spaced orbit separates single branches, dense siblings and tall cards", () => {
+  for (const source of [
+    "# Root {#root}\n- First {#first}\n  - Second {#second}\n    - Third {#third}",
+    "# Root {#root}\n" + Array.from({ length: 60 }, (_, i) =>
+      `- ${"Long label ".repeat(i === 0 ? 80 : 3)}${i} {#topic-${i}}`).join("\n")
+  ]) {
+    const model = parseMarkdown(source);
+    const positions = layoutTree(model, model.root, new Set(), "orbit");
+    assert.equal(positions.size, model.nodes.size);
+    assertNoCardOverlaps(model, positions);
+  }
+});
+
 test("radial hierarchy routing avoids several manually positioned cards", () => {
   const model = parseMarkdown("# Root {#root}\n- First {#first}\n- Second {#second}\n- Third {#third}\n- Fourth {#fourth}");
   const card = nodeCard("Root");
