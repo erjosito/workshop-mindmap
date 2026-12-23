@@ -200,11 +200,106 @@ export function cardAnchor(point, toward, card) {
 }
 
 const radialBend = 55;
-export function curvedConnector(source, target, sourceCard, targetCard, maximumBend = radialBend, ratio = .14) {
+function connectorPoints(source, target, sourceCard, targetCard, maximumBend = radialBend, ratio = .14) {
   const start = cardAnchor(source, target, sourceCard), end = cardAnchor(target, source, targetCard);
   const dx = end.x - start.x, dy = end.y - start.y;
   const bend = Math.min(maximumBend, Math.hypot(dx, dy) * ratio) / (Math.hypot(dx, dy) || 1);
-  return `M${start.x},${start.y} Q${(start.x + end.x) / 2 - dy * bend},${(start.y + end.y) / 2 + dx * bend} ${end.x},${end.y}`;
+  return [start, { x: (start.x + end.x) / 2 - dy * bend, y: (start.y + end.y) / 2 + dx * bend }, end];
+}
+
+export function curvedConnector(source, target, sourceCard, targetCard, maximumBend = radialBend, ratio = .14) {
+  const [start, control, end] = connectorPoints(source, target, sourceCard, targetCard, maximumBend, ratio);
+  return `M${start.x},${start.y} Q${control.x},${control.y} ${end.x},${end.y}`;
+}
+
+function segmentIntersectsCard(start, end, body, padding = 0) {
+  const left = body.point.x - padding, right = body.point.x + body.width + padding;
+  const top = body.point.y - body.height / 2 - padding, bottom = body.point.y + body.height / 2 + padding;
+  if (Math.max(start.x, end.x) < left || Math.min(start.x, end.x) > right ||
+      Math.max(start.y, end.y) < top || Math.min(start.y, end.y) > bottom) return false;
+  let low = 0, high = 1;
+  for (const [origin, delta, min, max] of [
+    [start.x, end.x - start.x, left, right],
+    [start.y, end.y - start.y, top, bottom]
+  ]) {
+    if (!delta) { if (origin < min || origin > max) return false; continue; }
+    const a = (min - origin) / delta, b = (max - origin) / delta;
+    low = Math.max(low, Math.min(a, b));
+    high = Math.min(high, Math.max(a, b));
+  }
+  return low <= high;
+}
+
+function curveIntersectsCard(curve, body, padding = 0) {
+  const [start, control, end] = curve;
+  const left = body.point.x - padding, right = body.point.x + body.width + padding;
+  const top = body.point.y - body.height / 2 - padding, bottom = body.point.y + body.height / 2 + padding;
+  if (Math.max(start.x, control.x, end.x) < left || Math.min(start.x, control.x, end.x) > right ||
+      Math.max(start.y, control.y, end.y) < top || Math.min(start.y, control.y, end.y) > bottom) return false;
+  let previous = start;
+  for (let i = 1; i <= 20; i++) {
+    const t = i / 20, u = 1 - t;
+    const current = { x: u * u * start.x + 2 * u * t * control.x + t * t * end.x,
+      y: u * u * start.y + 2 * u * t * control.y + t * t * end.y };
+    if (segmentIntersectsCard(previous, current, body, padding)) return true;
+    previous = current;
+  }
+  return false;
+}
+
+export function hierarchyConnector(source, target, sourceCard, targetCard, obstacles) {
+  const curve = connectorPoints(source, target, sourceCard, targetCard);
+  const initialBlockers = obstacles.filter(body => curveIntersectsCard(curve, body, 6));
+  if (!initialBlockers.length) return curvedConnector(source, target, sourceCard, targetCard);
+  const [start, , end] = curve;
+  const endpoints = [{ point: source, ...sourceCard }, { point: target, ...targetCard }];
+  const vertices = [start, end];
+  const added = new Set();
+  // Add corners only as blocking cards are encountered, keeping dense maps responsive.
+  function addCorners(body) {
+    if (added.has(body)) return false;
+    added.add(body);
+    for (const x of [body.point.x - 9, body.point.x + body.width + 9]) {
+      for (const y of [body.point.y - body.height / 2 - 9, body.point.y + body.height / 2 + 9]) vertices.push({ x, y });
+    }
+    return true;
+  }
+  initialBlockers.forEach(addCorners);
+  while (true) {
+    const distances = vertices.map(() => Infinity), previous = vertices.map(() => -1), visited = new Set();
+    const discovered = new Set();
+    distances[0] = 0;
+    while (true) {
+      let current = -1;
+      for (let i = 0; i < vertices.length; i++) {
+        if (!visited.has(i) && (current < 0 || distances[i] < distances[current])) current = i;
+      }
+      if (current < 0 || !Number.isFinite(distances[current]) || current === 1) break;
+      visited.add(current);
+      for (let next = 1; next < vertices.length; next++) {
+        if (next === current || visited.has(next)) continue;
+        const a = vertices[current], b = vertices[next];
+        const length = Math.hypot(b.x - a.x, b.y - a.y);
+        if (distances[current] + length >= distances[next]) continue;
+        if (endpoints.some(body => segmentIntersectsCard(a, b, body, -.1))) continue;
+        const blocker = obstacles.find(body => segmentIntersectsCard(a, b, body, 6));
+        if (blocker) { discovered.add(blocker); continue; }
+        distances[next] = distances[current] + length;
+        previous[next] = current;
+      }
+    }
+    if (Number.isFinite(distances[1])) {
+      const path = [];
+      for (let index = 1; index !== -1; index = previous[index]) path.unshift(vertices[index]);
+      return path.map((point, index) => `${index ? "L" : "M"}${point.x},${point.y}`).join(" ");
+    }
+    let expanded = false;
+    for (const body of discovered) expanded = addCorners(body) || expanded;
+    if (!expanded) {
+      console.warn("Cannot route a hierarchy connector around overlapping topic cards.");
+      return curvedConnector(source, target, sourceCard, targetCard);
+    }
+  }
 }
 
 export function zoomCamera(camera, factor, anchor, target = anchor) {
@@ -305,6 +400,72 @@ function relaxRadial(model, positions) {
       body.point.y = nearest.y;
     }
     placed.push(body);
+  }
+
+  clearRadialConnectors(model, bodies, byId);
+}
+
+function clearRadialConnectors(model, bodies, byId) {
+  const bounds = {
+    left: Math.min(...bodies.map(body => body.point.x)),
+    right: Math.max(...bodies.map(body => body.point.x + body.width)),
+    top: Math.min(...bodies.map(body => body.point.y - body.height / 2)),
+    bottom: Math.max(...bodies.map(body => body.point.y + body.height / 2))
+  };
+  const maxArea = (bounds.right - bounds.left) * (bounds.bottom - bounds.top) * 1.02;
+  const edges = bodies.filter(body => body.point.depth).map(body => ({
+    child: body, parent: byId.get(model.nodes.get(body.id).parent)
+  }));
+  const points = edge => connectorPoints(edge.parent.point, edge.child.point, edge.parent, edge.child);
+  const intersects = (edge, body, curve) => edge.child !== body && edge.parent !== body && curveIntersectsCard(curve, body, 6);
+  const curves = new Map(edges.map(edge => [edge, points(edge)]));
+  function affectedCollisions(body, stop = Infinity) {
+    let count = 0;
+    for (const edge of edges) {
+      if (edge.child === body || edge.parent === body) {
+        const curve = points(edge);
+        for (const other of bodies) if (intersects(edge, other, curve) && ++count >= stop) return count;
+      } else if (intersects(edge, body, curves.get(edge)) && ++count >= stop) return count;
+    }
+    return count;
+  }
+  const directions = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (let pass = 0; pass < 3; pass++) {
+    let changed = false;
+    for (const body of bodies) {
+      if (!body.point.depth) continue;
+      const initial = affectedCollisions(body);
+      if (!initial) continue;
+      const original = { x: body.point.x, y: body.point.y };
+      const others = bodies.filter(other => other !== body);
+      const otherBounds = {
+        left: Math.min(...others.map(other => other.point.x)),
+        right: Math.max(...others.map(other => other.point.x + other.width)),
+        top: Math.min(...others.map(other => other.point.y - other.height / 2)),
+        bottom: Math.max(...others.map(other => other.point.y + other.height / 2))
+      };
+      let best = initial, destination;
+      for (let distance = 36; distance <= 288 && best; distance += 36) {
+        for (const [dx, dy] of directions) {
+          body.point.x = original.x + dx * distance;
+          body.point.y = original.y + dy * distance;
+          const width = Math.max(otherBounds.right, body.point.x + body.width) - Math.min(otherBounds.left, body.point.x);
+          const height = Math.max(otherBounds.bottom, body.point.y + body.height / 2) - Math.min(otherBounds.top, body.point.y - body.height / 2);
+          if (width * height > maxArea) continue;
+          if (bodies.some(other => other !== body &&
+            Math.abs(body.point.x - other.point.x) < (body.width + other.width) / 2 + 24 &&
+            Math.abs(body.point.y - other.point.y) < (body.height + other.height) / 2 + 24)) continue;
+          const collisions = affectedCollisions(body, best);
+          if (collisions < best) { best = collisions; destination = { x: body.point.x, y: body.point.y }; }
+        }
+      }
+      Object.assign(body.point, destination || original);
+      if (destination) {
+        changed = true;
+        for (const edge of edges) if (edge.child === body || edge.parent === body) curves.set(edge, points(edge));
+      }
+    }
+    if (!changed) break;
   }
 }
 

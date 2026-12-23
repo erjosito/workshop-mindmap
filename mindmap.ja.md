@@ -1,4 +1,4 @@
-<!-- English source SHA256: 49323ed26dfa9e92940a509d647d33a77fef905fdd028b9c602c04dce603c612 -->
+<!-- English source SHA256: 3b937752262b59195b5c289185dfdd345ec82be267c1cfca0dae7744502f2028 -->
 # セキュリティとレジリエンシー {#security-resiliency}
 > Message: ビジネスを守り、障害やインシデントが発生しても事業を継続する。
 > Fact: 保護: 侵害につながる機会を減らす。
@@ -1529,6 +1529,20 @@
       > Standard と Premium の機能は異なる。以前に文書化された Premium のプレビューの位置付けは現時点の提供状況を保証せず、その制約は目的の復旧プロセスに影響する。復旧アクセス、権限、依存アプリ、緊急手順の検討は引き続き必要である。演習により、対象のディレクトリ操作が、意図する安全な管理アクセスとサービスアクセスにつながるかを確認できる。
       > Source: [Entra Backup and Recovery](https://learn.microsoft.com/en-us/entra/backup/overview)
 
+  - サイバー リカバリー {#cyber-recovery}
+    > Message: サイバー攻撃後の復旧では、データの復元だけでなく信頼の再確立が必要である。
+    > Fact: 封じ込めの証拠が、復旧を開始する人の判断を支える。
+    > Fact: 信頼できる管理アクセスと適切に隔離された復旧経路が前提となる。
+    > Fact: 復旧ポイント、データ、サービスの動作には検証が必要である。
+    > Fact: 再接続には、RTO を踏まえて訓練したセキュリティ責任者と業務責任者の承認が必要である。
+    > サイバー リカバリーは、悪意ある侵害の後に、調査、ID の復旧、保護されたバックアップ、サービス検証を連携させる。技術的に復元が成功しても、侵害された ID、安全でない構成、攻撃者の永続的なアクセスを再導入する可能性がある。信頼できる管理アクセスと適切に隔離された復旧環境はこのリスクを減らすが、隔離しただけではバックアップや復元したサービスが安全であるとは証明できない。
+    >
+    > Defender XDR と Microsoft Sentinel は利用可能な調査情報を提供するが、復旧を承認するものではない。Entra Backup and Recovery が復元するのは対応するディレクトリ オブジェクトであり、環境全体ではない。Azure Backup と Microsoft 365 Backup は異なる対応ワークロードを保護し、復元先や隔離の選択肢もワークロードに依存する。権限を持つセキュリティ責任者と業務責任者が、整合性の検証、残存リスクの証拠、サービスの RTO (目標復旧時間) に対するエンドツーエンドの実測時間を基に、再接続を判断する。
+    > Source: [Microsoft のランサムウェア対応と復旧ガイダンス](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+    > Source: [Entra のディレクトリ復旧の範囲](https://learn.microsoft.com/en-us/entra/backup/overview)
+    > Source: [Azure Backup のワークロード範囲](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
+    > Source: [Microsoft 365 Backup のワークロード範囲](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
+
   - ディザスター リカバリー {#disaster-recovery}
     > Message: 災害復旧は、責任者と順序が明確な経路でサービスを復旧する。
     > Fact: フェールオーバーとフェールバックにはそれぞれ準備が必要である。
@@ -2174,6 +2188,22 @@
 - [ID の復旧](#identity-recovery) -> [ID とアクセス](#identity-access) : 緊急アクセスを維持し ID の依存先を復旧する
   > Why: 復旧ツールはインシデントに影響された同じ ID システムを必要とすることが多い。緊急アクセスと対応 ID オブジェクトの復元を計画し、通常認証が障害時に使える権限と依存先をテストする。
   > Source: [Entra Backup and Recovery の範囲](https://learn.microsoft.com/en-us/entra/backup/overview)
+- [セキュリティ運用](#security-operations) -> [サイバー リカバリー](#cyber-recovery) : 封じ込めの証拠が復旧開始の判断を支える
+  > Why: 攻撃が続いている間にサービスを復元すると、侵害を再発させるおそれがある。Defender XDR のインシデント証拠と対応する Microsoft Sentinel のテレメトリは、関連ワークロードのオンボードと記録の利用可能性を前提に、影響範囲、封じ込め、復旧準備の判断材料となる。復旧開始を決めるのは権限を持つインシデント対応者とサービス責任者であり、製品が業務上の承認を与えるわけではない。復元の成功だけでは、攻撃者の排除や再接続の安全性は証明できない。
+  > Source: [ランサムウェアの調査、封じ込め、復旧](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+- [ID の復旧](#identity-recovery) -> [サイバー リカバリー](#cyber-recovery) : 再接続より先に信頼できる管理アクセスを確立する
+  > Why: 管理者を信頼できない状態でデータを復元すると、攻撃者に制御を戻す可能性がある。復旧には、安全な管理者 ID と資格情報、および依存サービスに必要な ID 構成が求められる。Entra Backup and Recovery が復元するのは対応するディレクトリ オブジェクトとプロパティであり、テナントや環境全体ではない。アクセス、前提条件、対応範囲の制限を事前に把握する必要がある。ディレクトリ オブジェクトの復元だけでは、信頼できるアクセスや安全な再接続は確立されない。
+  > Source: [Entra Backup and Recovery の対応範囲と前提条件](https://learn.microsoft.com/en-us/entra/backup/overview)
+  > Source: [ランサムウェア復旧時の信頼できるアクセス](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+- [バックアップと復元](#backups) -> [サイバー リカバリー](#cyber-recovery) : 復旧ポイントには隔離と整合性の検証が必要である
+  > Why: 観測した暗号化より前の復旧ポイントにも、それ以前の侵害が含まれる可能性がある。Azure Backup は対応する Azure とオンプレミスのワークロードを、Microsoft 365 Backup は対応する Microsoft 365 データを対象とし、復元先と前提条件はワークロードごとに異なる。復旧ポイントの選定、適切に隔離された復旧環境、データとサービスの整合性検証は、バックアップ ジョブの成功とは別の要件である。どちらの製品も、攻撃者の排除を証明したり、あらゆるワークロード向けのクリーンルーム環境を提供したりするものではない。
+  > Source: [Azure Backup の対応ワークロード](https://learn.microsoft.com/en-us/azure/backup/backup-overview)
+  > Source: [Microsoft 365 Backup の対応ワークロードと復元先](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
+  > Source: [ランサムウェア復旧の検証](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
+- [サイバー リカバリー](#cyber-recovery) -> [復旧訓練](#recovery-exercises) : サービスの RTO に照らして承認付きの再接続を訓練する
+  > Why: 再接続の判断を訓練していないと、技術的に成功した復元を無駄にするおそれがある。サイバー リカバリー訓練では、責任者を明確にし、信頼できる管理アクセス、復旧ポイントの選定、復元、検証、再接続、セキュリティと業務の承認を通して実施する。合意したサービス停止の開始から、承認された利用可能なサービスへの復帰までを計測し、その間の調査、封じ込め、判断の遅延も含めてサービスの RTO と比較する。バックアップやフェールオーバーのテスト完了だけでは、安全かつ時間内のサービス復旧は証明できない。
+  > Source: [復旧訓練と測定可能なサービス成果](https://learn.microsoft.com/en-us/azure/well-architected/reliability/testing-strategy)
+  > Source: [ランサムウェア復旧の責任](https://learn.microsoft.com/en-us/defender-xdr/playbook-responding-ransomware-m365-defender)
 - [ディザスター リカバリー](#disaster-recovery) -> [復旧目標](#recovery-objectives) : 合意した RTO と RPO に応じ復旧パターンを選ぶ
   > Why: フェールオーバー図は復旧の確約ではない。検出時間、判断時間、復元手順、達成可能なデータ復旧を、主要アプリ外の依存先も含め業務の RTO・RPO と比較する。
   > Source: [業務目標を中心とするディザスター リカバリー設計](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery)
