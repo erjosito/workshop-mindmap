@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -356,6 +356,63 @@ function assertNoCardOverlaps(model, positions) {
     }
   }
 }
+
+test("balanced tree keeps ordered branches on stable sides with clear hierarchy connectors", async () => {
+  for (const filename of ["mindmap.md", "mindmap.ja.md"]) {
+    const model = parseMarkdown(await readFile(new URL(`./${filename}`, import.meta.url), "utf8"));
+    const branches = model.nodes.get(model.root).children;
+    const folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+    const overview = layoutTree(model, model.root, folded, "balanced");
+    const sides = branches.map(id => overview.get(id).side);
+    assert.ok(sides.includes(-1) && sides.includes(1));
+    folded.delete("identity-access");
+    folded.delete("business-continuity");
+    const expanded = layoutTree(model, model.root, folded, "balanced");
+    assert.deepEqual(branches.map(id => expanded.get(id).side), sides);
+    for (const positions of [overview, expanded, layoutTree(model, model.root, new Set(), "balanced")]) {
+      assert.deepEqual(positions.get(model.root), { x: 0, y: 0, branch: -1, depth: 0, side: 0 });
+      assertNoCardOverlaps(model, positions);
+      for (const [id, point] of positions) {
+        const node = model.nodes.get(id), parent = positions.get(node.parent);
+        if (!parent) continue;
+        const sourceCard = nodeCard(model.nodes.get(node.parent).title), card = nodeCard(node.title);
+        assert.equal(point.x, point.side * point.depth * 350);
+        if (parent.depth) assert.equal(point.side, parent.side);
+        const path = balancedConnector(parent, point, sourceCard, card, point.side);
+        const [x0, y0, x1, y1, x2, y2, x3, y3] = path.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/gi).map(Number);
+        for (const [otherId, other] of positions) {
+          if (otherId === id || otherId === node.parent) continue;
+          const otherCard = nodeCard(model.nodes.get(otherId).title);
+          for (let i = 1; i < 80; i++) {
+            const t = i / 80, u = 1 - t;
+            const x = u ** 3 * x0 + 3 * u ** 2 * t * x1 + 3 * u * t ** 2 * x2 + t ** 3 * x3;
+            const y = u ** 3 * y0 + 3 * u ** 2 * t * y1 + 3 * u * t ** 2 * y2 + t ** 3 * y3;
+            assert.ok(x <= other.x || x >= other.x + otherCard.width ||
+              y <= other.y - otherCard.height / 2 || y >= other.y + otherCard.height / 2,
+            `${filename}: ${node.parent} -> ${id} intersects ${otherId}`);
+          }
+        }
+      }
+    }
+    const focus = layoutTree(model, "identity-access", new Set(), "balanced");
+    assertNoCardOverlaps(model, focus);
+    const original = layoutTree(model, model.root, folded, "balanced");
+    const moved = layoutTree(model, model.root, folded, "balanced", new Map([["identity-access", { x: 30, y: -20 }]]));
+    assert.equal(moved.get("identity-access").x, original.get("identity-access").x + 30);
+    assert.equal(moved.get("identity-access").y, original.get("identity-access").y - 20);
+  }
+});
+
+test("balanced tree handles folded roots, single branches and tall cards", () => {
+  const model = parseMarkdown("# Root {#root}\n- One {#one}\n  - Short {#short}\n  - " +
+    `${"Long label ".repeat(80)}{#tall}\n- Two {#two}`);
+  const folded = layoutTree(model, model.root, new Set(["root"]), "balanced");
+  assert.deepEqual([...folded.keys()], ["root"]);
+  const positions = layoutTree(model, model.root, new Set(), "balanced");
+  assertNoCardOverlaps(model, positions);
+  const one = layoutTree(model, "one", new Set(["one"]), "balanced");
+  assert.deepEqual([...one.keys()], ["one"]);
+});
 
 function assertRelationshipCurves(model, view) {
   for (const edge of view.edges) {

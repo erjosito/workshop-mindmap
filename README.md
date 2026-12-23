@@ -84,6 +84,15 @@ without a fold action. The existing round expand/collapse buttons, including
 Enter/Space keyboard activation, remain available. The relationship explorer
 retains its click-to-center behavior rather than adding tree folding.
 
+**Balanced tree** is an additional layout for comparing hierarchy: it places
+subtrees in separate vertical bands on both sides of the root, with depth-aligned
+columns and extra spacing. Branches keep their side when expanded or collapsed.
+The approach borrows the ordered levels and parent-centering principles of
+[tidy tree drawings](https://emr.reingold.co/tidier-drawings.pdf); it uses
+rectangular subtree bands rather than implementing the Reingold–Tilford algorithm.
+As with other modes, manually moving topics or displaying cross-links can introduce
+crossings. **Radial** and **Left to right** remain available for comparison.
+
 ## Run
 
 With Node.js installed, run `npm start` in this folder, then open
