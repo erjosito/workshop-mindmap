@@ -9,7 +9,9 @@ button:hover, .button:hover, select:hover { background: #edf3fa; border-color: #
 button:disabled { opacity: .4; cursor: default; }
 nav button[hidden] { display: none; }
 button:focus-visible, .button:focus-within, input:focus-visible, select:focus-visible { outline: 3px solid #5187ec; outline-offset: 3px; }
-.file-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.file-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+header > div:first-child { min-width: 0; }
+header h1 { overflow-wrap: anywhere; }
 .file-actions a { text-decoration: none; }
 .button input { width: 1px; height: 1px; position: absolute; opacity: 0; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 8px var(--panel-width, 340px); height: calc(100dvh - 100px); }

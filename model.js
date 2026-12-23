@@ -115,6 +115,17 @@ export function adjacentBranch(model, id, direction) {
 }
 
 export function nodeCard(title) {
+  if (/[\u3000-\u9fff\uff00-\uffef]/u.test(title)) {
+    const lines = [""];
+    let width = 0;
+    for (const character of title) {
+      const size = /[\u3000-\u9fff\uff00-\uffef]/u.test(character) ? 2 : 1;
+      if (width + size > 26) { lines.push(""); width = 0; }
+      lines[lines.length - 1] += character;
+      width += size;
+    }
+    return { lines, width: 230, height: Math.max(58, lines.length * 17 + 22) };
+  }
   const lines = [""];
   for (const word of title.split(/\s+/)) {
     if (lines.at(-1).length && `${lines.at(-1)} ${word}`.length > 26) lines.push(word);

@@ -1,13 +1,21 @@
 import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { parseMarkdown } from "../model.js";
 
-const assets = ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "mindmap.md", "staticwebapp.config.json"];
+const assets = ["index.html", "favicon.svg", "style.css", "app.js", "model.js", "i18n.js", "interactions.js", "mindmap.md", "mindmap.ja.md", "staticwebapp.config.json"];
 
 export async function stageSite(source, output) {
   const contents = await Promise.all(assets.map(name => readFile(path.join(source, name))));
   parseMarkdown(contents[assets.indexOf("mindmap.md")].toString("utf8"));
+  const english = contents[assets.indexOf("mindmap.md")].toString("utf8").replace(/\r\n?/g, "\n");
+  const japanese = contents[assets.indexOf("mindmap.ja.md")].toString("utf8");
+  parseMarkdown(japanese);
+  const fingerprint = createHash("sha256").update(english).digest("hex");
+  if (!japanese.includes(`<!-- English source SHA256: ${fingerprint} -->`)) {
+    throw new Error("The Japanese map must be updated for the current English source before publishing.");
+  }
   JSON.parse(contents[assets.indexOf("staticwebapp.config.json")].toString("utf8"));
   await mkdir(output, { recursive: true });
   if ((await lstat(output)).isSymbolicLink()) throw new Error("The publish directory must not be a symbolic link.");
