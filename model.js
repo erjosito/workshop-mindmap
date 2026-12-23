@@ -42,6 +42,23 @@ export function presentationTopicState(flow, index, topic) {
   return step < 0 ? "outside" : step <= index ? "covered" : "pending";
 }
 
+export function presentationCamera(camera, bounds, context, viewport) {
+  const padding = 32, readable = 12 / 13;
+  const width = Math.max(1, viewport.width - padding * 2);
+  const height = Math.max(1, viewport.height - padding * 2);
+  const fitScale = box => Math.max(.0001, Math.min(1.25, width / Math.max(1, box.width), height / Math.max(1, box.height)));
+  const frame = fitScale(bounds) >= readable ? bounds : context;
+  const scale = Math.min(fitScale(frame), Math.max(readable, camera.scale));
+  // Keep the existing view whenever it already contains the context.
+  const contain = (offset, start, size, available) => Math.max(padding - start * scale,
+    Math.min(available - padding - (start + size) * scale, offset));
+  return {
+    x: contain(camera.x, frame.x, frame.width, viewport.width),
+    y: contain(camera.y, frame.y, frame.height, viewport.height),
+    scale
+  };
+}
+
 export function parseMarkdown(source) {
   const nodes = new Map();
   const links = [];

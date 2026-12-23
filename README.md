@@ -262,7 +262,7 @@ previous map intact.
   the left-to-right whole-map overview, clears manual positions in every layout,
   collapses branches, and turns off all-visible cross-links before revealing and
   selecting the first stop. Language is preserved. The next topic is
-  revealed, centered and marked with an amber dashed outline; select it or use
+  revealed and marked with an amber dashed outline; select it or use
   **Next** to advance. The topic panel provides its factual summary and explanatory notes.
   Suggested minutes are discussion guidance, not a timer or guarantee.
   During a flow, gray cards with lighter text are outside the itinerary, pale
@@ -280,6 +280,13 @@ previous map intact.
   Shortcuts do not run in form fields, menus, the relationship explorer, or
   while moving topics or resizing the sidebar. Going back resets later stops
   to white; exiting removes presentation colors.
+  Flow navigation keeps the whole visible tree in view when it fits legibly;
+  for dense trees it frames the previous, current, and next stops with their
+  ancestor paths. It leaves the camera still when that context is already
+  visible, otherwise pans and zooms smoothly rather than centering every card.
+  Newly revealed layout changes also transition smoothly. Panning, zooming,
+  or other map controls interrupt the transition. Reduced-motion preferences
+  disable these animations.
 - Use **Layout** to switch between the original **Left to right** tree and a
   **Radial** arrangement around the current focus. Cards stay upright. Radial
   placement relaxes into an organic arrangement with varied distances, curved
