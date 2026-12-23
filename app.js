@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCamera } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap, presentationShortcut } from "./interactions.js";
 
@@ -16,6 +16,9 @@ const scene = $("scene");
 const colors = ["#3975df", "#8b5cce", "#df5585", "#159a89", "#c58520"];
 let model, selected, focus, positions;
 let presentation;
+let presentationFrame;
+let presentationAnimations = [];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let viewBounds;
 const readableScale = 12 / 13;
 let folded = new Set();
@@ -364,6 +367,7 @@ function transform() {
   }
 }
 function fit(overview = false) {
+  stopPresentationMotion();
   hideTooltip();
   closeMenu();
   if (!positions?.size) return;
@@ -383,6 +387,7 @@ function fit(overview = false) {
   transform();
 }
 function zoom(factor, x = svg.clientWidth / 2, y = svg.clientHeight / 2) {
+  stopPresentationMotion();
   hideTooltip();
   closeMenu();
   camera = zoomCamera(camera, factor, { x, y });
@@ -412,16 +417,66 @@ function select(id, advance = false) {
 function presentationTarget() {
   return presentation?.flow.steps[presentation.index + 1];
 }
-function showPresentationTarget() {
+function stopPresentationMotion() {
+  cancelAnimationFrame(presentationFrame);
+  presentationFrame = undefined;
+  for (const animation of presentationAnimations) animation.cancel();
+  presentationAnimations = [];
+}
+function framePresentationView() {
+  const ids = new Set([presentation.flow.steps[presentation.index]?.[0] || selected, presentationTarget()?.[0],
+    presentation.flow.steps[presentation.index - 1]?.[0]].filter(Boolean));
+  for (const id of [...ids]) for (const ancestor of ancestors(model, id)) ids.add(ancestor);
+  const cards = [...ids].filter(id => positions.has(id)).map(id => {
+    const point = positions.get(id), card = nodeCard(model.nodes.get(id).title);
+    return { x: point.x - 12, y: point.y - card.height / 2 - 12, right: point.x + card.width + 12, bottom: point.y + card.height / 2 + 12 };
+  });
+  const x = Math.min(...cards.map(card => card.x)), y = Math.min(...cards.map(card => card.y));
+  const context = { x, y, width: Math.max(...cards.map(card => card.right)) - x, height: Math.max(...cards.map(card => card.bottom)) - y };
+  return presentationCamera(camera, viewBounds, context, { width: svg.clientWidth, height: svg.clientHeight });
+}
+function showPresentationTarget(animate = true) {
+  const smooth = animate && !reducedMotion.matches;
+  const geometry = new Map();
+  if (smooth) for (const node of scene.querySelectorAll("[data-motion]")) {
+    const style = getComputedStyle(node);
+    geometry.set(node.dataset.motion, { transform: style.transform, d: style.d });
+  }
+  stopPresentationMotion();
+  focus = revealTopic(model, presentation.flow.steps[presentation.index]?.[0] || selected, folded, focus);
   const target = presentationTarget();
   if (target) focus = revealTopic(model, target[0], folded, focus);
-  render(true);
-  if (target) {
-    const point = positions.get(target[0]);
-    camera.x = svg.clientWidth / 2 - (point.x + nodeCard(model.nodes.get(target[0]).title).width / 2) * camera.scale;
-    camera.y = svg.clientHeight / 2 - point.y * camera.scale;
+  render(false);
+  const destination = framePresentationView();
+  if (!smooth) {
+    camera = destination;
     transform();
+    return;
   }
+  const duration = 500;
+  for (const node of scene.querySelectorAll("[data-motion]")) {
+    const before = geometry.get(node.dataset.motion), after = getComputedStyle(node);
+    if (before && before.transform === after.transform && before.d === after.d) continue;
+    const frames = !before ? [{ opacity: 0 }, { opacity: 1 }] : node.tagName === "path"
+      ? [{ d: before.d }, { d: after.d }]
+      : [{ transform: before.transform }, { transform: after.transform }];
+    presentationAnimations.push(node.animate(frames, { duration, easing: "ease-in-out" }));
+  }
+  const origin = { ...camera };
+  const started = performance.now();
+  function tick(now) {
+    const progress = Math.min(1, (now - started) / duration);
+    const eased = progress * progress * (3 - 2 * progress);
+    camera = {
+      x: origin.x + (destination.x - origin.x) * eased,
+      y: origin.y + (destination.y - origin.y) * eased,
+      scale: origin.scale + (destination.scale - origin.scale) * eased
+    };
+    transform();
+    if (progress < 1) presentationFrame = requestAnimationFrame(tick);
+    else stopPresentationMotion();
+  }
+  presentationFrame = requestAnimationFrame(tick);
 }
 function renderPresentation() {
   const target = presentationTarget();
@@ -521,6 +576,7 @@ function reveal(id) {
 }
 function render(refit = false, relayout = true) {
   if (!model) return;
+  stopPresentationMotion();
   if (relayout) previousTap = undefined;
   hideTooltip();
   closeMenu();
@@ -556,7 +612,8 @@ function render(refit = false, relayout = true) {
       const onSelectedPath = selectedPathIds.has(id) && selectedPathIds.has(node.parent);
       const muted = !presentation && radial && activeBranch >= 0 && point.branch !== activeBranch;
       branches.append(element("path", {
-        d: path, class: `branch${onSelectedPath ? " branch-active" : ""}${muted ? " branch-muted" : ""}`, stroke: color
+        d: path, class: `branch${onSelectedPath ? " branch-active" : ""}${muted ? " branch-muted" : ""}`, stroke: color,
+        "data-motion": `branch:${id}`
       }));
     }
     const muted = !presentation && radial && id !== model.root && activeBranch >= 0 && point.branch !== activeBranch;
@@ -568,6 +625,7 @@ function render(refit = false, relayout = true) {
       transform: `translate(${point.x},${point.y})`, tabindex: "0", role: "button",
       "aria-label": coverage ? `${topicLabel}. ${coverageLabel}` : topicLabel,
       "aria-pressed": String(id === selected), "data-topic": id,
+      "data-motion": `topic:${id}`,
       "aria-keyshortcuts": "Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight"
     });
     if (node.children.length) group.setAttribute("aria-expanded", String(!folded.has(id)));
@@ -608,7 +666,7 @@ function render(refit = false, relayout = true) {
       } else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         select(id, true);
-        scene.querySelector(`[data-topic="${id}"]`)?.focus();
+        scene.querySelector(`[data-topic="${id}"]`)?.focus({ preventScroll: true });
       }
     });
     topics.append(group);
@@ -616,7 +674,7 @@ function render(refit = false, relayout = true) {
       class: `node-menu${muted ? " branch-muted" : ""}`, transform: `translate(${point.x + width - 16},${point.y - height / 2 + 16})`,
       tabindex: "0", role: "button", "aria-label": t("Actions for {title}", { title: node.title }),
       "aria-haspopup": "menu", "aria-controls": "topic-menu", "aria-expanded": "false",
-      "data-menu-topic": id
+      "data-menu-topic": id, "data-motion": `menu:${id}`
     });
     menuButton.append(element("rect", { x: -12, y: -12, width: 24, height: 24, rx: 5 }));
     for (const y of [-4, 0, 4]) menuButton.append(element("circle", { cy: y, r: 1.5 }));
@@ -640,7 +698,7 @@ function render(refit = false, relayout = true) {
       const control = element("g", {
         class: `fold${muted ? " branch-muted" : ""}`, transform: `translate(${foldPoint.x},${foldPoint.y})`,
         role: "button", tabindex: "0", "aria-label": t(folded.has(id) ? "Expand {title}" : "Collapse {title}", { title: node.title }),
-        "aria-expanded": String(!folded.has(id))
+        "aria-expanded": String(!folded.has(id)), "data-motion": `fold:${id}`
       });
       control.append(element("circle", { r: 10, stroke: color }));
       control.append(element("text", { y: 5 }, folded.has(id) ? "+" : "-"));
@@ -663,7 +721,8 @@ function render(refit = false, relayout = true) {
       connection = curvedConnector(a, b, nodeCard(model.nodes.get(link.source).title), nodeCard(model.nodes.get(link.target).title), 80, .15);
     }
     const path = element("path", {
-      d: connection, class: "cross-link", "marker-end": "url(#arrow)"
+      d: connection, class: "cross-link", "marker-end": "url(#arrow)",
+      "data-motion": `cross:${link.source}:${link.target}`
     });
     crossLinks.append(path);
   }
@@ -825,9 +884,10 @@ $("presentation-start").addEventListener("click", () => {
   resetMapView();
   $("layout").value = "horizontal";
   $("all-links").checked = false;
+  camera = { x: 30, y: 30, scale: 1 };
   selected = flow.steps[0][0];
   presentation = { flow, index: -1 };
-  showPresentationTarget();
+  showPresentationTarget(false);
 });
 $("presentation-next").addEventListener("click", () => stepPresentation(1));
 $("presentation-previous").addEventListener("click", () => stepPresentation(-1));
@@ -856,6 +916,7 @@ $("all-links").addEventListener("change", () => render(false, false));
 $("layout").addEventListener("change", () => render(true));
 svg.addEventListener("wheel", event => {
   event.preventDefault();
+  stopPresentationMotion();
   previousTap = undefined;
   if (topicDrag || pan || pinching) return;
   hideTooltip();
@@ -874,6 +935,7 @@ function touchGeometry() {
   };
 }
 svg.addEventListener("pointerdown", event => {
+  stopPresentationMotion();
   if (!touches.size) suppressClick = false;
   if (event.pointerType !== "touch") return;
   touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -1075,5 +1137,13 @@ window.addEventListener("scroll", event => {
 window.addEventListener("blur", () => { closeMenu(); stopPanelResize(); endInteraction(undefined, true); clearTouches(); });
 wideScreen.addEventListener("change", () => syncPanelWidth());
 new ResizeObserver(() => syncPanelWidth()).observe(main);
-new ResizeObserver(() => { hideTooltip(); fit(); }).observe(svg);
+new ResizeObserver(() => {
+  hideTooltip();
+  if (presentation && positions?.size) {
+    stopPresentationMotion();
+    camera = framePresentationView();
+    transform();
+  } else fit();
+}).observe(svg);
+reducedMotion.addEventListener("change", () => { if (presentation) showPresentationTarget(false); });
 reload();

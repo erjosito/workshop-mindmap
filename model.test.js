@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
+import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCamera } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -75,6 +75,51 @@ test("presentation coverage follows the itinerary and rewinds with previous", ()
   }
   for (const [id] of flow.steps) {
     assert.equal(presentationTopicState(flow, flow.steps.length - 1, id), "covered");
+  }
+});
+
+test("presentation framing uses the full canvas instead of centering the next card", () => {
+  const bounds = { x: -600, y: -300, width: 1400, height: 700 };
+  const context = { x: -600, y: -200, width: 900, height: 200 };
+  const viewport = { width: 1600, height: 900 };
+  const camera = presentationCamera({ x: 800, y: 450, scale: 1 }, bounds, context, viewport);
+  assert.equal(camera.scale, 1);
+  assert.ok(camera.x + bounds.x * camera.scale >= 32);
+  assert.ok(camera.y + bounds.y * camera.scale >= 32);
+  assert.ok(camera.x + (bounds.x + bounds.width) * camera.scale <= viewport.width - 32);
+  assert.ok(camera.y + (bounds.y + bounds.height) * camera.scale <= viewport.height - 32);
+});
+
+test("presentation framing stays still when the visible tree already fits", () => {
+  const camera = { x: 150, y: 200, scale: 1 };
+  const bounds = { x: 0, y: -100, width: 600, height: 400 };
+  assert.deepEqual(presentationCamera(camera, bounds, bounds, { width: 1000, height: 800 }), camera);
+});
+
+test("dense presentation framing keeps the progression and ancestors visible", () => {
+  const bounds = { x: 0, y: 0, width: 2400, height: 3000 };
+  const context = { x: 600, y: 1100, width: 700, height: 400 };
+  const viewport = { width: 1000, height: 700 };
+  const camera = presentationCamera({ x: 30, y: 30, scale: 1.2 }, bounds, context, viewport);
+  assert.ok(camera.scale >= 12 / 13);
+  assert.ok(camera.x + context.x * camera.scale >= 32);
+  assert.ok(camera.y + context.y * camera.scale >= 32);
+  assert.ok(camera.x + (context.x + context.width) * camera.scale <= viewport.width - 32 + 1e-9);
+  assert.ok(camera.y + (context.y + context.height) * camera.scale <= viewport.height - 32 + 1e-9);
+  assert.deepEqual(presentationCamera(camera, bounds, context, viewport), camera);
+});
+
+test("presentation framing fits the progression on small viewports without invalid zoom", () => {
+  const bounds = { x: -800, y: -600, width: 2000, height: 3000 };
+  const context = { x: -300, y: 0, width: 1200, height: 600 };
+  for (const viewport of [{ width: 360, height: 240 }, { width: 40, height: 40 }]) {
+    const camera = presentationCamera({ x: 0, y: 0, scale: 1 }, bounds, context, viewport);
+    assert.ok(camera.scale > 0 && camera.scale <= 1.25);
+    assert.ok(Number.isFinite(camera.x) && Number.isFinite(camera.y));
+    if (viewport.width >= 64 && viewport.height >= 64) {
+      assert.ok(context.width * camera.scale <= viewport.width - 64 + 1e-9);
+      assert.ok(context.height * camera.scale <= viewport.height - 64 + 1e-9);
+    }
   }
 });
 
