@@ -21,6 +21,14 @@
   <main>
     <section class="workspace" aria-label="Interactive mindmap">
       <nav aria-label="Map controls">
+        <div id="topic-search-control" class="topic-search">
+          <label for="topic-search">Search topics</label>
+          <input id="topic-search" type="search" autocomplete="off" aria-controls="search-matches">
+          <div id="search-results" hidden>
+            <p id="search-status" role="status" aria-live="polite"></p>
+            <ul id="search-matches" aria-label="Matching topics"></ul>
+          </div>
+        </div>
         <label class="layout-control" for="layout">Layout
           <select id="layout">
             <option value="horizontal">Left to right</option>

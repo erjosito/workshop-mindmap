@@ -1,4 +1,4 @@
-import { parseMarkdown, ancestors, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCurrentTopic, presentationCamera } from "./model.js";
+import { parseMarkdown, ancestors, searchTopics, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCurrentTopic, presentationCamera } from "./model.js";
 import { translate, initialLanguage, captureInterface } from "./i18n.js";
 import { branchDoubleTap, presentationShortcut } from "./interactions.js";
 
@@ -574,6 +574,71 @@ function reveal(id) {
   selected = id;
   render(true);
 }
+function closeSearch() {
+  $("search-results").hidden = true;
+}
+function updateSearch() {
+  const query = $("topic-search").value;
+  const matches = model ? searchTopics(model, query) : [];
+  $("search-matches").replaceChildren();
+  $("search-status").textContent = matches.length
+    ? t("{count} matching topics", { count: matches.length }) : t("No matching topics.");
+  for (const node of matches) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = node.title;
+    const path = document.createElement("small");
+    path.textContent = ancestors(model, node.id).slice(0, -1).map(id => model.nodes.get(id).title).join(" / ");
+    button.append(path);
+    button.addEventListener("click", () => {
+      $("topic-search").value = node.title;
+      closeSearch();
+      reveal(node.id);
+      const point = positions.get(node.id);
+      camera.x = svg.clientWidth / 2 - (point.x + nodeCard(node.title).width / 2) * camera.scale;
+      camera.y = svg.clientHeight / 2 - point.y * camera.scale;
+      transform();
+      scene.querySelector(`[data-topic="${node.id}"]`).focus({ preventScroll: true });
+      hideTooltip();
+    });
+    item.append(button);
+    $("search-matches").append(item);
+  }
+  $("search-results").hidden = !model || !query.trim();
+}
+$("topic-search").addEventListener("input", updateSearch);
+$("topic-search").addEventListener("focus", updateSearch);
+$("topic-search").addEventListener("keydown", event => {
+  if (event.isComposing || !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
+  if ($("search-results").hidden) updateSearch();
+  const buttons = $("search-matches").querySelectorAll("button");
+  if (!buttons.length) return;
+  event.preventDefault();
+  if (event.key === "Enter") buttons[0].click();
+  else buttons[event.key === "ArrowUp" ? buttons.length - 1 : 0].focus();
+});
+$("search-matches").addEventListener("keydown", event => {
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  const buttons = [...$("search-matches").querySelectorAll("button")];
+  const index = buttons.indexOf(document.activeElement);
+  const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 :
+    (index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+  buttons[next].focus();
+});
+$("topic-search-control").addEventListener("keydown", event => {
+  if (event.key !== "Escape" || event.isComposing) return;
+  event.preventDefault();
+  $("topic-search").focus();
+  closeSearch();
+});
+$("topic-search-control").addEventListener("focusout", event => {
+  if (!$("topic-search-control").contains(event.relatedTarget)) closeSearch();
+});
+document.addEventListener("pointerdown", event => {
+  if (!$("topic-search-control").contains(event.target)) closeSearch();
+});
 function render(refit = false, relayout = true) {
   if (!model) return;
   stopPresentationMotion();
@@ -821,6 +886,8 @@ function load(source, isBundled) {
   if (isBundled) validatePresentationFlows(parsed);
   if ($("relationship-dialog").open) $("relationship-dialog").close();
   model = parsed;
+  $("topic-search").value = "";
+  closeSearch();
   bundled = isBundled;
   presentation = undefined;
   resetMapView();
@@ -851,6 +918,7 @@ $("language").addEventListener("change", async event => {
     if (request !== loadRequest) return;
     language = next;
     applyInterface(language);
+    closeSearch();
     $("language").value = language;
     if (parsed) {
       if (model && parsed.nodes.has(selected) && parsed.nodes.has(focus)) {

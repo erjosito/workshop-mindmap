@@ -78,6 +78,12 @@ language only translates the interface for an imported map; it never uploads or
 automatically translates private content. **Reload source** returns to the bundled
 map in the selected language.
 
+Use **Search topics** to find any topic by name, including topics inside collapsed
+or unfocused branches. Matching is case-insensitive; results show ancestor paths
+to distinguish repeated names. Click a result to reveal, select, and center it at
+a readable zoom. Use Up/Down to navigate results, Enter to select, and Escape to
+dismiss. Search follows the current map and language, including imported Markdown.
+
 Double-click a topic card with the mouse to expand or collapse that branch.
 Single-click still selects it; dragging still moves it. Leaf topics stay selected
 without a fold action. The existing round expand/collapse buttons, including

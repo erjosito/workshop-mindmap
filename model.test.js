@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCamera } from "./model.js";
+import { parseMarkdown, searchTopics, adjacentBranch, nodeCard, cardAnchor, curvedConnector, balancedConnector, hierarchyConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState, presentationCamera } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -10,6 +10,33 @@ const example = `# Root {#root}
   - Other {#other}
 ## Connections
 - [Child](#child) -> [Other](#other) : Shared concern`;
+
+test("topic search matches names case-insensitively, including duplicate names and Japanese", () => {
+  const model = parseMarkdown(`# Root {#root}
+- Microsoft Defender {#defender}
+  - Data protection {#data}
+- Data protection {#other-data}
+- ＡＩ セキュリティ {#ai}`);
+  assert.deepEqual(searchTopics(model, "  DEFENDER ").map(node => node.id), ["defender"]);
+  assert.deepEqual(searchTopics(model, "protection").map(node => node.id), ["data", "other-data"]);
+  assert.deepEqual(searchTopics(model, "ai セキュリティ").map(node => node.id), ["ai"]);
+  assert.deepEqual(searchTopics(model, "セキュリティ").map(node => node.id), ["ai"]);
+  assert.deepEqual(searchTopics(model, "other-data"), []);
+  assert.deepEqual(searchTopics(model, "missing"), []);
+  assert.deepEqual(searchTopics(model, "   "), []);
+});
+
+test("search results reveal collapsed ancestors outside a focused branch in every layout", () => {
+  const model = parseMarkdown(example);
+  const [target] = searchTopics(model, "other");
+  for (const mode of ["horizontal", "radial", "balanced", "orbit"]) {
+    const folded = new Set(["root", "first", "second"]);
+    assert.equal(layoutTree(model, "first", folded, mode).has(target.id), false);
+    const focus = revealTopic(model, target.id, folded, "first");
+    assert.equal(layoutTree(model, focus, folded, mode).has(target.id), true);
+    assert.equal(folded.has("first"), true);
+  }
+});
 
 test("slide messages and factual bullets stay separate from explanations and presenter prompts", () => {
   const map = parseMarkdown(`# Root {#root}

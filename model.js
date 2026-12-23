@@ -183,6 +183,12 @@ export function ancestors(model, id) {
   return result;
 }
 
+export function searchTopics(model, query) {
+  const normalize = text => text.normalize("NFKC").toLowerCase().trim();
+  const term = normalize(query);
+  return term ? [...model.nodes.values()].filter(node => normalize(node.title).includes(term)) : [];
+}
+
 export function adjacentBranch(model, id, direction) {
   if (direction !== -1 && direction !== 1) throw new Error("Branch direction must be -1 or 1.");
   const node = model.nodes.get(id);
