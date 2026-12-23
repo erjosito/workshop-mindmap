@@ -27,7 +27,7 @@ let suppressClick = false;
 const touches = new Map();
 let pinching = false;
 let pinch;
-const offsets = { horizontal: new Map(), radial: new Map(), balanced: new Map() };
+const offsets = { horizontal: new Map(), radial: new Map(), balanced: new Map(), orbit: new Map() };
 let dragged = false;
 let tooltipTimer;
 const tooltip = $("topic-tooltip");
@@ -524,7 +524,7 @@ function render(refit = false, relayout = true) {
   if (relayout) previousTap = undefined;
   hideTooltip();
   closeMenu();
-  const radial = $("layout").value === "radial";
+  const radial = $("layout").value === "radial" || $("layout").value === "orbit";
   const balanced = $("layout").value === "balanced";
   const selectedPath = ancestors(model, selected);
   const selectedPathIds = new Set(selectedPath);
