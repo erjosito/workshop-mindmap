@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation } from "./model.js";
+import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation, presentationTopicState } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -30,6 +30,22 @@ test("presentation advances only when the expected topic is selected", () => {
   assert.equal(advancePresentation(flow, 0, flow.steps[0][0]), 0);
   assert.equal(advancePresentation(flow, 0, flow.steps[1][0]), 1);
   assert.equal(advancePresentation(flow, flow.steps.length - 1, flow.steps[0][0]), flow.steps.length - 1);
+});
+
+test("presentation coverage follows the itinerary and rewinds with previous", () => {
+  const flow = presentationFlows[0];
+  const first = flow.steps[0][0], second = flow.steps[1][0];
+  assert.equal(presentationTopicState(flow, -1, first), "pending");
+  assert.equal(presentationTopicState(flow, 0, first), "covered");
+  assert.equal(presentationTopicState(flow, 0, second), "pending");
+  assert.equal(presentationTopicState(flow, 1, second), "covered");
+  assert.equal(presentationTopicState(flow, 0, second), "pending");
+  for (const index of [-1, 0, flow.steps.length - 1]) {
+    assert.equal(presentationTopicState(flow, index, "entra-id"), "outside");
+  }
+  for (const [id] of flow.steps) {
+    assert.equal(presentationTopicState(flow, flow.steps.length - 1, id), "covered");
+  }
 });
 
 test("pinch zoom scales around the fingers and follows their moving midpoint", () => {

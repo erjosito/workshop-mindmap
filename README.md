@@ -210,6 +210,10 @@ previous map intact.
   revealed, centered and marked with an amber dashed outline; select it or use
   **Next** to advance. The topic panel provides its existing talking points.
   Suggested minutes are discussion guidance, not a timer or guarantee.
+  During a flow, gray cards with lighter text are outside the itinerary, pale
+  green cards have been reached, and white cards are still to come. Scope is
+  defined by the flow's explicit stops, not every descendant of those topics.
+  The legend and accessible topic labels identify these states.
   **Previous** revisits a step, **Find next** reveals the cue again after
   exploring, and **Exit** ends the flow without resetting the map. A flow
   completes after its last topic. Selection of unrelated topics does not advance
@@ -217,6 +221,10 @@ previous map intact.
   and restart when the source is reloaded or a different map is opened.
   Flow definitions refer to stable topic IDs in `model.js`; publishing validates
   the IDs and total suggested duration against both bundled maps.
+  Use **Right arrow** for Next and **Left arrow** for Previous during a flow.
+  Shortcuts do not run in form fields, menus, the relationship explorer, or
+  while moving topics or resizing the sidebar. Going back resets later stops
+  to white; exiting removes presentation colors.
 - Use **Layout** to switch between the original **Left to right** tree and a
   **Radial** arrangement around the current focus. Cards stay upright. Radial
   placement relaxes into an organic arrangement with varied distances, curved
