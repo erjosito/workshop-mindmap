@@ -748,6 +748,12 @@ function render(refit = false, relayout = true) {
   transform();
   if (refit) fit();
 }
+function resetMapView() {
+  previousTap = undefined;
+  for (const adjustments of Object.values(offsets)) adjustments.clear();
+  selected = focus = model.root;
+  folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+}
 function load(source, isBundled) {
   const parsed = parseMarkdown(source);
   if (isBundled) validatePresentationFlows(parsed);
@@ -755,10 +761,7 @@ function load(source, isBundled) {
   model = parsed;
   bundled = isBundled;
   presentation = undefined;
-  previousTap = undefined;
-  for (const adjustments of Object.values(offsets)) adjustments.clear();
-  selected = focus = model.root;
-  folded = new Set([...model.nodes.values()].filter(node => node.parent && node.children.length).map(node => node.id));
+  resetMapView();
   $("error").hidden = true;
   render(true);
 }
@@ -819,6 +822,10 @@ $("presentation-flow").addEventListener("change", renderPresentation);
 $("presentation-start").addEventListener("click", () => {
   const flow = presentationFlows.find(item => item.id === $("presentation-flow").value);
   if (!model || !bundled || !flow) return;
+  resetMapView();
+  $("layout").value = "horizontal";
+  $("all-links").checked = false;
+  selected = flow.steps[0][0];
   presentation = { flow, index: -1 };
   showPresentationTarget();
 });

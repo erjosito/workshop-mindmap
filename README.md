@@ -258,7 +258,10 @@ previous map intact.
 ## Navigate
 
 - **Presentation flow** offers a 60-minute security overview and a 120-minute
-  AI governance session. Choose a flow and select **Start**. The next topic is
+  AI governance session. Choose a flow and select **Start**. Starting resets to
+  the left-to-right whole-map overview, clears manual positions in every layout,
+  collapses branches, and turns off all-visible cross-links before revealing and
+  selecting the first stop. Language is preserved. The next topic is
   revealed, centered and marked with an amber dashed outline; select it or use
   **Next** to advance. The topic panel provides its factual summary and explanatory notes.
   Suggested minutes are discussion guidance, not a timer or guarantee.
