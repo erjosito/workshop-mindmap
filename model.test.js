@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic } from "./model.js";
+import { parseMarkdown, adjacentBranch, nodeCard, cardAnchor, curvedConnector, zoomCamera, wheelCamera, layoutTree, relationshipView, visibleLinks, revealTopic, presentationFlows, validatePresentationFlows, advancePresentation } from "./model.js";
 
 const example = `# Root {#root}
 - First {#first}
@@ -10,6 +10,27 @@ const example = `# Root {#root}
   - Other {#other}
 ## Connections
 - [Child](#child) -> [Other](#other) : Shared concern`;
+
+test("presentation flows resolve against both bundled maps and match their advertised duration", async () => {
+  for (const file of ["mindmap.md", "mindmap.ja.md"]) {
+    const map = parseMarkdown(await readFile(new URL(`./${file}`, import.meta.url), "utf8"));
+    validatePresentationFlows(map);
+    for (const flow of presentationFlows) {
+      assert.equal(flow.steps.reduce((sum, [, minutes]) => sum + minutes, 0), flow.minutes);
+      for (const [id] of flow.steps) assert.ok(map.nodes.get(id).talkingPoints.length, `${file}: ${id}`);
+    }
+  }
+  assert.throws(() => validatePresentationFlows(parseMarkdown(example)), /unknown topic/);
+});
+
+test("presentation advances only when the expected topic is selected", () => {
+  const flow = presentationFlows[0];
+  assert.equal(advancePresentation(flow, -1, "other"), -1);
+  assert.equal(advancePresentation(flow, -1, flow.steps[0][0]), 0);
+  assert.equal(advancePresentation(flow, 0, flow.steps[0][0]), 0);
+  assert.equal(advancePresentation(flow, 0, flow.steps[1][0]), 1);
+  assert.equal(advancePresentation(flow, flow.steps.length - 1, flow.steps[0][0]), flow.steps.length - 1);
+});
 
 test("pinch zoom scales around the fingers and follows their moving midpoint", () => {
   const camera = { x: -140, y: 30, scale: .4 };
